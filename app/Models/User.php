@@ -5,6 +5,8 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -56,5 +58,20 @@ class User extends Authenticatable
     public function athleteProfile(): HasOne
     {
         return $this->hasOne(AthleteProfile::class);
+    }
+
+    public function coachedTeams(): HasMany
+    {
+        return $this->hasMany(Team::class, 'coach_id');
+    }
+
+    public function teams(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Team::class,
+            'team_athletes',
+            'athlete_id',
+            'team_id'
+        );
     }
 }

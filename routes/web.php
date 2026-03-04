@@ -3,7 +3,10 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\AthleteController as AdminAthleteController;
+use App\Http\Controllers\Admin\SportController as AdminSportController;
+use App\Http\Controllers\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
+use App\Http\Controllers\Coach\TeamController as CoachTeamController;
 use App\Http\Controllers\Athlete\DashboardController as AthleteDashboardController;
 use App\Http\Controllers\Athlete\ProfileController as AthleteProfileController;
 use App\Http\Controllers\Public\PublicController;
@@ -40,11 +43,20 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
     Route::post('/athletes/{athlete}/approve', [AdminAthleteController::class, 'approve'])->name('athletes.approve');
     Route::post('/athletes/{athlete}/reject', [AdminAthleteController::class, 'reject'])->name('athletes.reject');
     Route::delete('/athletes/{athlete}', [AdminAthleteController::class, 'destroy'])->name('athletes.destroy');
+
+    // Sports management
+    Route::resource('sports', AdminSportController::class)->except(['create', 'edit', 'show']);
+
+    // Teams management
+    Route::resource('teams', AdminTeamController::class);
+    Route::post('/teams/{team}/athletes', [AdminTeamController::class, 'addAthlete'])->name('teams.addAthlete');
+    Route::delete('/teams/{team}/athletes/{athlete}', [AdminTeamController::class, 'removeAthlete'])->name('teams.removeAthlete');
 });
 
 // ===== COACH ROUTES =====
 Route::middleware(['auth', 'verified', 'role.coach'])->prefix('coach')->name('coach.')->group(function () {
     Route::get('/dashboard', [CoachDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/team', [CoachTeamController::class, 'index'])->name('team.index');
 });
 
 // ===== ATHLETE ROUTES =====

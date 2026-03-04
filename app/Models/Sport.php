@@ -16,4 +16,9 @@ class Sport extends Model
     {
         return $this->hasMany(AthleteProfile::class);
     }
+
+    public function teams(): HasMany
+    {
+        return $this->hasMany(Team::class);
+    }
 }
