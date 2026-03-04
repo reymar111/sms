@@ -10,6 +10,10 @@ defineOptions({
   layout: PublicLayout,
 })
 
+// Access Ziggy route helper
+const routeFunc = (window as any).route || function() { return '#' }
+const route = (name: string) => routeFunc(name)
+
 defineProps<{
   latestAnnouncements: Array<{
     id: number
