@@ -34,6 +34,12 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'notifications' => fn() => auth()->check()
+                ? auth()->user()->notifications()->latest()->take(5)->get()
+                : [],
+            'unreadCount' => fn() => auth()->check()
+                ? auth()->user()->unreadNotifications()->count()
+                : 0,
         ];
     }
 }

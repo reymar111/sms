@@ -6,9 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreGameResultRequest;
 use App\Models\Game;
 use App\Models\GameResult;
+use App\Models\User;
 use App\Services\BracketService;
 use App\Services\StandingsService;
+use App\Notifications\ScorePostedNotification;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -59,6 +63,16 @@ class GameController extends Controller
         // For single elimination, advance winner to next round
         if ($game->event->format === 'single_elimination') {
             (new BracketService())->advanceWinner($game);
+        }
+
+        // Notify athletes of both teams about the score
+        $athleteIds = collect([$game->team_home_id, $game->team_away_id])
+            ->filter()
+            ->flatMap(fn($teamId) => DB::table('team_athletes')->where('team_id', $teamId)->pluck('athlete_id'))
+            ->unique();
+        $athletes = User::whereIn('id', $athleteIds)->get();
+        if ($athletes->isNotEmpty()) {
+            Notification::send($athletes, new ScorePostedNotification($game->load('homeTeam', 'awayTeam', 'event')));
         }
 
         return redirect()->route('admin.events.show', $game->event_id)

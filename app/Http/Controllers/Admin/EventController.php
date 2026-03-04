@@ -10,8 +10,10 @@ use App\Models\Sport;
 use App\Models\Team;
 use App\Services\BracketService;
 use App\Services\RoundRobinService;
+use App\Notifications\GameScheduledNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -147,6 +149,12 @@ class EventController extends Controller
         } else {
             (new RoundRobinService())->generate($event, $teamIds);
         }
+
+        // Notify all athletes in enrolled teams + coaches
+        $users = \App\Models\User::whereHas('teams', fn($q) => $q->whereIn('teams.id', $teamIds))
+            ->orWhereIn('id', $teams->pluck('coach_id')->filter()->unique())
+            ->get();
+        Notification::send($users, new GameScheduledNotification($event));
 
         return redirect()->route('admin.events.show', $event)->with('success', 'Schedule generated successfully.');
     }
