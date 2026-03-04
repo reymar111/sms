@@ -35,7 +35,14 @@ class AuthenticatedSessionController extends Controller
 
         // Redirect based on user role
         $user = Auth::user();
-        $redirectRoute = match ($user->role) {
+
+        if (!$user || !isset($user->role)) {
+            return redirect('/login')->with('error', 'Authentication failed');
+        }
+
+        $role = $user->role;
+
+        $redirectRoute = match ($role) {
             'admin' => route('admin.dashboard', absolute: false),
             'coach' => route('coach.dashboard', absolute: false),
             'athlete' => route('athlete.dashboard', absolute: false),
