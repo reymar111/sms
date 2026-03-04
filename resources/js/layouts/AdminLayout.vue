@@ -18,7 +18,6 @@ const navLinks = [
   { label: 'Equipment', route: 'admin.equipment.index' },
   { label: 'Reports', route: 'admin.reports.index' },
   { label: 'Announcements', route: 'admin.announcements.index' },
-  { label: 'Users', route: 'admin.users.index' },
 ]
 </script>
 
