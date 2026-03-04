@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SportController as AdminSportController;
 use App\Http\Controllers\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
+use App\Http\Controllers\Admin\EquipmentController as AdminEquipmentController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\TeamController as CoachTeamController;
 use App\Http\Controllers\Coach\GameController as CoachGameController;
@@ -65,6 +66,9 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
     // Games management
     Route::get('/games/{game}/score', [AdminGameController::class, 'scoreForm'])->name('games.score');
     Route::post('/games/{game}/score', [AdminGameController::class, 'storeScore'])->name('games.storeScore');
+
+    // Equipment management
+    Route::resource('equipment', AdminEquipmentController::class);
 });
 
 // ===== COACH ROUTES =====
