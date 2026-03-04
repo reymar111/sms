@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\EquipmentController as AdminEquipmentController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\TeamController as CoachTeamController;
 use App\Http\Controllers\Coach\GameController as CoachGameController;
@@ -69,6 +70,16 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
 
     // Equipment management
     Route::resource('equipment', AdminEquipmentController::class);
+
+    // Reports and analytics
+    Route::get('/reports', [AdminReportController::class, 'athleteReport'])->name('reports.index');
+    Route::get('/reports/athletes/pdf', [AdminReportController::class, 'exportAthletesPDF'])->name('reports.athletes.pdf');
+    Route::get('/reports/athletes/excel', [AdminReportController::class, 'exportAthletesExcel'])->name('reports.athletes.excel');
+    Route::get('/reports/results', [AdminReportController::class, 'resultsReport'])->name('reports.results');
+    Route::get('/reports/results/{event}/pdf', [AdminReportController::class, 'exportResultsPDF'])->name('reports.results.pdf');
+    Route::get('/reports/equipment', [AdminReportController::class, 'equipmentReport'])->name('reports.equipment');
+    Route::get('/reports/equipment/pdf', [AdminReportController::class, 'exportEquipmentPDF'])->name('reports.equipment.pdf');
+    Route::get('/reports/equipment/excel', [AdminReportController::class, 'exportEquipmentExcel'])->name('reports.equipment.excel');
 });
 
 // ===== COACH ROUTES =====
