@@ -31,16 +31,16 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
-        $request->session()->regenerate();
-
-        // Redirect based on user role
+        // Get user before session regenerate
         $user = Auth::user();
 
-        if (!$user || !isset($user->role)) {
+        if (!$user) {
             return redirect('/login')->with('error', 'Authentication failed');
         }
 
-        $role = $user->role;
+        $role = $user->role ?? 'athlete';
+
+        $request->session()->regenerate();
 
         $redirectRoute = match ($role) {
             'admin' => route('admin.dashboard', absolute: false),
