@@ -3,32 +3,127 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
-use Inertia\Inertia;
+use App\Models\Announcement;
+use App\Models\AthleteProfile;
+use App\Models\Event;
+use App\Models\Standing;
+use App\Models\Team;
+use Illuminate\Http\Request;
+use Inertia\Response;
 
 class PublicController extends Controller
 {
-    public function home()
+    /**
+     * Home page with announcements, ongoing events, and statistics.
+     */
+    public function home(): Response
     {
-        return Inertia::render('Public/Home');
+        return inertia('Public/Home', [
+            'latestAnnouncements' => Announcement::latest('published_at')
+                ->take(3)->get(),
+            'ongoingEvents' => Event::with('sport')
+                ->where('status', 'ongoing')
+                ->get(),
+            'stats' => [
+                'totalAthletes' => AthleteProfile::where('status', 'approved')->count(),
+                'totalTeams' => Team::count(),
+                'activeEvents' => Event::whereIn('status', ['upcoming', 'ongoing'])->count(),
+            ],
+        ]);
     }
 
-    public function schedule()
+    /**
+     * Schedule page with all games grouped by event.
+     */
+    public function schedule(): Response
     {
-        return Inertia::render('Public/Schedule');
+        $events = Event::with(['games' => function ($q) {
+            $q->with('homeTeam', 'awayTeam', 'result')
+                ->orderBy('round')
+                ->orderBy('scheduled_at');
+        }])
+            ->whereIn('status', ['upcoming', 'ongoing', 'completed'])
+            ->orderBy('start_date')
+            ->get();
+
+        return inertia('Public/Schedule', [
+            'events' => $events,
+        ]);
     }
 
-    public function standings()
+    /**
+     * Standings page with event selector and standings/bracket display.
+     */
+    public function standings(Request $request): Response
     {
-        return Inertia::render('Public/Standings');
+        $events = Event::with('sport')
+            ->whereIn('status', ['ongoing', 'completed'])
+            ->orderByDesc('start_date')
+            ->get();
+
+        $selectedId = $request->integer('event_id', $events->first()?->id);
+        $selectedEvent = $events->firstWhere('id', $selectedId);
+
+        $standings = [];
+        $gamesByRound = [];
+
+        if ($selectedEvent) {
+            $standings = Standing::with('team')
+                ->where('event_id', $selectedId)
+                ->orderByDesc('points')
+                ->orderByRaw('(goals_for - goals_against) DESC')
+                ->orderByDesc('goals_for')
+                ->get();
+
+            $gamesByRound = $selectedEvent
+                ->games()
+                ->with('homeTeam', 'awayTeam', 'result')
+                ->orderBy('round')
+                ->get()
+                ->groupBy('round')
+                ->map(fn($games, $round) => ['round' => $round, 'games' => $games->toArray()])
+                ->values();
+        }
+
+        return inertia('Public/Standings', [
+            'events' => $events,
+            'selectedEventId' => $selectedId,
+            'selectedEvent' => $selectedEvent,
+            'standings' => $standings,
+            'gamesByRound' => $gamesByRound,
+        ]);
     }
 
-    public function teams()
+    /**
+     * Teams list page.
+     */
+    public function teams(): Response
     {
-        return Inertia::render('Public/Teams/Index');
+        $teams = Team::with('sport', 'coach')
+            ->withCount('athletes')
+            ->get();
+
+        return inertia('Public/Teams/Index', [
+            'teams' => $teams,
+        ]);
     }
 
-    public function teamShow()
+    /**
+     * Team detail page with roster.
+     */
+    public function teamShow(Team $team): Response
     {
-        return Inertia::render('Public/Teams/Show');
+        $team->load([
+            'sport',
+            'coach:id,name',
+            'athletes' => function ($q) {
+                $q->select('users.id', 'users.name')
+                    ->with('athleteProfile:user_id,photo,department,year_level');
+            },
+        ]);
+
+        return inertia('Public/Teams/Show', [
+            'team' => $team,
+        ]);
     }
 }
