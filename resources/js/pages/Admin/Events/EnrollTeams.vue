@@ -5,6 +5,10 @@ import ConfirmModal from '@/Components/ConfirmModal.vue'
 import FormatBadge from '@/Components/FormatBadge.vue'
 import { defineOptions, ref } from 'vue'
 
+// Access Ziggy route helper
+const routeFunc = (window as any).route || function() { return '#' }
+const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
+
 defineOptions({
   layout: AdminLayout,
 })
