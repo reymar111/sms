@@ -1,15 +1,22 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
+
+// Access Ziggy route helper
+const routeFunc = (window as any).route || function() { return '#' }
 
 const showingNavigationDropdown = ref(false)
 
 const navLinks = [
-  { label: 'Home', route: 'public.home' },
-  { label: 'Schedule', route: 'public.schedule' },
-  { label: 'Standings', route: 'public.standings' },
-  { label: 'Teams', route: 'public.teams' },
+  { label: 'Home', routeName: 'public.home' },
+  { label: 'Schedule', routeName: 'public.schedule' },
+  { label: 'Standings', routeName: 'public.standings' },
+  { label: 'Teams', routeName: 'public.teams' },
 ]
+
+// Helper functions for route
+const getRoute = (name: string) => routeFunc(name)
+const isCurrentRoute = (name: string) => routeFunc().current(name)
 </script>
 
 <template>
@@ -20,7 +27,7 @@ const navLinks = [
         <div class="flex h-16 items-center justify-between">
           <!-- LEFT: System Name -->
           <div class="shrink-0">
-            <Link :href="route('public.home')" class="flex items-center">
+            <Link :href="getRoute('public.home')" class="flex items-center">
               <span class="text-xl font-bold text-gray-900">SLCB Sports</span>
             </Link>
           </div>
@@ -29,11 +36,11 @@ const navLinks = [
           <div class="hidden space-x-8 sm:flex">
             <Link
               v-for="link in navLinks"
-              :key="link.route"
-              :href="route(link.route)"
+              :key="link.routeName"
+              :href="getRoute(link.routeName)"
               class="inline-flex items-center border-b-2 px-1 pt-1 text-sm font-medium"
               :class="
-                route().current(link.route)
+                isCurrentRoute(link.routeName)
                   ? 'border-blue-500 text-gray-900'
                   : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
               "
@@ -45,7 +52,7 @@ const navLinks = [
           <!-- RIGHT: Login Button (no auth) -->
           <div class="flex items-center space-x-4">
             <Link
-              :href="route('login')"
+              :href="getRoute('login')"
               class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
             >
               Login
@@ -80,11 +87,11 @@ const navLinks = [
         <div v-if="showingNavigationDropdown" class="space-y-1 border-t border-gray-200 pb-3 pt-2 sm:hidden">
           <Link
             v-for="link in navLinks"
-            :key="link.route"
-            :href="route(link.route)"
+            :key="link.routeName"
+            :href="getRoute(link.routeName)"
             class="block border-l-4 px-4 py-2 text-base font-medium"
             :class="
-              route().current(link.route)
+              isCurrentRoute(link.routeName)
                 ? 'border-blue-500 bg-blue-50 text-blue-700'
                 : 'border-transparent text-gray-600 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-800'
             "
