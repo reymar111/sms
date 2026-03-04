@@ -6,6 +6,10 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 
+// Access Ziggy route helper
+const routeFunc = (window).route || function() { return '#' }
+const route = (name) => routeFunc(name)
+
 const props = defineProps({
     email: {
         type: String,

@@ -4,6 +4,10 @@ import GuestLayout from '@/Layouts/GuestLayout.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
+// Access Ziggy route helper
+const routeFunc = (window).route || function() { return '#' }
+const route = (name) => routeFunc(name)
+
 const props = defineProps({
     status: {
         type: String,
