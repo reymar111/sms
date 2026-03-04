@@ -7,6 +7,10 @@ import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import { Link } from '@inertiajs/vue3';
 
+// Access Ziggy route helper
+const routeFunc = (window).route || function() { return '#' }
+const route = (name) => routeFunc(name)
+
 const showingNavigationDropdown = ref(false);
 </script>
 

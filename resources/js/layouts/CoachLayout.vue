@@ -3,6 +3,10 @@ import { ref } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import NotificationBell from '@/Components/NotificationBell.vue'
 
+// Access Ziggy route helper
+const routeFunc = (window as any).route || function() { return '#' }
+const route = (name: string) => routeFunc(name)
+
 const page = usePage()
 const showingNavigationDropdown = ref(false)
 
