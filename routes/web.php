@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\AthleteController as AdminAthleteController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Athlete\DashboardController as AthleteDashboardController;
+use App\Http\Controllers\Athlete\ProfileController as AthleteProfileController;
 use App\Http\Controllers\Public\PublicController;
 use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +33,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // ===== ADMIN ROUTES =====
 Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // Athletes management
+    Route::get('/athletes', [AdminAthleteController::class, 'index'])->name('athletes.index');
+    Route::get('/athletes/{athlete}', [AdminAthleteController::class, 'show'])->name('athletes.show');
+    Route::post('/athletes/{athlete}/approve', [AdminAthleteController::class, 'approve'])->name('athletes.approve');
+    Route::post('/athletes/{athlete}/reject', [AdminAthleteController::class, 'reject'])->name('athletes.reject');
+    Route::delete('/athletes/{athlete}', [AdminAthleteController::class, 'destroy'])->name('athletes.destroy');
 });
 
 // ===== COACH ROUTES =====
@@ -41,6 +50,11 @@ Route::middleware(['auth', 'verified', 'role.coach'])->prefix('coach')->name('co
 // ===== ATHLETE ROUTES =====
 Route::middleware(['auth', 'verified', 'role.athlete'])->prefix('athlete')->name('athlete.')->group(function () {
     Route::get('/dashboard', [AthleteDashboardController::class, 'index'])->name('dashboard');
+
+    // Athlete profile
+    Route::get('/profile', [AthleteProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/edit', [AthleteProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [AthleteProfileController::class, 'update'])->name('profile.update');
 });
 
 require __DIR__.'/auth.php';
