@@ -7,6 +7,10 @@ import LineChart from '@/Components/Charts/LineChart.vue'
 import PieChart from '@/Components/Charts/PieChart.vue'
 import { defineOptions } from 'vue'
 
+// Access Ziggy route helper
+const routeFunc = (window as any).route || function() { return '#' }
+const route = (name: string) => routeFunc(name)
+
 defineOptions({
   layout: AdminLayout,
 })
