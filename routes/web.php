@@ -9,10 +9,12 @@ use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\TeamController as CoachTeamController;
+use App\Http\Controllers\Coach\GameController as CoachGameController;
 use App\Http\Controllers\Athlete\DashboardController as AthleteDashboardController;
 use App\Http\Controllers\Athlete\ProfileController as AthleteProfileController;
 use App\Http\Controllers\Public\PublicController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\StandingsController;
 use Illuminate\Support\Facades\Route;
 
 // ===== PUBLIC ROUTES (no auth) =====
@@ -58,15 +60,21 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
     Route::resource('events', AdminEventController::class);
     Route::get('/events/{event}/enroll-teams', [AdminEventController::class, 'enrollTeams'])->name('events.enrollTeams');
     Route::post('/events/{event}/generate-schedule', [AdminEventController::class, 'generateSchedule'])->name('events.generateSchedule');
+    Route::get('/events/{event}/standings', [StandingsController::class, 'show'])->name('events.standings');
 
     // Games management
     Route::get('/games/{game}/score', [AdminGameController::class, 'scoreForm'])->name('games.score');
+    Route::post('/games/{game}/score', [AdminGameController::class, 'storeScore'])->name('games.storeScore');
 });
 
 // ===== COACH ROUTES =====
 Route::middleware(['auth', 'verified', 'role.coach'])->prefix('coach')->name('coach.')->group(function () {
     Route::get('/dashboard', [CoachDashboardController::class, 'index'])->name('dashboard');
     Route::get('/team', [CoachTeamController::class, 'index'])->name('team.index');
+
+    // Games management
+    Route::get('/games/{game}/score', [CoachGameController::class, 'scoreForm'])->name('games.score');
+    Route::post('/games/{game}/score', [CoachGameController::class, 'storeScore'])->name('games.storeScore');
 });
 
 // ===== ATHLETE ROUTES =====

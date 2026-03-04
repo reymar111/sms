@@ -46,6 +46,7 @@ class BracketService
 
     public function advanceWinner(Game $game): void
     {
-        // Stub — implementation deferred to Module 5
+        (new StandingsService())->advanceWinner($game);
     }
 }
+
