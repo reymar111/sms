@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\AthleteController as AdminAthleteController;
 use App\Http\Controllers\Admin\SportController as AdminSportController;
 use App\Http\Controllers\Admin\TeamController as AdminTeamController;
+use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\TeamController as CoachTeamController;
 use App\Http\Controllers\Athlete\DashboardController as AthleteDashboardController;
@@ -51,6 +53,14 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
     Route::resource('teams', AdminTeamController::class);
     Route::post('/teams/{team}/athletes', [AdminTeamController::class, 'addAthlete'])->name('teams.addAthlete');
     Route::delete('/teams/{team}/athletes/{athlete}', [AdminTeamController::class, 'removeAthlete'])->name('teams.removeAthlete');
+
+    // Events management
+    Route::resource('events', AdminEventController::class);
+    Route::get('/events/{event}/enroll-teams', [AdminEventController::class, 'enrollTeams'])->name('events.enrollTeams');
+    Route::post('/events/{event}/generate-schedule', [AdminEventController::class, 'generateSchedule'])->name('events.generateSchedule');
+
+    // Games management
+    Route::get('/games/{game}/score', [AdminGameController::class, 'scoreForm'])->name('games.score');
 });
 
 // ===== COACH ROUTES =====
