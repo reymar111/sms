@@ -5,7 +5,6 @@ import EventStatusBadge from '@/Components/EventStatusBadge.vue'
 import FormatBadge from '@/Components/FormatBadge.vue'
 import BracketTree from '@/Components/Events/BracketTree.vue'
 import RoundRobinTable from '@/Components/Events/RoundRobinTable.vue'
-import { defineOptions } from 'vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }

@@ -4,7 +4,7 @@ import PublicLayout from '@/Layouts/PublicLayout.vue'
 import StandingsTable from '@/Components/Tables/StandingsTable.vue'
 import BracketTree from '@/Components/Events/BracketTree.vue'
 import FormatBadge from '@/Components/FormatBadge.vue'
-import { defineOptions, ref } from 'vue'
+import { ref } from 'vue'
 
 defineOptions({
   layout: PublicLayout,

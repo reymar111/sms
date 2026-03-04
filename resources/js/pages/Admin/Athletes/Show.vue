@@ -3,7 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
 import ConfirmModal from '@/Components/ConfirmModal.vue'
-import { defineOptions, defineProps, ref } from 'vue'
+import { ref } from 'vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }
@@ -20,11 +20,11 @@ const props = defineProps<{
     email: string
     athlete_profile: {
       id: number
-      department: string
       year_level: string
       photo: string
       status: string
-      sport: { id: number; name: string }
+      sport: { id: number; name: string } | null
+      program: { id: number; name: string; department: { id: number; name: string } } | null
     }
   }
 }>()
@@ -87,7 +87,11 @@ const confirmAction = () => {
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Department</dt>
-              <dd class="text-base text-gray-900">{{ athlete.athlete_profile.department }}</dd>
+              <dd class="text-base text-gray-900">{{ athlete.athlete_profile.program?.department?.name ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Program</dt>
+              <dd class="text-base text-gray-900">{{ athlete.athlete_profile.program?.name ?? '—' }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Year Level</dt>
@@ -95,7 +99,7 @@ const confirmAction = () => {
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Sport</dt>
-              <dd class="text-base text-gray-900">{{ athlete.athlete_profile.sport.name }}</dd>
+              <dd class="text-base text-gray-900">{{ athlete.athlete_profile.sport?.name ?? '—' }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Status</dt>

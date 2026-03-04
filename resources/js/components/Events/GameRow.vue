@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3'
 
+// Access Ziggy route helper
+const routeFunc = (window as any).route || function() { return '#' }
+const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
+
 defineProps<{
   game: {
     id: number

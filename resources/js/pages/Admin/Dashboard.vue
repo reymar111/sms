@@ -5,7 +5,6 @@ import StatCard from '@/Components/StatCard.vue'
 import BarChart from '@/Components/Charts/BarChart.vue'
 import LineChart from '@/Components/Charts/LineChart.vue'
 import PieChart from '@/Components/Charts/PieChart.vue'
-import { defineOptions } from 'vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }

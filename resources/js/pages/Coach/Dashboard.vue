@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import CoachLayout from '@/Layouts/CoachLayout.vue'
-import { defineOptions } from 'vue'
 
 defineOptions({
   layout: CoachLayout,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { defineOptions, ref } from 'vue'
+import { ref } from 'vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }

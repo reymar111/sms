@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineOptions, useForm, Link } from '@inertiajs/vue3'
+import { useForm, Link } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 
 // Access Ziggy route helper

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import AthleteLayout from '@/Layouts/AthleteLayout.vue'
-import { defineOptions } from 'vue'
 
 defineOptions({
   layout: AthleteLayout,

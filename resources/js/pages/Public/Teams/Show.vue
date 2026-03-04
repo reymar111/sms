@@ -3,7 +3,6 @@ import { Head, Link } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 import RosterCard from '@/Components/RosterCard.vue'
 import SportBadge from '@/Components/SportBadge.vue'
-import { defineOptions } from 'vue'
 
 defineOptions({
   layout: PublicLayout,

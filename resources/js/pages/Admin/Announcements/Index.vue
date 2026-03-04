@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineOptions, Link } from '@inertiajs/vue3'
+import { Link } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import ConfirmModal from '@/Components/ConfirmModal.vue'
 import { ref } from 'vue'

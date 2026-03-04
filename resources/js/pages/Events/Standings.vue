@@ -5,7 +5,6 @@ import StandingsTable from '@/Components/Tables/StandingsTable.vue'
 import BracketTree from '@/Components/Events/BracketTree.vue'
 import EventStatusBadge from '@/Components/EventStatusBadge.vue'
 import FormatBadge from '@/Components/FormatBadge.vue'
-import { defineOptions } from 'vue'
 
 defineOptions({
   layout: AdminLayout,

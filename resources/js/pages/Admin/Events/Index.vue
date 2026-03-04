@@ -4,7 +4,7 @@ import AdminLayout from '@/Layouts/AdminLayout.vue'
 import EventStatusBadge from '@/Components/EventStatusBadge.vue'
 import FormatBadge from '@/Components/FormatBadge.vue'
 import ConfirmModal from '@/Components/ConfirmModal.vue'
-import { defineOptions, ref } from 'vue'
+import { ref } from 'vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }
@@ -144,20 +144,18 @@ let filters = props.filters
         Showing {{ events.data.length }} of results
       </div>
       <div class="flex gap-2">
-        <Link
-          v-for="link in events.links"
-          :key="link.url"
-          :href="link.url"
-          :class="[
-            'px-3 py-1 rounded text-sm',
-            link.active
-              ? 'bg-blue-600 text-white'
-              : link.url
-              ? 'text-blue-600 hover:bg-gray-100'
-              : 'text-gray-400 cursor-not-allowed',
-          ]"
-          v-html="link.label"
-        />
+        <template v-for="link in events.links" :key="link.label">
+          <Link
+            v-if="link.url"
+            :href="link.url"
+            :class="['px-3 py-1 rounded text-sm', link.active ? 'bg-blue-600 text-white' : 'text-blue-600 hover:bg-gray-100']"
+          ><span v-html="link.label" /></Link>
+          <span
+            v-else
+            class="px-3 py-1 rounded text-sm text-gray-400 cursor-not-allowed"
+            v-html="link.label"
+          />
+        </template>
       </div>
     </div>
 

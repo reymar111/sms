@@ -13,6 +13,8 @@ const showingNavigationDropdown = ref(false)
 const navLinks = [
   { label: 'Dashboard', route: 'admin.dashboard' },
   { label: 'Athletes', route: 'admin.athletes.index' },
+  { label: 'Departments', route: 'admin.departments.index' },
+  { label: 'Programs', route: 'admin.programs.index' },
   { label: 'Teams', route: 'admin.teams.index' },
   { label: 'Events', route: 'admin.events.index' },
   { label: 'Equipment', route: 'admin.equipment.index' },

@@ -22,10 +22,10 @@ class UpdateAthleteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'department' => 'required|string|max:100',
+            'program_id' => 'required|exists:programs,id',
             'year_level' => 'required|in:1st,2nd,3rd,4th',
-            'sport_id' => 'required|exists:sports,id',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'sport_id'   => 'required|exists:sports,id',
+            'photo'      => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ];
     }
 }

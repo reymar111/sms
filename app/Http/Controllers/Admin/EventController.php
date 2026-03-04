@@ -57,7 +57,7 @@ class EventController extends Controller
 
     public function show(Event $event): Response
     {
-        $event->load('sport', 'games.homeTeam', 'games.awayTeam');
+        $event->load('sport', 'games.homeTeam', 'games.awayTeam', 'games.result');
 
         // Group games by round
         $gamesByRound = $event->games->groupBy('round')->map(function ($games, $round) {

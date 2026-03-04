@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
-import { defineOptions } from 'vue'
 import EventCard from '@/Components/Events/EventCard.vue'
 import AnnouncementCard from '@/Components/AnnouncementCard.vue'
 import PublicStatsBar from '@/Components/PublicStatsBar.vue'

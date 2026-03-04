@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\EquipmentController as AdminEquipmentController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
+use App\Http\Controllers\Admin\DepartmentController as AdminDepartmentController;
+use App\Http\Controllers\Admin\ProgramController as AdminProgramController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\TeamController as CoachTeamController;
 use App\Http\Controllers\Coach\GameController as CoachGameController;
@@ -46,10 +48,16 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
 
     // Athletes management
     Route::get('/athletes', [AdminAthleteController::class, 'index'])->name('athletes.index');
+    Route::get('/athletes/create', [AdminAthleteController::class, 'create'])->name('athletes.create');
+    Route::post('/athletes', [AdminAthleteController::class, 'store'])->name('athletes.store');
     Route::get('/athletes/{athlete}', [AdminAthleteController::class, 'show'])->name('athletes.show');
     Route::post('/athletes/{athlete}/approve', [AdminAthleteController::class, 'approve'])->name('athletes.approve');
     Route::post('/athletes/{athlete}/reject', [AdminAthleteController::class, 'reject'])->name('athletes.reject');
     Route::delete('/athletes/{athlete}', [AdminAthleteController::class, 'destroy'])->name('athletes.destroy');
+
+    // Departments & Programs management
+    Route::resource('departments', AdminDepartmentController::class)->except(['create', 'edit', 'show']);
+    Route::resource('programs', AdminProgramController::class)->except(['create', 'edit', 'show']);
 
     // Sports management
     Route::resource('sports', AdminSportController::class)->except(['create', 'edit', 'show']);
@@ -102,6 +110,8 @@ Route::middleware(['auth', 'verified', 'role.athlete'])->prefix('athlete')->name
 
     // Athlete profile
     Route::get('/profile', [AthleteProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/create', [AthleteProfileController::class, 'create'])->name('profile.create');
+    Route::post('/profile', [AthleteProfileController::class, 'store'])->name('profile.store');
     Route::get('/profile/edit', [AthleteProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [AthleteProfileController::class, 'update'])->name('profile.update');
 });

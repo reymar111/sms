@@ -10,7 +10,7 @@ class AthleteProfile extends Model
 {
     protected $fillable = [
         'user_id',
-        'department',
+        'program_id',
         'year_level',
         'photo',
         'sport_id',
@@ -25,6 +25,11 @@ class AthleteProfile extends Model
     public function sport(): BelongsTo
     {
         return $this->belongsTo(Sport::class);
+    }
+
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(Program::class);
     }
 
     public function getPhotoUrlAttribute(): ?string

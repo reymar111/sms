@@ -13,9 +13,9 @@ class TeamController extends Controller
     public function index(Request $request): Response
     {
         $coach = $request->user();
-        $team = Team::with('sport', 'athletes')
+        $team = Team::with(['sport', 'athletes.athleteProfile'])
             ->where('coach_id', $coach->id)
-            ->firstOrFail();
+            ->first();
 
         return Inertia::render('Coach/Team/Index', [
             'team' => $team,

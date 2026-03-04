@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
-import { defineOptions } from 'vue'
 import EventStatusBadge from '@/Components/EventStatusBadge.vue'
 import RoundRobinTable from '@/Components/Events/RoundRobinTable.vue'
 import BracketTree from '@/Components/Events/BracketTree.vue'

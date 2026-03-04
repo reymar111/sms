@@ -3,7 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
 import ConfirmModal from '@/Components/ConfirmModal.vue'
-import { defineOptions, ref } from 'vue'
+import { ref } from 'vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }
@@ -67,6 +67,12 @@ const submitFilters = () => {
   <div class="space-y-6">
     <div class="flex items-center justify-between">
       <h1 class="text-3xl font-bold text-gray-900">Athletes</h1>
+      <Link
+        :href="route('admin.athletes.create')"
+        class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+      >
+        + Create Athlete
+      </Link>
     </div>
 
     <!-- Filters -->
@@ -114,7 +120,7 @@ const submitFilters = () => {
         <thead class="border-b border-gray-200 bg-gray-50">
           <tr>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Name</th>
-            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Department</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Program</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Year Level</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Sport</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
@@ -124,7 +130,7 @@ const submitFilters = () => {
         <tbody class="divide-y divide-gray-200">
           <tr v-for="athlete in athletes.data" :key="athlete.id" class="hover:bg-gray-50">
             <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ athlete.name }}</td>
-            <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.athlete_profile?.department }}</td>
+            <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.athlete_profile?.program?.name ?? '—' }}</td>
             <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.athlete_profile?.year_level }}</td>
             <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.athlete_profile?.sport?.name }}</td>
             <td class="px-6 py-4 text-sm">
@@ -164,20 +170,21 @@ const submitFilters = () => {
         Showing {{ athletes.data.length }} of results
       </div>
       <div class="flex gap-2">
-        <Link
-          v-for="link in athletes.links"
-          :key="link.url"
-          :href="link.url"
-          :class="[
-            'px-3 py-1 rounded text-sm',
-            link.active
-              ? 'bg-blue-600 text-white'
-              : link.url
-              ? 'text-blue-600 hover:bg-gray-100'
-              : 'text-gray-400 cursor-not-allowed',
-          ]"
-          v-html="link.label"
-        />
+        <template v-for="link in athletes.links" :key="link.label">
+          <Link
+            v-if="link.url"
+            :href="link.url"
+            :class="[
+              'px-3 py-1 rounded text-sm',
+              link.active ? 'bg-blue-600 text-white' : 'text-blue-600 hover:bg-gray-100',
+            ]"
+          ><span v-html="link.label" /></Link>
+          <span
+            v-else
+            class="px-3 py-1 rounded text-sm text-gray-400 cursor-not-allowed"
+            v-html="link.label"
+          />
+        </template>
       </div>
     </div>
 

@@ -2,7 +2,9 @@
 import { Head, Link } from '@inertiajs/vue3'
 import AthleteLayout from '@/Layouts/AthleteLayout.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
-import { defineOptions } from 'vue'
+// Access Ziggy route helper
+const routeFunc = (window as any).route || function() { return '#' }
+const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
 defineOptions({
   layout: AthleteLayout,
@@ -11,11 +13,11 @@ defineOptions({
 defineProps<{
   athlete: {
     id: number
-    department: string
     year_level: string
     photo: string
     status: string
-    sport: { id: number; name: string }
+    sport: { id: number; name: string } | null
+    program: { id: number; name: string; department: { id: number; name: string } } | null
   }
   user: {
     id: number
@@ -68,7 +70,11 @@ defineProps<{
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Department</dt>
-              <dd class="text-base text-gray-900">{{ athlete.department }}</dd>
+              <dd class="text-base text-gray-900">{{ athlete.program?.department?.name ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Program</dt>
+              <dd class="text-base text-gray-900">{{ athlete.program?.name ?? '—' }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Year Level</dt>
@@ -76,7 +82,7 @@ defineProps<{
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Sport</dt>
-              <dd class="text-base text-gray-900">{{ athlete.sport.name }}</dd>
+              <dd class="text-base text-gray-900">{{ athlete.sport?.name ?? '—' }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Status</dt>
