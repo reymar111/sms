@@ -13,7 +13,7 @@ defineOptions({
   layout: AdminLayout,
 })
 
-defineProps<{
+const props = defineProps<{
   athletes: {
     data: Array<any>
     links: any
@@ -29,6 +29,11 @@ defineProps<{
 const confirmModal = ref<any>(null)
 const selectedAthlete = ref<any>(null)
 const selectedAction = ref<string>('')
+const filters = ref({
+  search: props.filters?.search || '',
+  sport_id: props.filters?.sport_id || '',
+  status: props.filters?.status || '',
+})
 
 const handleAction = (athlete: any, action: string) => {
   selectedAthlete.value = athlete
@@ -47,6 +52,13 @@ const confirmAction = () => {
     router.delete(route('admin.athletes.destroy', selectedAthlete.value.id))
   }
 }
+
+const submitFilters = () => {
+  const cleanedFilters = Object.fromEntries(
+    Object.entries(filters).filter(([, value]) => value !== null && value !== undefined && value !== '')
+  )
+  router.get(route('admin.athletes.index'), cleanedFilters)
+}
 </script>
 
 <template>
@@ -59,7 +71,7 @@ const confirmAction = () => {
 
     <!-- Filters -->
     <div class="bg-white p-4 shadow sm:rounded-lg">
-      <form @submit.prevent="router.get(route('admin.athletes.index'), filters)" class="space-y-4">
+      <form @submit.prevent="submitFilters" class="space-y-4">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label class="block text-sm font-medium text-gray-700">Search</label>
