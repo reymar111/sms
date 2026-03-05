@@ -12,6 +12,7 @@ defineOptions({
 })
 
 const props = defineProps<{
+  activeTab?: 'athletes' | 'results' | 'equipment'
   athletes: any
   sports: Array<any>
   events: Array<any>
@@ -27,7 +28,7 @@ const props = defineProps<{
 }>()
 
 let filters = { ...props.filters }
-const currentTab = ref<'athletes' | 'results' | 'equipment'>('athletes')
+const currentTab = ref<'athletes' | 'results' | 'equipment'>(props.activeTab || 'athletes')
 
 const tabs: Array<{ id: 'athletes' | 'results' | 'equipment'; label: string; icon: string }> = [
   { id: 'athletes', label: 'Athletes', icon: '👥' },
@@ -202,6 +203,7 @@ const truncate = (text: string | null, length: number) => {
           Export PDF (Select event first)
         </button>
       </div>
+      </div>
 
       <!-- Tab 3: Equipment Inventory -->
       <div v-if="currentTab === 'equipment'" class="bg-white p-6 shadow sm:rounded-lg">
@@ -257,7 +259,7 @@ const truncate = (text: string | null, length: number) => {
           Export Excel
         </a>
       </div>
-    </div>
+      </div>
     </div>
   </div>
 </template>

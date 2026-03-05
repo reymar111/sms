@@ -26,6 +26,7 @@ class ReportController extends Controller
         $equipment = Equipment::with('sport')->get();
 
         return Inertia::render('Admin/Reports/Index', [
+            'activeTab' => 'athletes',
             'athletes' => $athletes,
             'sports' => $sports,
             'events' => $events,
@@ -63,10 +64,11 @@ class ReportController extends Controller
         $games = $event ? $event->games()->with(['homeTeam', 'awayTeam', 'result'])->get() : collect();
         $sports = Sport::all();
         $events = Event::all();
-        $athletes = Athlete::with(['program.department', 'sport'])->get();
+        $athletes = Athlete::with(['program.department', 'sports'])->paginate(20);
         $equipment = Equipment::with('sport')->get();
 
         return Inertia::render('Admin/Reports/Index', [
+            'activeTab' => 'results',
             'athletes' => $athletes,
             'sports' => $sports,
             'events' => $events,
@@ -99,9 +101,10 @@ class ReportController extends Controller
         $equipment = $query->get();
         $sports = Sport::all();
         $events = Event::all();
-        $athletes = Athlete::with(['program.department', 'sport'])->paginate(20);
+        $athletes = Athlete::with(['program.department', 'sports'])->paginate(20);
 
         return Inertia::render('Admin/Reports/Index', [
+            'activeTab' => 'equipment',
             'athletes' => $athletes,
             'sports' => $sports,
             'events' => $events,
