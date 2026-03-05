@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\AthleteProfile;
+use App\Models\Athlete;
 use App\Policies\AthletePolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
@@ -25,6 +25,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Vite::prefetch(concurrency: 3);
 
-        Gate::policy(AthleteProfile::class, AthletePolicy::class);
+        Gate::policy(Athlete::class, AthletePolicy::class);
     }
 }

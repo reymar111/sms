@@ -27,6 +27,13 @@ const props = defineProps<{
 }>()
 
 let filters = { ...props.filters }
+const currentTab = ref<'athletes' | 'results' | 'equipment'>('athletes')
+
+const tabs: Array<{ id: 'athletes' | 'results' | 'equipment'; label: string; icon: string }> = [
+  { id: 'athletes', label: 'Athletes', icon: '👥' },
+  { id: 'results', label: 'Game Results', icon: '🎮' },
+  { id: 'equipment', label: 'Equipment', icon: '📦' },
+]
 
 const updateFilter = (section: string) => {
   if (section === 'athletes') {
@@ -61,41 +68,32 @@ const truncate = (text: string | null, length: number) => {
       <p class="mt-2 text-gray-600">View and export reports for athletes, game results, and equipment</p>
     </div>
 
-    <!-- Section 1: Athlete Report -->
-    <div class="bg-white p-6 shadow sm:rounded-lg">
+    <!-- Tabs Navigation -->
+    <div class="border-b border-gray-200 bg-white">
+      <div class="flex space-x-8 px-6">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          @click="currentTab = tab.id"
+          :class="[
+            'border-b-2 px-1 py-4 text-sm font-medium transition-colors',
+            currentTab === tab.id
+              ? 'border-blue-500 text-blue-600'
+              : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
+          ]"
+        >
+          <span class="mr-2">{{ tab.icon }}</span>{{ tab.label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="space-y-6">
+      <!-- Tab 1: Athlete Report -->
+      <div v-if="currentTab === 'athletes'" class="bg-white p-6 shadow sm:rounded-lg">
       <h2 class="mb-4 text-lg font-semibold text-gray-900">Athlete Report</h2>
 
-      <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Sport</label>
-          <select
-            v-model="filters.sport_id"
-            @change="updateFilter('athletes')"
-            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
-          >
-            <option value="">All Sports</option>
-            <option v-for="sport in sports" :key="sport.id" :value="sport.id">
-              {{ sport.name }}
-            </option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Status</label>
-          <select
-            v-model="filters.status"
-            @change="updateFilter('athletes')"
-            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
-          >
-            <option value="">All Status</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-            <option value="inactive">Inactive</option>
-            <option value="disqualified">Disqualified</option>
-          </select>
-        </div>
-      </div>
+      <!-- No filters currently available for athletes -->
 
       <!-- Athletes Table -->
       <div class="overflow-x-auto rounded-lg border border-gray-200">
@@ -103,21 +101,26 @@ const truncate = (text: string | null, length: number) => {
           <thead class="bg-gray-50">
             <tr>
               <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Name</th>
-              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Email</th>
               <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Department</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Program</th>
               <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Year</th>
-              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Sport</th>
-              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Sports</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200">
             <tr v-for="athlete in athletes.data" :key="athlete.id" class="hover:bg-gray-50">
-              <td class="px-6 py-3 text-sm text-gray-900">{{ athlete.user.name }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ athlete.user.email }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ athlete.department }}</td>
+              <td class="px-6 py-3 text-sm text-gray-900">{{ athlete.name }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">{{ athlete.program?.department?.name || '—' }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">{{ athlete.program?.name || '—' }}</td>
               <td class="px-6 py-3 text-sm text-gray-600">{{ athlete.year_level }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ athlete.sport?.name || '—' }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ athlete.status }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">
+                <div v-if="athlete.sports && athlete.sports.length > 0" class="flex flex-wrap gap-1">
+                  <span v-for="sport in athlete.sports" :key="sport.id" class="inline-block rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-800">
+                    {{ sport.name }}
+                  </span>
+                </div>
+                <span v-else>—</span>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -132,10 +135,10 @@ const truncate = (text: string | null, length: number) => {
           Export Excel
         </a>
       </div>
-    </div>
+      </div>
 
-    <!-- Section 2: Game Results Report -->
-    <div class="bg-white p-6 shadow sm:rounded-lg">
+      <!-- Tab 2: Game Results Report -->
+      <div v-if="currentTab === 'results'" class="bg-white p-6 shadow sm:rounded-lg">
       <h2 class="mb-4 text-lg font-semibold text-gray-900">Game Results Report</h2>
 
       <div class="mb-4">
@@ -185,16 +188,23 @@ const truncate = (text: string | null, length: number) => {
       <!-- Export Button -->
       <div class="mt-4">
         <a
-          :href="route('admin.reports.results.pdf', { event_id: filters.event_id })"
+          v-if="filters.event_id"
+          :href="route('admin.reports.results.pdf', filters.event_id)"
           class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
         >
           Export PDF
         </a>
+        <button
+          v-else
+          disabled
+          class="rounded-md bg-gray-300 px-4 py-2 text-sm font-medium text-gray-500 cursor-not-allowed"
+        >
+          Export PDF (Select event first)
+        </button>
       </div>
-    </div>
 
-    <!-- Section 3: Equipment Inventory -->
-    <div class="bg-white p-6 shadow sm:rounded-lg">
+      <!-- Tab 3: Equipment Inventory -->
+      <div v-if="currentTab === 'equipment'" class="bg-white p-6 shadow sm:rounded-lg">
       <h2 class="mb-4 text-lg font-semibold text-gray-900">Equipment Inventory</h2>
 
       <div class="mb-4">
@@ -247,6 +257,7 @@ const truncate = (text: string | null, length: number) => {
           Export Excel
         </a>
       </div>
+    </div>
     </div>
   </div>
 </template>

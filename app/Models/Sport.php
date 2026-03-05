@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Sport extends Model
@@ -12,9 +13,14 @@ class Sport extends Model
         'description',
     ];
 
-    public function athleteProfiles(): HasMany
+    public function athletes(): BelongsToMany
     {
-        return $this->hasMany(AthleteProfile::class);
+        return $this->belongsToMany(
+            Athlete::class,
+            'athlete_sport',
+            'sport_id',
+            'athlete_id'
+        )->withTimestamps();
     }
 
     public function teams(): HasMany

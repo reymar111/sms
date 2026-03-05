@@ -11,12 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('athlete_profiles', function (Blueprint $table) {
+        Schema::create('athletes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->string('department', 100);
-            $table->enum('year_level', ['1st', '2nd', '3rd', '4th']);
+            $table->string('name', 255);
+            $table->string('email', 255)->unique();
             $table->string('photo', 255)->nullable();
+            $table->foreignId('program_id')->nullable()->constrained('programs')->onDelete('set null');
+            $table->enum('year_level', ['1st', '2nd', '3rd', '4th']);
             $table->foreignId('sport_id')->nullable()->constrained('sports')->onDelete('set null');
             $table->enum('status', ['pending', 'approved', 'rejected', 'inactive', 'disqualified'])->default('pending');
             $table->timestamps();
@@ -28,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('athlete_profiles');
+        Schema::dropIfExists('athletes');
     }
 };

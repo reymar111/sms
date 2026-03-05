@@ -15,8 +15,7 @@ use App\Http\Controllers\Admin\ProgramController as AdminProgramController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\TeamController as CoachTeamController;
 use App\Http\Controllers\Coach\GameController as CoachGameController;
-use App\Http\Controllers\Athlete\DashboardController as AthleteDashboardController;
-use App\Http\Controllers\Athlete\ProfileController as AthleteProfileController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Public\PublicController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\StandingsController;
@@ -51,6 +50,8 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
     Route::get('/athletes/create', [AdminAthleteController::class, 'create'])->name('athletes.create');
     Route::post('/athletes', [AdminAthleteController::class, 'store'])->name('athletes.store');
     Route::get('/athletes/{athlete}', [AdminAthleteController::class, 'show'])->name('athletes.show');
+    Route::get('/athletes/{athlete}/edit', [AdminAthleteController::class, 'edit'])->name('athletes.edit');
+    Route::put('/athletes/{athlete}', [AdminAthleteController::class, 'update'])->name('athletes.update');
     Route::post('/athletes/{athlete}/approve', [AdminAthleteController::class, 'approve'])->name('athletes.approve');
     Route::post('/athletes/{athlete}/reject', [AdminAthleteController::class, 'reject'])->name('athletes.reject');
     Route::delete('/athletes/{athlete}', [AdminAthleteController::class, 'destroy'])->name('athletes.destroy');
@@ -72,6 +73,9 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
     Route::get('/events/{event}/enroll-teams', [AdminEventController::class, 'enrollTeams'])->name('events.enrollTeams');
     Route::post('/events/{event}/generate-schedule', [AdminEventController::class, 'generateSchedule'])->name('events.generateSchedule');
     Route::get('/events/{event}/standings', [StandingsController::class, 'show'])->name('events.standings');
+    Route::get('/events/{event}/declare-winner', [AdminEventController::class, 'declareWinner'])->name('events.declareWinner');
+    Route::post('/events/{event}/winner', [AdminEventController::class, 'storeWinner'])->name('events.winner');
+    Route::delete('/events/{event}/winner', [AdminEventController::class, 'clearWinner'])->name('events.winner.clear');
 
     // Games management
     Route::get('/games/{game}/score', [AdminGameController::class, 'scoreForm'])->name('games.score');
@@ -82,6 +86,9 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
 
     // Announcements management
     Route::resource('announcements', AdminAnnouncementController::class);
+
+    // Users management (settings)
+    Route::resource('users', AdminUserController::class)->except(['show']);
 
     // Reports and analytics
     Route::get('/reports', [AdminReportController::class, 'athleteReport'])->name('reports.index');
@@ -102,18 +109,6 @@ Route::middleware(['auth', 'verified', 'role.coach'])->prefix('coach')->name('co
     // Games management
     Route::get('/games/{game}/score', [CoachGameController::class, 'scoreForm'])->name('games.score');
     Route::post('/games/{game}/score', [CoachGameController::class, 'storeScore'])->name('games.storeScore');
-});
-
-// ===== ATHLETE ROUTES =====
-Route::middleware(['auth', 'verified', 'role.athlete'])->prefix('athlete')->name('athlete.')->group(function () {
-    Route::get('/dashboard', [AthleteDashboardController::class, 'index'])->name('dashboard');
-
-    // Athlete profile
-    Route::get('/profile', [AthleteProfileController::class, 'show'])->name('profile.show');
-    Route::get('/profile/create', [AthleteProfileController::class, 'create'])->name('profile.create');
-    Route::post('/profile', [AthleteProfileController::class, 'store'])->name('profile.store');
-    Route::get('/profile/edit', [AthleteProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile', [AthleteProfileController::class, 'update'])->name('profile.update');
 });
 
 require __DIR__.'/auth.php';

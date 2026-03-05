@@ -28,7 +28,7 @@ class Team extends Model
     public function athletes(): BelongsToMany
     {
         return $this->belongsToMany(
-            User::class,
+            Athlete::class,
             'team_athletes',
             'team_id',
             'athlete_id'

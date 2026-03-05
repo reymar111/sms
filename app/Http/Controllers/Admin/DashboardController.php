@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AthleteProfile;
+use App\Models\Athlete;
 use App\Models\Team;
 use App\Models\Event;
 use App\Models\Game;
@@ -15,27 +15,19 @@ class DashboardController extends Controller
     public function index()
     {
         // Total approved athletes
-        $totalAthletes = AthleteProfile::where('status', 'approved')->count();
+        $totalAthletes = Athlete::count();
 
         // Total teams
         $totalTeams = Team::count();
 
-        // Events by status
-        $eventsByStatus = Event::selectRaw('status, COUNT(*) as count')
-            ->groupBy('status')
-            ->pluck('count', 'status')
-            ->toArray();
+        // Total events
+        $totalEvents = Event::count();
 
         // Total completed games
         $totalGamesPlayed = Game::where('status', 'completed')->count();
 
-        // Active events (count for stat card)
-        $activeEvents = $eventsByStatus['ongoing'] ?? 0;
-
         // Athletes per sport
-        $athletesPerSport = Sport::withCount(['athleteProfiles as athletes_count' => function ($q) {
-            $q->where('status', 'approved');
-        }])->get();
+        $athletesPerSport = Sport::withCount(['athletes as athletes_count'])->get();
 
         $athletesPerSportData = [
             'labels' => $athletesPerSport->pluck('name')->toArray(),
@@ -76,7 +68,7 @@ class DashboardController extends Controller
         return Inertia::render('Admin/Dashboard', [
             'totalAthletes' => $totalAthletes,
             'totalTeams' => $totalTeams,
-            'activeEvents' => $activeEvents,
+            'totalEvents' => $totalEvents,
             'totalGamesPlayed' => $totalGamesPlayed,
             'athletesPerSport' => $athletesPerSportData,
             'eventsPerMonth' => $eventsPerMonthData,

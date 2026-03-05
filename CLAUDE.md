@@ -22,8 +22,9 @@ TECH STACK:
 - Charts:     Chart.js via vue-chartjs
 
 USER ROLES: admin, coach, public (unauthenticated)
-NOTE: No athlete user accounts. Athletes are registration records only.
-      All users (including athletes) access event/game schedules as public.
+NOTE: NO ATHLETE USER ACCOUNTS. Athletes are registration records only (standalone Athlete model).
+      Admin and Coach users have logins. All users (including athletes) access event/game
+      schedules and scores as public (unauthenticated). Athletes view-only public dashboards.
 
 TOURNAMENT FORMATS: Single Elimination, Round Robin
 SCORE MODE: Final scores only (no real-time/live scoring)
@@ -135,7 +136,7 @@ resources/js/
 │   └── vue-shims.d.ts       (global Vue compiler macro declarations)
 ├── Layouts/
 │   └── AdminLayout, CoachLayout, PublicLayout
-│       (all use top navbar + content area — NO sidebars)
+│       (all use top navbar + content area — NO sidebars, NO AthleteLayout)
 ├── Components/
 │   ├── UI/          StatusBadge, SportBadge, ConditionBadge, EventStatusBadge,
 │   │                FormatBadge, StatCard, ConfirmModal, PhotoUpload
@@ -152,7 +153,7 @@ resources/js/
     ├── Coach/       Dashboard, Games/, Team/
     ├── Events/      Standings.vue (shared, auth users only)
     ├── Shared/      Notifications/ (admin/coach only)
-    └── Public/      Home, Schedule, Standings, Teams/ (no auth required)
+    └── Public/      Home, Schedule, Standings, Teams/ (public, no auth required)
 
 resources/views/reports/
     athletes.blade.php, results.blade.php, equipment.blade.php
@@ -180,12 +181,12 @@ re-create it. Start from package installation. This includes:
 - A role column (ENUM: admin, coach, athlete) and status column added to
   the users migration
 - A RoleMiddleware that enforces role-based access, registered as
-  role.admin, role.coach, and role.athlete in bootstrap/app.php
+  role.admin and role.coach in bootstrap/app.php
 - All route groups defined in routes/web.php: public, authenticated,
-  admin, coach, and athlete
-- Four layouts using a simple top navbar + content area design — NO
+  admin, and coach
+- Three layouts using a simple top navbar + content area design — NO
   sidebar, NO split layout: AdminLayout.vue, CoachLayout.vue,
-  AthleteLayout.vue, PublicLayout.vue
+  PublicLayout.vue
 - Each layout must have: a full-width top navbar with the system name on
   the left, role-specific nav links in the center, and user name +
   NotificationBell (authenticated only) + logout button on the right
@@ -213,7 +214,7 @@ NOTE: Laravel 12 is already installed. Skip project creation entirely.
    - vue-chartjs + chart.js
 
 === STEP 2: ROLE SYSTEM ===
-1. Add `role` ENUM('admin','coach','athlete') column to users migration. Default: 'athlete'.
+1. Add `role` ENUM('admin','coach') column to users migration. Default: 'coach'.
 2. Add `status` ENUM('active','inactive') column to users migration. Default: 'active'.
 3. Create RoleMiddleware at app/Http/Middleware/RoleMiddleware.php.
    - Reads required role from middleware parameter
@@ -222,7 +223,6 @@ NOTE: Laravel 12 is already installed. Skip project creation entirely.
 4. Register in bootstrap/app.php:
    - 'role.admin'   → admin only
    - 'role.coach'   → coach and admin
-   - 'role.athlete' → athlete, coach, and admin
 
 === STEP 3: ROUTE GROUPS (routes/web.php) ===
 Group 1 — Public (no auth):
@@ -247,11 +247,6 @@ Group 3 — Admin only (prefix: /admin, middleware: role.admin):
 Group 4 — Coach (prefix: /coach, middleware: role.coach):
   Resource routes for: team (view only), games (score entry)
 
-Group 5 — Athlete (prefix: /athlete, middleware: role.athlete):
-  GET  /athlete/dashboard    → Athlete/DashboardController@index
-  GET  /athlete/profile      → Athlete/ProfileController@show
-  PUT  /athlete/profile      → Athlete/ProfileController@update
-
 === STEP 4: LAYOUTS ===
 All four layouts use a simple top navbar + content area structure.
 NO sidebars. NO split panels. NO drawers.
@@ -268,21 +263,11 @@ Layout structure for every layout:
     </main>
   </div>
 
-AdminLayout.vue — center nav links:
-  Dashboard | Events | Announcements | Reports | Settings
-  Settings submenu (dropdown/nested):
-    - Departments
-    - Programs
-    - Teams
-    - Athletes
-    - Equipments
-    - Users
+AdminLayout.vue — center nav links (compressed):
+  Dashboard | Events | Announcements | Reports | Settings | Athletes | Departments | Programs | Users | Teams | Equipment
 
 CoachLayout.vue — center nav links:
   Dashboard | My Team | Schedule | Score Entry | Reports
-
-AthleteLayout.vue — center nav links:
-  Dashboard | My Profile | Schedule | Standings
 
 PublicLayout.vue — center nav links:
   Home | Schedule | Standings | Teams
@@ -296,12 +281,10 @@ Login.vue (resources/js/Pages/Auth/Login.vue):
   - After login redirect by role:
     admin   → /admin/dashboard
     coach   → /coach/dashboard
-    athlete → /athlete/dashboard
 
 Register.vue (resources/js/Pages/Auth/Register.vue):
-  - Fields: name, email, password, confirm password
-  - Role defaults to 'athlete' — not selectable on this form
-  - Success: redirect to athlete/dashboard with pending profile notice
+  - DISABLED. No user self-registration. Admin creates all user accounts.
+  - Route redirects to Login page
 
 === STEP 6: PROFILE PAGE ===
 ProfileController@edit — renders Pages/Profile/Edit.vue
@@ -314,19 +297,30 @@ ProfileController@edit — renders Pages/Profile/Edit.vue
 Create placeholder dashboard pages for each role:
   - Pages/Admin/Dashboard.vue     → "Welcome, Admin" (filled in Module 7)
   - Pages/Coach/Dashboard.vue     → "Welcome, Coach" (filled in Module 7)
-  - Pages/Athlete/Dashboard.vue   → "Welcome, Athlete" (filled in Module 7)
 
 === STEP 8: DATABASE SEEDER ===
-UserSeeder seeds:
+UserSeeder seeds (Users only - NO athlete user accounts):
   - 1 admin:   admin@slcb.edu    / admin1234
   - 2 coaches: coach1@slcb.edu   / coach1234
-  - 3 athletes: athlete1@slcb.edu / athlete1234
+  - NO athlete user accounts created
+
+DepartmentSeeder creates:
+  - 3 sample departments
+
+ProgramSeeder creates:
+  - 4 sample programs across departments
+
+AthleteSeeder creates (Athlete records, NOT user accounts):
+  - 3 sample athlete profiles (standalone records)
+  - Athletes linked to programs and sports
+  - Athletes assigned to teams
 
 Deliverables:
-- Fully working auth with role-based redirects after login
-- Four distinct layouts rendering correctly per role
+- Fully working auth with role-based redirects after login (admin/coach only)
+- Three distinct layouts rendering correctly (Admin, Coach, Public)
 - All route groups defined and protected by RoleMiddleware
-- Seeders producing test users for all roles
+- Seeders producing test users (admin/coach) and athlete records (no user accounts)
+- Public-first architecture: schedules and scores viewable without login
 ```
 
 ---

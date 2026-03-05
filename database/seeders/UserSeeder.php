@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\AthleteProfile;
+use App\Models\Athlete;
 use App\Models\Department;
 use App\Models\Program;
 use App\Models\Sport;
@@ -30,7 +30,7 @@ class UserSeeder extends Seeder
         $volleyball = Sport::firstOrCreate(['name' => 'Volleyball'], ['description' => null]);
         $football   = Sport::firstOrCreate(['name' => 'Football'],   ['description' => null]);
 
-        // Create 1 admin
+        // Create 1 admin user
         User::create([
             'name'              => 'Admin User',
             'email'             => 'admin@slcb.edu',
@@ -40,7 +40,7 @@ class UserSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        // Create 2 coaches
+        // Create 2 coach users
         User::create([
             'name'              => 'Coach One',
             'email'             => 'coach1@slcb.edu',
@@ -59,53 +59,32 @@ class UserSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        // Create 3 athletes with profiles
-        $athlete1 = User::create([
-            'name'              => 'Athlete One',
-            'email'             => 'athlete1@slcb.edu',
-            'password'          => Hash::make('athlete1234'),
-            'role'              => 'athlete',
-            'status'            => 'active',
-            'email_verified_at' => now(),
-        ]);
-        AthleteProfile::create([
-            'user_id'    => $athlete1->id,
+        // Create 3 standalone athlete records (NO user accounts)
+        $athleteOne = Athlete::create([
+            'name'       => 'Athlete One',
+            'email'      => 'athlete1@slcb.edu',
             'program_id' => $bsit->id,
             'year_level' => '2nd',
-            'sport_id'   => $basketball->id,
             'status'     => 'approved',
         ]);
+        $athleteOne->sports()->attach([$basketball->id]);
 
-        $athlete2 = User::create([
-            'name'              => 'Athlete Two',
-            'email'             => 'athlete2@slcb.edu',
-            'password'          => Hash::make('athlete1234'),
-            'role'              => 'athlete',
-            'status'            => 'active',
-            'email_verified_at' => now(),
-        ]);
-        AthleteProfile::create([
-            'user_id'    => $athlete2->id,
+        $athleteTwo = Athlete::create([
+            'name'       => 'Athlete Two',
+            'email'      => 'athlete2@slcb.edu',
             'program_id' => $bsba->id,
             'year_level' => '3rd',
-            'sport_id'   => $volleyball->id,
             'status'     => 'approved',
         ]);
+        $athleteTwo->sports()->attach([$volleyball->id]);
 
-        $athlete3 = User::create([
-            'name'              => 'Athlete Three',
-            'email'             => 'athlete3@slcb.edu',
-            'password'          => Hash::make('athlete1234'),
-            'role'              => 'athlete',
-            'status'            => 'active',
-            'email_verified_at' => now(),
-        ]);
-        AthleteProfile::create([
-            'user_id'    => $athlete3->id,
+        $athleteThree = Athlete::create([
+            'name'       => 'Athlete Three',
+            'email'      => 'athlete3@slcb.edu',
             'program_id' => $bsn->id,
             'year_level' => '1st',
-            'sport_id'   => $football->id,
             'status'     => 'pending',
         ]);
+        $athleteThree->sports()->attach([$football->id, $basketball->id]); // Multiple sports
     }
 }

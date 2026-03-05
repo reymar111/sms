@@ -13,9 +13,4 @@ class Department extends Model
     {
         return $this->hasMany(Program::class);
     }
-
-    public function athleteProfiles(): HasMany
-    {
-        return $this->hasMany(AthleteProfile::class, 'program_id', 'id');
-    }
 }

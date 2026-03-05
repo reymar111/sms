@@ -17,7 +17,7 @@ defineOptions({
 const props = defineProps<{
   totalAthletes: number
   totalTeams: number
-  activeEvents: number
+  totalEvents: number
   totalGamesPlayed: number
   athletesPerSport: {
     labels: string[]
@@ -48,7 +48,7 @@ const props = defineProps<{
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard label="Total Athletes" :value="totalAthletes" icon="👥" />
       <StatCard label="Total Teams" :value="totalTeams" icon="🏆" />
-      <StatCard label="Active Events" :value="activeEvents" icon="📅" />
+      <StatCard label="Total Events" :value="totalEvents" icon="📅" />
       <StatCard label="Games Played" :value="totalGamesPlayed" icon="🎮" />
     </div>
 

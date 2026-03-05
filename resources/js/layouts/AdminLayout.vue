@@ -9,17 +9,22 @@ const route = (name: string) => routeFunc(name)
 
 const page = usePage()
 const showingNavigationDropdown = ref(false)
+const showSettingsDropdown = ref(false)
 
 const navLinks = [
   { label: 'Dashboard', route: 'admin.dashboard' },
+  { label: 'Events', route: 'admin.events.index' },
+  { label: 'Announcements', route: 'admin.announcements.index' },
+  { label: 'Reports', route: 'admin.reports.index' },
+  { label: 'Teams', route: 'admin.teams.index' },
+  { label: 'Equipment', route: 'admin.equipment.index' },
+]
+
+const settingsDropdown = [
   { label: 'Athletes', route: 'admin.athletes.index' },
   { label: 'Departments', route: 'admin.departments.index' },
   { label: 'Programs', route: 'admin.programs.index' },
-  { label: 'Teams', route: 'admin.teams.index' },
-  { label: 'Events', route: 'admin.events.index' },
-  { label: 'Equipment', route: 'admin.equipment.index' },
-  { label: 'Reports', route: 'admin.reports.index' },
-  { label: 'Announcements', route: 'admin.announcements.index' },
+  { label: 'Users', route: 'admin.users.index' },
 ]
 </script>
 
@@ -38,6 +43,7 @@ const navLinks = [
 
           <!-- CENTER: Nav Links (hidden on mobile) -->
           <div class="hidden space-x-8 sm:flex">
+            <!-- Regular links -->
             <Link
               v-for="link in navLinks"
               :key="link.route"
@@ -51,6 +57,46 @@ const navLinks = [
             >
               {{ link.label }}
             </Link>
+
+            <!-- Settings Dropdown -->
+            <div class="relative">
+              <button
+                @click="showSettingsDropdown = !showSettingsDropdown"
+                class="inline-flex items-center border-b-2 px-1 pt-1 text-sm font-medium border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
+              >
+                Settings
+                <svg
+                  class="ml-1 h-4 w-4 transition-transform"
+                  :class="showSettingsDropdown ? 'rotate-180' : ''"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+              </button>
+
+              <!-- Dropdown Menu -->
+              <div
+                v-if="showSettingsDropdown"
+                class="absolute left-0 mt-0 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50"
+              >
+                <Link
+                  v-for="item in settingsDropdown"
+                  :key="item.route"
+                  :href="route(item.route)"
+                  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 first:rounded-t-md last:rounded-b-md"
+                  :class="
+                    route().current(item.route)
+                      ? 'bg-blue-50 text-blue-700'
+                      : ''
+                  "
+                  @click="showSettingsDropdown = false"
+                >
+                  {{ item.label }}
+                </Link>
+              </div>
+            </div>
           </div>
 
           <!-- RIGHT: User Menu -->
@@ -103,6 +149,7 @@ const navLinks = [
 
         <!-- Mobile Navigation Menu -->
         <div v-if="showingNavigationDropdown" class="space-y-1 border-t border-gray-200 pb-3 pt-2 sm:hidden">
+          <!-- Regular links -->
           <Link
             v-for="link in navLinks"
             :key="link.route"
@@ -116,6 +163,43 @@ const navLinks = [
           >
             {{ link.label }}
           </Link>
+
+          <!-- Settings Dropdown (Mobile) -->
+          <div class="border-l-4 border-transparent">
+            <button
+              @click="showSettingsDropdown = !showSettingsDropdown"
+              class="w-full text-left px-4 py-2 text-base font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-800 flex items-center justify-between"
+            >
+              Settings
+              <svg
+                class="h-4 w-4 transition-transform"
+                :class="showSettingsDropdown ? 'rotate-180' : ''"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              </svg>
+            </button>
+
+            <!-- Dropdown Items (Mobile) -->
+            <div v-if="showSettingsDropdown" class="bg-gray-50">
+              <Link
+                v-for="item in settingsDropdown"
+                :key="item.route"
+                :href="route(item.route)"
+                class="block px-4 py-2 text-base font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 pl-8"
+                :class="
+                  route().current(item.route)
+                    ? 'bg-blue-50 text-blue-700'
+                    : ''
+                "
+                @click="showSettingsDropdown = false"
+              >
+                {{ item.label }}
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </nav>

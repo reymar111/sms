@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
-import EventStatusBadge from '@/Components/EventStatusBadge.vue'
 import RoundRobinTable from '@/Components/Events/RoundRobinTable.vue'
 import BracketTree from '@/Components/Events/BracketTree.vue'
 
@@ -24,8 +23,6 @@ interface Game {
 interface Event {
   id: number
   name: string
-  status: string
-  format: string
   sport: { name: string }
   games: Game[]
 }
@@ -87,27 +84,15 @@ const groupedGames = computed(() => {
           ]"
         >
           {{ event.name }}
-          <EventStatusBadge :status="event.status" />
         </button>
       </div>
     </div>
 
     <!-- Games Display -->
     <div v-if="selectedEvent" class="bg-white rounded-lg shadow">
-      <!-- Single Elimination Bracket -->
-      <div v-if="selectedEvent.format === 'single_elimination'">
-        <div class="p-6">
-          <h2 class="mb-6 text-xl font-semibold text-gray-900">{{ selectedEvent.name }} - Bracket</h2>
-          <BracketTree :games-by-round="groupedGames" />
-        </div>
-      </div>
-
-      <!-- Round Robin Schedule -->
-      <div v-else>
-        <div class="p-6">
-          <h2 class="mb-6 text-xl font-semibold text-gray-900">{{ selectedEvent.name }} - Schedule</h2>
-          <RoundRobinTable :games-by-round="groupedGames" :show-score-link="false" />
-        </div>
+      <div class="p-6">
+        <h2 class="mb-6 text-xl font-semibold text-gray-900">{{ selectedEvent.name }} - Schedule</h2>
+        <RoundRobinTable :games-by-round="groupedGames" :show-score-link="false" />
       </div>
     </div>
 

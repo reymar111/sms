@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AthleteProfile;
+use App\Models\Athlete;
 use App\Models\Equipment;
 use App\Models\Event;
 use App\Models\Game;
@@ -20,19 +20,9 @@ class ReportController extends Controller
 {
     public function athleteReport(Request $request)
     {
-        $query = AthleteProfile::with(['user', 'sport']);
-
-        if ($request->filled('sport_id')) {
-            $query->where('sport_id', $request->integer('sport_id'));
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->string('status'));
-        }
-
-        $athletes = $query->paginate(20);
+        $athletes = Athlete::with(['program.department', 'sports', 'teams'])->paginate(20);
         $sports = Sport::all();
-        $events = Event::where('status', 'completed')->get();
+        $events = Event::all();
         $equipment = Equipment::with('sport')->get();
 
         return Inertia::render('Admin/Reports/Index', [
@@ -40,26 +30,13 @@ class ReportController extends Controller
             'sports' => $sports,
             'events' => $events,
             'equipment' => $equipment,
-            'filters' => [
-                'sport_id' => $request->string('sport_id'),
-                'status' => $request->string('status'),
-            ],
+            'filters' => [],
         ]);
     }
 
     public function exportAthletesPDF(Request $request): Response
     {
-        $query = AthleteProfile::with(['user', 'sport']);
-
-        if ($request->filled('sport_id')) {
-            $query->where('sport_id', $request->integer('sport_id'));
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->string('status'));
-        }
-
-        $athletes = $query->get();
+        $athletes = Athlete::with(['program.department', 'sports'])->get();
         $generatedAt = now()->format('Y-m-d H:i:s');
 
         $pdf = Pdf::loadView('reports.athletes', compact('athletes', 'generatedAt'));
@@ -69,10 +46,7 @@ class ReportController extends Controller
     public function exportAthletesExcel(Request $request)
     {
         return Excel::download(
-            new AthletesExport(
-                $request->integer('sport_id'),
-                $request->string('status')
-            ),
+            new AthletesExport(),
             'athletes_report.xlsx'
         );
     }
@@ -83,13 +57,13 @@ class ReportController extends Controller
         $event = Event::find($eventId);
 
         if (!$event) {
-            $event = Event::where('status', 'completed')->first();
+            $event = Event::first();
         }
 
         $games = $event ? $event->games()->with(['homeTeam', 'awayTeam', 'result'])->get() : collect();
         $sports = Sport::all();
-        $events = Event::where('status', 'completed')->get();
-        $athletes = AthleteProfile::with(['user', 'sport'])->get();
+        $events = Event::all();
+        $athletes = Athlete::with(['program.department', 'sport'])->get();
         $equipment = Equipment::with('sport')->get();
 
         return Inertia::render('Admin/Reports/Index', [
@@ -124,8 +98,8 @@ class ReportController extends Controller
 
         $equipment = $query->get();
         $sports = Sport::all();
-        $events = Event::where('status', 'completed')->get();
-        $athletes = AthleteProfile::with(['user', 'sport'])->paginate(20);
+        $events = Event::all();
+        $athletes = Athlete::with(['program.department', 'sport'])->paginate(20);
 
         return Inertia::render('Admin/Reports/Index', [
             'athletes' => $athletes,

@@ -10,17 +10,19 @@ defineOptions({
   layout: AdminLayout,
 })
 
+import { computed } from 'vue'
+
 const props = defineProps<{
   event?: {
     id: number
     name: string
     sport_id: number
-    format: string
     start_date: string
     end_date: string
     venue: string
   }
   sports: Array<any>
+  teams: Array<any>
 }>()
 
 const isEditing = !!props.event
@@ -28,10 +30,20 @@ const isEditing = !!props.event
 const form = useForm({
   name: props.event?.name || '',
   sport_id: props.event?.sport_id || '',
-  format: props.event?.format || 'single_elimination',
   start_date: props.event?.start_date || '',
   end_date: props.event?.end_date || '',
   venue: props.event?.venue || '',
+  teams: [null, null] as (number | null)[],
+})
+
+// Filter teams by selected sport
+const teamsForSport = computed(() => {
+  if (!form.sport_id) return []
+  return props.teams.filter((team: any) => team.sport_id === form.sport_id)
+})
+
+const isFormValid = computed(() => {
+  return form.teams[0] && form.teams[1] && form.teams[0] !== form.teams[1]
 })
 
 const submit = () => {
@@ -76,7 +88,7 @@ const submit = () => {
           <label for="sport_id" class="block text-sm font-medium text-gray-700">Sport</label>
           <select
             id="sport_id"
-            v-model="form.sport_id"
+            v-model.number="form.sport_id"
             class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
             required
           >
@@ -90,40 +102,52 @@ const submit = () => {
           </div>
         </div>
 
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Format</label>
-          <div class="mt-2 space-y-2">
-            <label class="flex items-center">
-              <input
-                v-model="form.format"
-                type="radio"
-                value="single_elimination"
-                class="rounded border-gray-300 text-blue-600"
-              />
-              <span class="ml-2 text-sm text-gray-700">Single Elimination</span>
-            </label>
-            <label class="flex items-center">
-              <input
-                v-model="form.format"
-                type="radio"
-                value="round_robin"
-                class="rounded border-gray-300 text-blue-600"
-              />
-              <span class="ml-2 text-sm text-gray-700">Round Robin</span>
-            </label>
+        <!-- Teams Selection -->
+        <div v-if="form.sport_id" class="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <h3 class="text-sm font-semibold text-gray-900">Select 2 Teams</h3>
+
+          <div>
+            <label for="team1" class="block text-sm font-medium text-gray-700">Team 1</label>
+            <select
+              id="team1"
+              v-model.number="form.teams[0]"
+              class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+            >
+              <option value="">Select a team</option>
+              <option v-for="team in teamsForSport" :key="team.id" :value="team.id">
+                {{ team.name }}
+                <span v-if="team.coach">(Coach: {{ team.coach.name }})</span>
+              </option>
+            </select>
           </div>
-          <div v-if="form.errors.format" class="mt-1 text-sm text-red-600">
-            {{ form.errors.format }}
+
+          <div>
+            <label for="team2" class="block text-sm font-medium text-gray-700">Team 2</label>
+            <select
+              id="team2"
+              v-model.number="form.teams[1]"
+              class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+            >
+              <option value="">Select a team</option>
+              <option v-for="team in teamsForSport" :key="team.id" :value="team.id">
+                {{ team.name }}
+                <span v-if="team.coach">(Coach: {{ team.coach.name }})</span>
+              </option>
+            </select>
           </div>
+
+          <p v-if="!isFormValid && (form.teams[0] || form.teams[1])" class="text-sm text-red-600">
+            Select 2 different teams.
+          </p>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label for="start_date" class="block text-sm font-medium text-gray-700">Start Date</label>
+            <label for="start_date" class="block text-sm font-medium text-gray-700">Start Date & Time</label>
             <input
               id="start_date"
               v-model="form.start_date"
-              type="date"
+              type="datetime-local"
               class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
               required
             />
@@ -133,11 +157,11 @@ const submit = () => {
           </div>
 
           <div>
-            <label for="end_date" class="block text-sm font-medium text-gray-700">End Date</label>
+            <label for="end_date" class="block text-sm font-medium text-gray-700">End Date & Time</label>
             <input
               id="end_date"
               v-model="form.end_date"
-              type="date"
+              type="datetime-local"
               class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
               required
             />
@@ -164,7 +188,7 @@ const submit = () => {
         <div class="flex gap-3 pt-4">
           <button
             type="submit"
-            :disabled="form.processing"
+            :disabled="form.processing || (!isEditing && !isFormValid)"
             class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
             {{ form.processing ? 'Saving...' : isEditing ? 'Update Event' : 'Create Event' }}

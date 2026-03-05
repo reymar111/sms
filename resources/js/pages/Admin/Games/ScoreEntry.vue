@@ -17,8 +17,8 @@ const props = defineProps<{
     id: number
     round: number
     status: string
-    homeTeam: { id: number; name: string } | null
-    awayTeam: { id: number; name: string } | null
+    home_team: { id: number; name: string } | null
+    away_team: { id: number; name: string } | null
     event: { id: number; name: string }
     result?: {
       score_home: number
@@ -52,8 +52,8 @@ const toggleEditMode = () => {
 }
 
 const getWinner = () => {
-  if (form.score_home > form.score_away) return props.game.homeTeam?.name
-  if (form.score_away > form.score_home) return props.game.awayTeam?.name
+  if (form.score_home > form.score_away) return props.game.home_team?.name
+  if (form.score_away > form.score_home) return props.game.away_team?.name
   return null
 }
 </script>
@@ -81,11 +81,11 @@ const getWinner = () => {
           <div class="text-center">
             <div class="flex items-center justify-center gap-4">
               <div class="text-right">
-                <p class="text-lg font-semibold text-gray-900">{{ game.homeTeam?.name || 'BYE' }}</p>
+                <p class="text-lg font-semibold text-gray-900">{{ game.home_team?.name || 'Home Team' }}</p>
               </div>
               <div class="text-2xl font-bold text-gray-400">vs</div>
               <div class="text-left">
-                <p class="text-lg font-semibold text-gray-900">{{ game.awayTeam?.name || 'BYE' }}</p>
+                <p class="text-lg font-semibold text-gray-900">{{ game.away_team?.name || 'Away Team' }}</p>
               </div>
             </div>
           </div>
@@ -118,7 +118,7 @@ const getWinner = () => {
             <!-- Score Inputs -->
             <div class="grid grid-cols-2 gap-6">
               <div>
-                <label class="block text-sm font-medium text-gray-700">{{ game.homeTeam?.name || 'Home' }} Score</label>
+                <label class="block text-sm font-medium text-gray-700">{{ game.home_team?.name || 'Home' }} Score</label>
                 <input
                   v-model.number="form.score_home"
                   type="number"
@@ -128,7 +128,7 @@ const getWinner = () => {
                 />
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700">{{ game.awayTeam?.name || 'Away' }} Score</label>
+                <label class="block text-sm font-medium text-gray-700">{{ game.away_team?.name || 'Away' }} Score</label>
                 <input
                   v-model.number="form.score_away"
                   type="number"
@@ -175,7 +175,7 @@ const getWinner = () => {
     <!-- Confirm Modal -->
     <ConfirmModal
       ref="confirmModal"
-      :title="`Confirm Score: ${game.homeTeam?.name || 'Home'} ${form.score_home} - ${form.score_away} ${game.awayTeam?.name || 'Away'}`"
+      :title="`Confirm Score: ${game.home_team?.name || 'Home'} ${form.score_home} - ${form.score_away} ${game.away_team?.name || 'Away'}`"
       message="Are you sure you want to record this score? Standings will be updated automatically."
       confirm-label="Record Score"
       confirm-button-class="bg-green-600 hover:bg-green-700"

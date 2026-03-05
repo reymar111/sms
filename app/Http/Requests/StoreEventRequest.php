@@ -16,9 +16,8 @@ class StoreEventRequest extends FormRequest
         return [
             'name' => 'required|string|max:150',
             'sport_id' => 'required|exists:sports,id',
-            'format' => 'required|in:single_elimination,round_robin',
-            'start_date' => 'required|date|after_or_equal:today',
-            'end_date' => 'required|date|after_or_equal:start_date',
+            'start_date' => 'required|date_format:Y-m-d\TH:i|after_or_equal:now',
+            'end_date' => 'required|date_format:Y-m-d\TH:i|after_or_equal:start_date',
             'venue' => 'required|string|max:150',
         ];
     }

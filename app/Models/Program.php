@@ -15,8 +15,8 @@ class Program extends Model
         return $this->belongsTo(Department::class);
     }
 
-    public function athleteProfiles(): HasMany
+    public function athletes(): HasMany
     {
-        return $this->hasMany(AthleteProfile::class);
+        return $this->hasMany(Athlete::class);
     }
 }

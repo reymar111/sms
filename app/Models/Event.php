@@ -12,16 +12,19 @@ class Event extends Model
         'name',
         'sport_id',
         'format',
+        'status',
         'start_date',
         'end_date',
         'venue',
-        'status',
         'created_by',
+        'winner_team_id',
+        'winner_declared_at',
     ];
 
     protected $casts = [
-        'start_date' => 'date',
-        'end_date' => 'date',
+        'start_date' => 'datetime',
+        'end_date' => 'datetime',
+        'winner_declared_at' => 'datetime',
     ];
 
     public function sport(): BelongsTo
@@ -34,6 +37,11 @@ class Event extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function winnerTeam(): BelongsTo
+    {
+        return $this->belongsTo(Team::class, 'winner_team_id');
+    }
+
     public function games(): HasMany
     {
         return $this->hasMany(Game::class);
@@ -42,5 +50,15 @@ class Event extends Model
     public function standings(): HasMany
     {
         return $this->hasMany(Standing::class);
+    }
+
+    public function getStandingsLeader()
+    {
+        return $this->standings()
+            ->with('team')
+            ->orderByDesc('points')
+            ->orderByRaw('(goals_for - goals_against) DESC')
+            ->orderByDesc('goals_for')
+            ->first();
     }
 }

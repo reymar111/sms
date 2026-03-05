@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DeclareWinnerRequest;
 use App\Http\Requests\EnrollTeamsRequest;
 use App\Http\Requests\StoreEventRequest;
 use App\Models\Event;
 use App\Models\Sport;
 use App\Models\Team;
 use App\Services\BracketService;
-use App\Services\RoundRobinService;
 use App\Notifications\GameScheduledNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,44 +26,93 @@ class EventController extends Controller
             ->when($request->sport_id, function ($query, $sportId) {
                 $query->where('sport_id', $sportId);
             })
-            ->when($request->status, function ($query, $status) {
-                $query->where('status', $status);
-            })
             ->paginate(15);
 
         return Inertia::render('Admin/Events/Index', [
             'events' => $events,
             'sports' => Sport::all(),
-            'filters' => $request->only(['sport_id', 'status']),
+            'filters' => $request->only(['sport_id']),
         ]);
     }
 
     public function create(): Response
     {
+        $sports = Sport::all();
+        $teams = Team::with('coach')->get();
+
         return Inertia::render('Admin/Events/Create', [
-            'sports' => Sport::all(),
+            'sports' => $sports,
+            'teams' => $teams,
         ]);
     }
 
     public function store(StoreEventRequest $request): RedirectResponse
     {
+        // Validate teams (exactly 2 teams required)
+        $validated = $request->validate([
+            'teams' => 'required|array|size:2',
+            'teams.*' => 'exists:teams,id',
+        ]);
+
         $event = Event::create([
             ...$request->validated(),
             'created_by' => auth()->id(),
         ]);
 
-        return redirect()->route('admin.events.enrollTeams', $event);
+        // Validate all teams belong to the event's sport
+        $teams = Team::whereIn('id', $validated['teams'])->get();
+        if ($teams->count() !== count($validated['teams'])) {
+            return redirect()->back()->with('error', 'Invalid team selection.');
+        }
+
+        if ($teams->where('sport_id', '!=', $event->sport_id)->count() > 0) {
+            return redirect()->back()->with('error', 'All teams must belong to the event sport.');
+        }
+
+        $teamIds = $teams->pluck('id')->toArray();
+
+        // Generate schedule (single elimination)
+        (new BracketService())->generate($event, $teamIds);
+
+        // Notify coaches of enrolled teams
+        $coachIds = $teams->pluck('coach_id')->filter()->unique();
+        $coaches = \App\Models\User::whereIn('id', $coachIds)->get();
+        if ($coaches->count() > 0) {
+            Notification::send($coaches, new GameScheduledNotification($event));
+        }
+
+        return redirect()->route('admin.events.show', $event)->with('success', 'Event created and schedule generated successfully.');
     }
 
     public function show(Event $event): Response
     {
-        $event->load('sport', 'games.homeTeam', 'games.awayTeam', 'games.result');
+        $event->load('sport', 'games.homeTeam', 'games.awayTeam', 'games.result', 'winnerTeam');
 
-        // Group games by round
+        // Group games by round and format properly
         $gamesByRound = $event->games->groupBy('round')->map(function ($games, $round) {
             return [
                 'round' => $round,
-                'games' => $games->toArray(),
+                'games' => $games->map(function ($game) {
+                    return [
+                        'id' => $game->id,
+                        'event_id' => $game->event_id,
+                        'team_home_id' => $game->team_home_id,
+                        'team_away_id' => $game->team_away_id,
+                        'round' => $game->round,
+                        'scheduled_at' => $game->scheduled_at,
+                        'venue' => $game->venue,
+                        'status' => $game->status,
+                        'homeTeam' => $game->homeTeam ? [
+                            'id' => $game->homeTeam->id,
+                            'name' => $game->homeTeam->name,
+                        ] : null,
+                        'awayTeam' => $game->awayTeam ? [
+                            'id' => $game->awayTeam->id,
+                            'name' => $game->awayTeam->name,
+                        ] : null,
+                        'result' => $game->result,
+                    ];
+                })->all(),
             ];
         })->values();
 
@@ -125,9 +174,9 @@ class EventController extends Controller
             return redirect()->back()->with('error', 'Schedule already generated for this event.');
         }
 
-        // Validate teams
+        // Validate teams (exactly 2 teams required)
         $validated = $request->validate([
-            'teams' => 'required|array|min:2',
+            'teams' => 'required|array|size:2',
             'teams.*' => 'exists:teams,id',
         ]);
 
@@ -143,19 +192,80 @@ class EventController extends Controller
 
         $teamIds = $teams->pluck('id')->toArray();
 
-        // Generate schedule based on format
-        if ($event->format === 'single_elimination') {
-            (new BracketService())->generate($event, $teamIds);
-        } else {
-            (new RoundRobinService())->generate($event, $teamIds);
+        // Generate schedule (single elimination)
+        (new BracketService())->generate($event, $teamIds);
+
+        // Notify coaches of enrolled teams
+        $coachIds = $teams->pluck('coach_id')->filter()->unique();
+        $coaches = \App\Models\User::whereIn('id', $coachIds)->get();
+        if ($coaches->count() > 0) {
+            Notification::send($coaches, new GameScheduledNotification($event));
         }
 
-        // Notify all athletes in enrolled teams + coaches
-        $users = \App\Models\User::whereHas('teams', fn($q) => $q->whereIn('teams.id', $teamIds))
-            ->orWhereIn('id', $teams->pluck('coach_id')->filter()->unique())
-            ->get();
-        Notification::send($users, new GameScheduledNotification($event));
-
         return redirect()->route('admin.events.show', $event)->with('success', 'Schedule generated successfully.');
+    }
+
+    public function declareWinner(Event $event): Response
+    {
+        $event->load('sport', 'games.homeTeam', 'games.awayTeam', 'standings.team');
+
+        // Get all unique teams from the event's games
+        $teams = collect();
+        foreach ($event->games as $game) {
+            if ($game->homeTeam) {
+                $teams->push($game->homeTeam);
+            }
+            if ($game->awayTeam) {
+                $teams->push($game->awayTeam);
+            }
+        }
+        $teamsInEvent = $teams->unique('id')->sortBy('name')->values();
+
+        // Get standings leader if standings exist
+        $standingsLeader = $event->getStandingsLeader();
+
+        return Inertia::render('Admin/Events/DeclareWinner', [
+            'event' => $event,
+            'teams' => $teamsInEvent,
+            'standingsLeader' => $standingsLeader,
+        ]);
+    }
+
+    public function storeWinner(DeclareWinnerRequest $request, Event $event): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        // Verify team is part of the event (check if team plays in any game)
+        $teamExists = $event->games()
+            ->where(function ($query) use ($validated) {
+                $query->where('team_home_id', $validated['winner_team_id'])
+                      ->orWhere('team_away_id', $validated['winner_team_id']);
+            })
+            ->exists();
+
+        if (!$teamExists) {
+            return redirect()->back()->with('error', 'Selected team is not part of this event.');
+        }
+
+        $event->update([
+            'winner_team_id' => $validated['winner_team_id'],
+            'winner_declared_at' => now(),
+        ]);
+
+        $winnerTeam = Team::find($validated['winner_team_id']);
+
+        return redirect()->route('admin.events.show', $event)
+            ->with('success', "Winner declared: {$winnerTeam->name}");
+    }
+
+    public function clearWinner(Event $event): RedirectResponse
+    {
+        $event->update([
+            'winner_team_id' => null,
+            'winner_declared_at' => null,
+        ]);
+
+        return redirect()->route('admin.events.show', $event)
+            ->with('success', 'Event winner cleared.');
     }
 }

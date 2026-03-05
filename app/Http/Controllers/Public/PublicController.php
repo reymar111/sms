@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
-use App\Models\AthleteProfile;
+use App\Models\Athlete;
 use App\Models\Event;
 use App\Models\Standing;
 use App\Models\Team;
@@ -25,7 +25,7 @@ class PublicController extends Controller
                 ->where('status', 'ongoing')
                 ->get(),
             'stats' => [
-                'totalAthletes' => AthleteProfile::where('status', 'approved')->count(),
+                'totalAthletes' => Athlete::count(),
                 'totalTeams' => Team::count(),
                 'activeEvents' => Event::whereIn('status', ['upcoming', 'ongoing'])->count(),
             ],
@@ -117,13 +117,8 @@ class PublicController extends Controller
             'sport',
             'coach:id,name',
             'athletes' => function ($q) {
-                $q->select('users.id', 'users.name')
-                    ->with([
-                        'athleteProfile' => function ($p) {
-                            $p->select('user_id', 'photo', 'year_level', 'program_id')
-                                ->with('program:id,name,department_id', 'program.department:id,name');
-                        },
-                    ]);
+                $q->select('athletes.id', 'athletes.name', 'athletes.year_level', 'athletes.program_id', 'athletes.photo')
+                    ->with('program:id,name,department_id', 'program.department:id,name');
             },
         ]);
 

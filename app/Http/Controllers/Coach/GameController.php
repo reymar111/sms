@@ -21,7 +21,28 @@ class GameController extends Controller
         $game->load('homeTeam', 'awayTeam', 'event', 'result');
 
         return Inertia::render('Coach/Games/ScoreEntry', [
-            'game' => $game,
+            'game' => [
+                'id' => $game->id,
+                'round' => $game->round,
+                'status' => $game->status,
+                'home_team' => $game->homeTeam ? [
+                    'id' => $game->homeTeam->id,
+                    'name' => $game->homeTeam->name,
+                ] : null,
+                'away_team' => $game->awayTeam ? [
+                    'id' => $game->awayTeam->id,
+                    'name' => $game->awayTeam->name,
+                ] : null,
+                'event' => [
+                    'id' => $game->event->id,
+                    'name' => $game->event->name,
+                ],
+                'result' => $game->result ? [
+                    'score_home' => $game->result->score_home,
+                    'score_away' => $game->result->score_away,
+                    'notes' => $game->result->notes,
+                ] : null,
+            ],
         ]);
     }
 
@@ -58,9 +79,20 @@ class GameController extends Controller
         // Recalculate standings
         (new StandingsService())->recalculate($game->event);
 
-        // For single elimination, advance winner to next round
-        if ($game->event->format === 'single_elimination') {
-            (new BracketService())->advanceWinner($game);
+        // Advance winner to next round (always single elimination)
+        (new BracketService())->advanceWinner($game);
+
+        // Auto-declare event winner if this is the final game
+        $nextRoundGames = $game->event->games()
+            ->where('round', '>', $game->round)
+            ->where('status', 'scheduled')
+            ->count();
+
+        if ($nextRoundGames === 0 && $winnerTeamId) {
+            $game->event->update([
+                'winner_team_id' => $winnerTeamId,
+                'winner_declared_at' => now(),
+            ]);
         }
 
         return redirect()->route('coach.dashboard')

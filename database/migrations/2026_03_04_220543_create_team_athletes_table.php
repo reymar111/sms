@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('team_athletes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('team_id')->constrained()->onDelete('cascade');
-            $table->foreignId('athlete_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('athlete_id')->constrained('athletes')->onDelete('cascade');
             $table->timestamps();
             $table->unique(['team_id', 'athlete_id']);
         });

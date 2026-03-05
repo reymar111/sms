@@ -3,15 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AthleteProfile;
-use App\Models\Department;
+use App\Http\Requests\StoreAthleteRequest;
+use App\Http\Requests\UpdateAthleteRequest;
+use App\Models\Athlete;
 use App\Models\Program;
 use App\Models\Sport;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,32 +17,17 @@ class AthleteController extends Controller
 {
     public function index(Request $request): Response
     {
-        $athletes = User::where('role', 'athlete')
-            ->with('athleteProfile.sport', 'athleteProfile.program.department')
+        $athletes = Athlete::query()
+            ->with('sports', 'program.department')
             ->when($request->search, function ($query, $search) {
                 $query->where('name', 'like', "%{$search}%");
             })
-            ->when($request->sport_id, function ($query, $sport_id) {
-                $query->whereHas('athleteProfile', function ($q) use ($sport_id) {
-                    $q->where('sport_id', $sport_id);
-                });
-            })
-            ->when($request->status, function ($query, $status) {
-                $query->whereHas('athleteProfile', function ($q) use ($status) {
-                    $q->where('status', $status);
-                });
-            })
             ->paginate(15);
-
-        $sports = Sport::all();
 
         return Inertia::render('Admin/Athletes/Index', [
             'athletes' => $athletes,
-            'sports' => $sports,
             'filters' => [
                 'search' => $request->search,
-                'sport_id' => $request->sport_id,
-                'status' => $request->status,
             ],
         ]);
     }
@@ -52,88 +35,101 @@ class AthleteController extends Controller
     public function create(): Response
     {
         return Inertia::render('Admin/Athletes/Create', [
-            'sports'      => Sport::all(),
-            'departments' => Department::orderBy('name')->get(),
-            'programs'    => Program::orderBy('name')->get(),
+            'sports'   => Sport::all(),
+            'programs' => Program::orderBy('name')->get(),
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreAthleteRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name'          => 'required|string|max:255',
-            'email'         => 'required|email|unique:users,email',
-            'password'      => 'required|string|min:8|confirmed',
-            'program_id'    => 'required|exists:programs,id',
-            'year_level'    => 'required|in:1st,2nd,3rd,4th',
-            'sport_id'      => 'required|exists:sports,id',
-            'status'        => 'required|in:pending,approved,rejected,inactive',
-            'photo'         => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        $validated = $request->validated();
+
+        $photoPath = null;
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('athletes', 'public');
+        }
+
+        $athlete = Athlete::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'program_id' => $validated['program_id'],
+            'year_level' => $validated['year_level'],
+            'status' => $validated['status'] ?? 'pending',
+            'photo' => $photoPath,
         ]);
 
-        DB::transaction(function () use ($request, $validated) {
-            $user = User::create([
-                'name'              => $validated['name'],
-                'email'             => $validated['email'],
-                'password'          => Hash::make($validated['password']),
-                'role'              => 'athlete',
-                'status'            => 'active',
-                'email_verified_at' => now(),
-            ]);
-
-            $photoPath = null;
-            if ($request->hasFile('photo')) {
-                $photoPath = $request->file('photo')->store('athletes', 'public');
-            }
-
-            AthleteProfile::create([
-                'user_id'    => $user->id,
-                'program_id' => $validated['program_id'],
-                'year_level' => $validated['year_level'],
-                'sport_id'   => $validated['sport_id'],
-                'status'     => $validated['status'],
-                'photo'      => $photoPath,
-            ]);
-        });
+        // Attach selected sports to the athlete
+        if (!empty($validated['sport_ids'])) {
+            $athlete->sports()->attach($validated['sport_ids']);
+        }
 
         return redirect()->route('admin.athletes.index')->with('success', 'Athlete created successfully.');
     }
 
-    public function show(User $athlete): Response
+    public function show(Athlete $athlete): Response
     {
-        $athlete->load('athleteProfile.sport', 'athleteProfile.program.department');
-
-        $this->authorize('view', $athlete->athleteProfile ?? AthleteProfile::class);
+        $athlete->load('sports', 'program.department');
 
         return Inertia::render('Admin/Athletes/Show', [
             'athlete' => $athlete,
         ]);
     }
 
-    public function approve(User $athlete): RedirectResponse
+    public function edit(Athlete $athlete): Response
     {
-        $this->authorize('approve', $athlete->athleteProfile ?? AthleteProfile::class);
+        $athlete->load('sports', 'program.department');
 
-        $athlete->athleteProfile->update(['status' => 'approved']);
-
-        return redirect()->route('admin.athletes.index')->with('success', 'Athlete approved successfully.');
+        return Inertia::render('Admin/Athletes/Edit', [
+            'athlete' => $athlete,
+            'sports' => Sport::all(),
+            'programs' => Program::orderBy('name')->get(),
+        ]);
     }
 
-    public function reject(User $athlete): RedirectResponse
+    public function update(UpdateAthleteRequest $request, Athlete $athlete): RedirectResponse
     {
-        $this->authorize('reject', $athlete->athleteProfile ?? AthleteProfile::class);
+        $validated = $request->validated();
 
-        $athlete->athleteProfile->update(['status' => 'rejected']);
+        $photoPath = $athlete->photo;
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('athletes', 'public');
+        }
 
-        return redirect()->route('admin.athletes.index')->with('success', 'Athlete rejected.');
+        $athlete->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'program_id' => $validated['program_id'],
+            'year_level' => $validated['year_level'],
+            'status' => $validated['status'] ?? $athlete->status,
+            'photo' => $photoPath,
+        ]);
+
+        // Sync selected sports with the athlete
+        if (!empty($validated['sport_ids'])) {
+            $athlete->sports()->sync($validated['sport_ids']);
+        }
+
+        return redirect()->route('admin.athletes.index')->with('success', 'Athlete updated successfully.');
     }
 
-    public function destroy(User $athlete): RedirectResponse
+    public function approve(Athlete $athlete): RedirectResponse
     {
-        $this->authorize('delete', $athlete->athleteProfile ?? AthleteProfile::class);
+        $athlete->update(['status' => 'approved']);
 
-        $athlete->athleteProfile->update(['status' => 'inactive']);
+        return redirect()->route('admin.athletes.show', $athlete)->with('success', 'Athlete approved.');
+    }
 
-        return redirect()->route('admin.athletes.index')->with('success', 'Athlete deactivated.');
+    public function reject(Athlete $athlete): RedirectResponse
+    {
+        $athlete->update(['status' => 'rejected']);
+
+        return redirect()->route('admin.athletes.show', $athlete)->with('success', 'Athlete rejected.');
+    }
+
+    public function destroy(Athlete $athlete): RedirectResponse
+    {
+        $athlete->delete();
+
+        return redirect()->route('admin.athletes.index')->with('success', 'Athlete deleted.');
     }
 }

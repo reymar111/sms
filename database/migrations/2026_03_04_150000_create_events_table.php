@@ -13,8 +13,8 @@ return new class extends Migration
             $table->string('name', 150);
             $table->foreignId('sport_id')->constrained()->onDelete('cascade');
             $table->enum('format', ['single_elimination', 'round_robin'])->default('single_elimination');
-            $table->date('start_date');
-            $table->date('end_date');
+            $table->dateTime('start_date');
+            $table->dateTime('end_date');
             $table->string('venue', 150);
             $table->enum('status', ['upcoming', 'ongoing', 'completed'])->default('upcoming');
             $table->foreignId('created_by')->nullable()->constrained('users')->onDelete('set null');
