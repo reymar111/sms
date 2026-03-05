@@ -118,7 +118,12 @@ class PublicController extends Controller
             'coach:id,name',
             'athletes' => function ($q) {
                 $q->select('users.id', 'users.name')
-                    ->with('athleteProfile:user_id,photo,department,year_level');
+                    ->with([
+                        'athleteProfile' => function ($p) {
+                            $p->select('user_id', 'photo', 'year_level', 'program_id')
+                                ->with('program:id,name,department_id', 'program.department:id,name');
+                        },
+                    ]);
             },
         ]);
 

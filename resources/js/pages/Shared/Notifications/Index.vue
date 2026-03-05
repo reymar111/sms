@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-
-defineOptions({
-  layout: AdminLayout,
-})
+import CoachLayout from '@/Layouts/CoachLayout.vue'
 
 const page = usePage()
+const Layout = page.props.auth.user.role === 'admin' ? AdminLayout : CoachLayout
+
+defineOptions({
+  layout: Layout,
+})
 
 const props = defineProps<{
   notifications: {

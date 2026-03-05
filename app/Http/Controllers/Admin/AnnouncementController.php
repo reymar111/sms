@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAnnouncementRequest;
+use App\Http\Requests\UpdateAnnouncementRequest;
 use App\Models\Announcement;
+use App\Models\User;
 use App\Notifications\NewAnnouncementNotification;
-use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Response;
 
@@ -69,14 +69,9 @@ class AnnouncementController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Announcement $announcement): RedirectResponse
+    public function update(UpdateAnnouncementRequest $request, Announcement $announcement): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'body' => 'required|string|min:3',
-        ]);
-
-        $announcement->update($validated);
+        $announcement->update($request->validated());
 
         return redirect()->route('admin.announcements.index')
             ->with('success', 'Announcement updated successfully.');

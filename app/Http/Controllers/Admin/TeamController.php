@@ -48,7 +48,16 @@ class TeamController extends Controller
 
     public function edit(Team $team): Response
     {
-        $team->load('athletes');
+        $team->load([
+            'athletes' => function ($q) {
+                $q->with([
+                    'athleteProfile' => function ($p) {
+                        $p->select('user_id', 'photo', 'year_level', 'program_id')
+                            ->with('program:id,name,department_id', 'program.department:id,name');
+                    },
+                ]);
+            },
+        ]);
 
         return Inertia::render('Admin/Teams/Edit', [
             'team' => $team->load('sport', 'coach'),

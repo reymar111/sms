@@ -3,10 +3,15 @@ defineProps<{
   athlete: {
     id: number
     name: string
-    athleteProfile: {
-      photo: string
-      department: string
-      year_level: string
+    athleteProfile?: {
+      photo?: string
+      year_level?: string
+      program?: {
+        name: string
+        department?: {
+          name: string
+        }
+      }
     }
   }
   showRemove?: boolean
@@ -32,7 +37,7 @@ const emit = defineEmits<{
       <div>
         <div class="font-medium text-gray-900">{{ athlete.name }}</div>
         <div class="text-sm text-gray-600">
-          {{ athlete.athleteProfile?.year_level }} • {{ athlete.athleteProfile?.department }}
+          {{ athlete.athleteProfile?.year_level }} • {{ athlete.athleteProfile?.program?.department?.name }}
         </div>
       </div>
     </div>

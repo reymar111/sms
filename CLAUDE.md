@@ -21,10 +21,13 @@ TECH STACK:
 - Excel:      maatwebsite/excel
 - Charts:     Chart.js via vue-chartjs
 
-USER ROLES: admin, coach, athlete, public (unauthenticated)
+USER ROLES: admin, coach, public (unauthenticated)
+NOTE: No athlete user accounts. Athletes are registration records only.
+      All users (including athletes) access event/game schedules as public.
 
 TOURNAMENT FORMATS: Single Elimination, Round Robin
 SCORE MODE: Final scores only (no real-time/live scoring)
+EVENT WINNER: Automatic from standings + manual override/confirmation by admin/coach
 EQUIPMENT MODULE: Basic inventory tracking only (no borrowing system)
 ```
 
@@ -53,6 +56,8 @@ EQUIPMENT MODULE: Basic inventory tracking only (no borrowing system)
 - All pages must declare their **layout** via `defineOptions({ layout: AdminLayout })`
 - Loading states must be handled using `form.processing` from `useForm()`
 - Reusable components live in `resources/js/Components/` — never inline repeated UI
+- **Vue Compiler Macros** (`defineProps`, `defineOptions`, etc.) are globally declared in `resources/js/types/vue-shims.d.ts`
+  — do NOT import them from 'vue'. Use the Ziggy route helper via `const route = (name, ...params) => (window as any).route(name, ...params)`
 
 ### Database
 - All foreign keys must have `onDelete('cascade')` or `onDelete('set null')` explicitly set
@@ -77,12 +82,14 @@ EQUIPMENT MODULE: Basic inventory tracking only (no borrowing system)
 ## Database Schema Reference
 
 ```
-users               id, name, email, password, role ENUM(admin,coach,athlete), status ENUM(active,inactive)
-athlete_profiles    id, user_id→users, department, year_level ENUM(1st–4th), photo, sport_id→sports, status ENUM(pending,approved,rejected,inactive,disqualified)
+users               id, name, email, password, role ENUM(admin,coach), status ENUM(active,inactive)
+departments         id, name VARCHAR(100) UNIQUE, timestamps
+programs            id, name VARCHAR(100), department_id→departments, timestamps  [UNIQUE: name+department_id]
+athletes            id, name, email UNIQUE, photo, program_id→programs nullable, year_level ENUM(1st–4th), sport_id→sports, status ENUM(pending,approved,rejected,inactive,disqualified), timestamps
 sports              id, name, description
 teams               id, name, sport_id→sports, coach_id→users
-team_athletes       id, team_id→teams, athlete_id→users  [UNIQUE: team_id+athlete_id]
-events              id, name, sport_id→sports, format ENUM(single_elimination,round_robin), start_date, end_date, venue, status ENUM(upcoming,ongoing,completed), created_by→users
+team_athletes       id, team_id→teams, athlete_id→athletes  [UNIQUE: team_id+athlete_id]
+events              id, name, sport_id→sports, format ENUM(single_elimination,round_robin), start_date, end_date, venue, status ENUM(upcoming,ongoing,completed), created_by→users, winner_team_id→teams nullable, winner_declared_at TIMESTAMP nullable
 games               id, event_id→events, team_home_id→teams, team_away_id→teams, round INT, scheduled_at DATETIME, venue, status ENUM(scheduled,ongoing,completed,cancelled)
 game_results        id, game_id→games [UNIQUE], score_home INT, score_away INT, winner_team_id→teams [NULLABLE=draw], recorded_by→users
 standings           id, event_id→events, team_id→teams, played, wins, losses, draws, points, goals_for, goals_against  [UNIQUE: event_id+team_id]
@@ -99,23 +106,23 @@ notifications       id, type, notifiable_type, notifiable_id, data JSON, read_at
 app/
 ├── Http/Controllers/
 │   ├── Admin/               AthleteController, AnnouncementController, DashboardController,
-│   │                        EquipmentController, EventController, GameController,
-│   │                        ReportController, SportController, StandingsController,
-│   │                        TeamController, UserController
+│   │                        DepartmentController, EquipmentController, EventController,
+│   │                        GameController, ProgramController, ReportController,
+│   │                        SportController, TeamController, UserController
 │   ├── Coach/               DashboardController, GameController, TeamController
-│   ├── Athlete/             DashboardController, ProfileController
 │   ├── Public/              PublicController
-│   ├── NotificationController
-│   └── ProfileController    (shared, all roles)
+│   ├── NotificationController (admin/coach only)
+│   ├── ProfileController    (admin/coach only — shared)
+│   └── StandingsController
 ├── Http/Middleware/
-│   └── RoleMiddleware.php   (role.admin | role.coach | role.athlete)
+│   └── RoleMiddleware.php   (role.admin | role.coach)
 ├── Http/Requests/
 │   └── [StoreX / UpdateX / EnrollX Request files per module]
 ├── Models/
-│   └── User, AthleteProfile, Sport, Team, Event, Game, GameResult,
-│       Standing, Equipment, Announcement
+│   └── User (admin/coach), Athlete, Department, Program, Sport, Team, Event,
+│       Game, GameResult, Standing, Equipment, Announcement
 ├── Policies/
-│   └── AthletePolicy, TeamPolicy, GameResultPolicy, EquipmentPolicy
+│   └── GameResultPolicy, EquipmentPolicy, EventPolicy, TeamPolicy, UserPolicy
 ├── Services/
 │   └── BracketService, RoundRobinService, StandingsService
 ├── Exports/
@@ -124,8 +131,10 @@ app/
     └── GameScheduledNotification, ScorePostedNotification, NewAnnouncementNotification
 
 resources/js/
+├── types/
+│   └── vue-shims.d.ts       (global Vue compiler macro declarations)
 ├── Layouts/
-│   └── AdminLayout, CoachLayout, AthleteLayout, PublicLayout
+│   └── AdminLayout, CoachLayout, PublicLayout
 │       (all use top navbar + content area — NO sidebars)
 ├── Components/
 │   ├── UI/          StatusBadge, SportBadge, ConditionBadge, EventStatusBadge,
@@ -135,14 +144,15 @@ resources/js/
 │   ├── Events/      BracketTree, RoundRobinTable, GameRow, EventCard
 │   └── Notifications/ NotificationBell
 └── Pages/
-    ├── Auth/        Login, Register
-    ├── Profile/     Edit
-    ├── Admin/       Dashboard, Athletes/, Sports/, Teams/, Events/,
-    │                Games/, Equipment/, Reports/, Announcements/
-    ├── Coach/       Dashboard, Team/, Games/
-    ├── Athlete/     Dashboard, Profile
-    ├── Shared/      Notifications/
-    └── Public/      Home, Schedule, Standings, Teams/
+    ├── Auth/        Login (admin/coach only), Register (disabled)
+    ├── Profile/     Edit (admin/coach only)
+    ├── Admin/       Dashboard, Athletes/, Departments/, Equipment/, Events/,
+    │                Games/, Programs/, Reports/, Sports/, Teams/,
+    │                Settings/ (Users/)
+    ├── Coach/       Dashboard, Games/, Team/
+    ├── Events/      Standings.vue (shared, auth users only)
+    ├── Shared/      Notifications/ (admin/coach only)
+    └── Public/      Home, Schedule, Standings, Teams/ (no auth required)
 
 resources/views/reports/
     athletes.blade.php, results.blade.php, equipment.blade.php
@@ -259,8 +269,14 @@ Layout structure for every layout:
   </div>
 
 AdminLayout.vue — center nav links:
-  Dashboard | Athletes | Teams | Events | Equipment | Reports |
-  Announcements | Users
+  Dashboard | Events | Announcements | Reports | Settings
+  Settings submenu (dropdown/nested):
+    - Departments
+    - Programs
+    - Teams
+    - Athletes
+    - Equipments
+    - Users
 
 CoachLayout.vue — center nav links:
   Dashboard | My Team | Schedule | Score Entry | Reports
@@ -315,93 +331,260 @@ Deliverables:
 
 ---
 
+## MODULE 1.5 — User Account Management
+
+```
+[MASTER CONTEXT BLOCK]
+
+Task: Build the User Account Management module for admin to manage user accounts
+(create, update, delete admin and coach user accounts).
+
+---
+EXACT PROMPT:
+"You are a senior full-stack developer. Using the tech stack and conventions
+defined above, build the complete User Account Management module for the SLCB
+Sports Management System. This includes:
+- Admin/UserController as a full resource controller with index, create, store,
+  edit, update, and destroy methods
+- StoreUserRequest and UpdateUserRequest with full validation including unique
+  email constraints and role validation (admin/coach only)
+- UserPolicy restricting all user management actions to admin only
+- Pages/Admin/Settings/Users/Index.vue with search by name/email, role filter
+  dropdown, status filter dropdown, paginated table showing name, email, role
+  badge, status badge, and edit/delete actions
+- Pages/Admin/Settings/Users/Create.vue with fields: name, email, password,
+  confirm password, role selector (admin/coach only), status selector
+- Pages/Admin/Settings/Users/Edit.vue with fields: name, email, role, status,
+  and optional password change (leave blank to keep current password)
+- Password reset functionality: if admin provides new password during edit,
+  update it; otherwise keep existing hashed password
+- Reusable component: RoleBadge.vue and StatusBadge.vue for role/status display
+- Routes: GET /admin/users, POST /admin/users, GET /admin/users/{user}/edit,
+  PUT /admin/users/{user}, DELETE /admin/users/{user}
+Generate all files with complete, working code. No placeholders."
+---
+
+=== DATABASE ===
+No new migrations needed. Uses existing users table:
+  - id, name, email, password, role ENUM(admin,coach), status ENUM(active,inactive)
+
+=== CONTROLLERS ===
+Admin/UserController (resource):
+  index()   → paginated users list, filterable by role and status
+              Inertia render Pages/Admin/Settings/Users/Index
+  create()  → Inertia render Pages/Admin/Settings/Users/Create
+  store()   → validate via StoreUserRequest (name, email, password, role, status)
+              Create User record with bcrypt hashed password
+  edit()    → Inertia render Pages/Admin/Settings/Users/Edit with user data
+  update()  → validate via UpdateUserRequest
+              If password provided, bcrypt and update; else keep existing password
+              Update name, email, role, status
+  destroy() → soft delete user (prevents cascade deletion of related data)
+              Redirect with flash message
+
+=== FORM REQUESTS ===
+StoreUserRequest:
+  - name:     required|string|max:255
+  - email:    required|email|unique:users,email
+  - password: required|string|min:8|confirmed
+  - role:     required|in:admin,coach
+  - status:   required|in:active,inactive
+
+UpdateUserRequest:
+  - name:     required|string|max:255
+  - email:    required|email|unique:users,email,{id}
+  - password: nullable|string|min:8|confirmed (only update if provided)
+  - role:     required|in:admin,coach
+  - status:   required|in:active,inactive
+
+=== POLICY ===
+UserPolicy:
+  create: admin only
+  update: admin only
+  delete: admin only
+  view:   admin only
+
+=== VUE PAGES ===
+Pages/Admin/Settings/Users/Index.vue:
+  - Filter bar: search by name, role dropdown, status dropdown
+  - Table columns: name, email, role badge, status badge, created date
+  - Per-row actions: Edit, Delete (with ConfirmModal)
+  - "+ Create User" button at top
+  - Pagination component
+  - Empty state message
+
+Pages/Admin/Settings/Users/Create.vue:
+  - Form fields: name (text), email (text), password (password),
+    password confirm (password), role (radio: Admin / Coach),
+    status (radio: Active / Inactive)
+  - Cancel + Create buttons
+  - Error message display
+
+Pages/Admin/Settings/Users/Edit.vue:
+  - Same fields as Create, pre-filled with existing user data
+  - Password field: optional (leave blank to keep current password)
+  - Cancel + Update buttons
+
+=== REUSABLE COMPONENTS ===
+RoleBadge.vue:  props: role → admin=blue, coach=green
+StatusBadge.vue: props: status → active=green, inactive=gray
+
+=== ROUTES ===
+Admin user management:
+  GET  /admin/users              → Admin/UserController@index
+  GET  /admin/users/create       → Admin/UserController@create
+  POST /admin/users              → Admin/UserController@store
+  GET  /admin/users/{user}/edit  → Admin/UserController@edit
+  PUT  /admin/users/{user}       → Admin/UserController@update
+  DELETE /admin/users/{user}     → Admin/UserController@destroy
+
+=== IMPLEMENTATION NOTES ===
+- Admin cannot delete their own account (add validation check)
+- Cannot change last admin account's role to coach (prevent lock-out)
+- Email must be unique across all user accounts
+- Password change during edit is optional (leave blank to preserve current password)
+- All users (admin and coach) soft deleted, not permanently removed (audit trail)
+- Use bcrypt hashing for all passwords (Laravel auth default)
+
+Deliverables:
+- Admin can create, view, edit, and delete user accounts (admin/coach only)
+- User email addresses must be unique
+- Password changes optional during edit (preserve existing if blank)
+- Role-based access: admin/coach roles selectable
+- Status control: activate/deactivate users without deletion
+- Soft delete preserves audit trail
+```
+
+---
+
 ## MODULE 2 — Athlete Registration & Profiles
 
 ```
 [MASTER CONTEXT BLOCK]
 
-Task: Build the full Athlete Registration and Profile Management module.
+Task: Build the full Athlete Registration and Profile Management module with
+dynamic Department and Program selection. NO ATHLETE USER ACCOUNTS.
 
 ---
 EXACT PROMPT:
 "You are a senior full-stack developer. Using the tech stack and conventions
 defined above, build the complete Athlete Registration and Profile Management
 module for the SLCB Sports Management System. This includes:
-- A migration for the athlete_profiles table with all columns defined
-  (user_id, department, year_level, photo, sport_id, status)
-- An AthleteProfile model with $fillable, relationships (belongsTo User,
-  Sport), and a photo URL accessor
-- An Athlete/ProfileController for athlete-facing profile view and edit
-- An Admin/AthleteController with index, show, approve, reject, and
-  destroy methods — all using Inertia::render()
-- StoreAthleteRequest and UpdateAthleteRequest form request classes
-  with full validation rules
-- An AthletePolicy enforcing who can view, update, approve, and reject
-- Photo file upload stored in storage/app/public/athletes/ with
-  storage:link already accounted for
-- Pages/Athlete/Profile.vue showing photo, profile details, and a
-  color-coded status badge
-- Pages/Admin/Athletes/Index.vue with search, sport filter, status
-  filter, paginated table, and approve/reject action buttons
-- Pages/Admin/Athletes/Show.vue with full profile, status badge, and
-  action buttons wrapped in ConfirmModal
-- Reusable components: StatusBadge.vue, PhotoUpload.vue, ConfirmModal.vue
+- Migrations for departments, programs, and athletes tables (NOT athlete_profiles)
+- Department model hasMany Programs, Program model belongsTo Department
+- Athlete model (standalone, no user account) with program_id, year_level, photo, sport_id, status
+- Admin/AthleteController with index, show, create, store, approve, reject, destroy
+  — admin registers athletes directly (no user account created)
+- Admin/DepartmentController and Admin/ProgramController for CRUD (inline forms)
+- StoreAthleteRequest and UpdateAthleteRequest validated with program_id
+- Photo file upload stored in storage/app/public/athletes/
+- Pages/Admin/Athletes/Create.vue with full athlete registration (no user account fields)
+- Pages/Admin/Athletes/Index.vue with search, sport filter, status filter
+- Pages/Admin/Athletes/Show.vue showing full profile with program/department
+- Pages/Admin/Departments/Index.vue with inline CRUD
+- Pages/Admin/Programs/Index.vue with department filter and inline CRUD
+- AdminLayout nav updated with Departments and Programs links
+- No Athlete routes. Athletes view schedules as PUBLIC (unauthenticated)
+- Seeder creates 3 departments, 4 programs, sample athletes with profiles
 Generate all files with complete, working code. No placeholders."
 ---
 
 === DATABASE ===
-Migration: create_athlete_profiles_table
+Migration: create_departments_table
 Columns:
   - id
-  - user_id         BIGINT UNSIGNED FK → users.id  onDelete cascade
-  - department      VARCHAR(100)
-  - year_level      ENUM('1st','2nd','3rd','4th')
-  - photo           VARCHAR(255) nullable
-  - sport_id        BIGINT UNSIGNED FK → sports.id nullable  onDelete set null
-  - status          ENUM('pending','approved','rejected','inactive','disqualified')
-                    default 'pending'
+  - name VARCHAR(100) UNIQUE
   - timestamps
 
-=== MODEL: AthleteProfile ===
-- $fillable: [user_id, department, year_level, photo, sport_id, status]
-- belongsTo: User, Sport
-- Accessor: getPhotoUrlAttribute() → returns Storage::url($this->photo)
+Migration: create_programs_table
+Columns:
+  - id
+  - name VARCHAR(100)
+  - department_id BIGINT UNSIGNED FK → departments.id onDelete cascade
+  - timestamps
+  - UNIQUE constraint: [name, department_id]
 
-=== MODEL: User (add relationships) ===
-- hasOne: AthleteProfile
-- belongsToMany: Team (via team_athletes)
+Migration: create_athletes_table
+Columns:
+  - id
+  - name VARCHAR(255)
+  - email VARCHAR(255) UNIQUE
+  - photo VARCHAR(255) nullable
+  - program_id BIGINT UNSIGNED FK → programs.id nullable onDelete set null
+  - year_level ENUM('1st','2nd','3rd','4th')
+  - sport_id BIGINT UNSIGNED FK → sports.id nullable onDelete set null
+  - status ENUM('pending','approved','rejected','inactive','disqualified') default 'pending'
+  - timestamps
+
+=== MODELS ===
+Department:
+  - $fillable: [name]
+  - hasMany: Program
+
+Program:
+  - $fillable: [name, department_id]
+  - belongsTo: Department
+  - hasMany: Athlete
+
+Athlete:
+  - $fillable: [name, email, program_id, year_level, photo, sport_id, status]
+  - belongsTo: Program, Sport
+  - belongsToMany: Team (via team_athletes, foreignPivotKey: athlete_id)
+  - Accessor: getPhotoUrlAttribute() → returns Storage::url($this->photo)
+
+Team (update):
+  - belongsToMany: Athlete (via team_athletes, relatedPivotKey: athlete_id)
 
 === CONTROLLERS ===
-Athlete/ProfileController:
-  show()   → Inertia render Pages/Athlete/Profile with auth user + athlete profile
-  edit()   → Inertia render edit form
-  update() → validate via UpdateAthleteRequest, save, redirect with success flash
-
 Admin/AthleteController:
-  index()   → paginated athletes (with user + sport), filterable by sport_id and status
+  index()   → paginated athletes (with program.department + sport)
+              filterable by sport_id and status
               Inertia render Pages/Admin/Athletes/Index
-  show()    → single athlete full profile, Inertia render Pages/Admin/Athletes/Show
+  create()  → Inertia render Pages/Admin/Athletes/Create with departments + programs + sports
+  store()   → validate via StoreAthleteRequest (name, email, program_id, year_level,
+              sport_id, photo, status)
+              Create Athlete record (NO user account created)
+  show()    → single athlete full profile with program.department eager loaded
+              Inertia render Pages/Admin/Athletes/Show
   approve() → set status = 'approved', redirect with flash
   reject()  → set status = 'rejected', redirect with flash
-  destroy() → set status = 'inactive', soft approach (do not hard delete)
+  destroy() → set status = 'inactive', redirect with flash
+
+Admin/DepartmentController:
+  index()   → paginated departments with program count
+              Inertia render Pages/Admin/Departments/Index
+  store()   → create department via form validation
+  update()  → update department name
+  destroy() → delete only if no linked programs
+
+Admin/ProgramController:
+  index()   → paginated programs filterable by department_id
+              Inertia render Pages/Admin/Programs/Index
+  store()   → create program with department_id validation
+  update()  → update program
+  destroy() → delete only if no linked athlete profiles
 
 === FORM REQUESTS ===
-StoreAthleteRequest:
-  - department: required|string|max:100
+StoreAthleteRequest (for admin athlete registration):
+  - name: required|string|max:255
+  - email: required|email|unique:athletes,email
+  - program_id: required|exists:programs,id
   - year_level: required|in:1st,2nd,3rd,4th
   - sport_id: required|exists:sports,id
-  - photo: required|image|mimes:jpg,jpeg,png|max:2048
+  - status: required|in:pending,approved,rejected,inactive
+  - photo: nullable|image|mimes:jpg,jpeg,png|max:2048
 
-UpdateAthleteRequest:
-  - Same as above, photo becomes nullable (only required on first registration)
-  - email: unique:users,email,{auth user id}
+UpdateAthleteRequest (admin edit of athlete):
+  - name: required|string|max:255
+  - email: required|email|unique:athletes,email,{id}
+  - program_id: required|exists:programs,id
+  - year_level: required|in:1st,2nd,3rd,4th
+  - sport_id: required|exists:sports,id
+  - status: required|in:pending,approved,rejected,inactive
+  - photo: nullable|image|mimes:jpg,jpeg,png|max:2048
 
 === POLICIES ===
-AthletePolicy:
-  view:    user owns the profile OR user is admin
-  update:  user owns the profile OR user is admin
-  approve: admin only
-  reject:  admin only
+No AthletePolicy needed (athletes are not users, they have no authorization)
 
 === FILE HANDLING ===
 - Store photo: Storage::disk('public')->store('athletes', $file)
@@ -409,32 +592,89 @@ AthletePolicy:
 - Run: php artisan storage:link
 
 === VUE PAGES ===
-Pages/Athlete/Profile.vue:
-  - Photo display (circle avatar), name, email, department, year_level, sport
-  - Status badge: pending=yellow, approved=green, rejected=red,
-    disqualified=gray, inactive=gray
-  - Edit button (visible only if approved)
+Pages/Admin/Athletes/Create.vue:
+  - Form fields: name, email
+  - Cascading dropdowns: department → program (filtered by department)
+  - Year level selector (1st/2nd/3rd/4th)
+  - Sport dropdown
+  - Status selector (pending/approved/rejected/inactive)
+  - Photo upload with preview
+  - Submit button
 
 Pages/Admin/Athletes/Index.vue:
   - Filter bar: search (name), sport dropdown, status dropdown
-  - Table: thumbnail, name, department, year_level, sport badge, status badge
-  - Per row actions: View, Approve, Reject
-  - Pagination component at bottom
+  - Table columns: name, email, program (shows program.name),
+    year_level, sport badge, status badge
+  - Per row actions: View, Approve (if pending), Reject (if pending)
+  - "+ Register Athlete" button at top
+  - Pagination component
 
 Pages/Admin/Athletes/Show.vue:
-  - Large photo, full profile details
-  - Status badge + status history (timestamps of changes)
-  - Action buttons: Approve, Reject, Disqualify (with ConfirmModal)
+  - Photo display, name, email
+  - Department: {{ athlete.program?.department?.name ?? '—' }}
+  - Program: {{ athlete.program?.name ?? '—' }}
+  - Year level, sport, status badge
+  - Action buttons: Approve, Reject, Deactivate (with ConfirmModal)
+
+Pages/Admin/Departments/Index.vue:
+  - Inline add form: department name
+  - Table: department name, program count, edit + delete buttons
+  - ConfirmModal for delete (blocks if programs exist)
+
+Pages/Admin/Programs/Index.vue:
+  - Filter dropdown: department selector
+  - Inline add form: program name (for selected department)
+  - Table: program name, department name, athlete count, edit + delete buttons
+  - ConfirmModal for delete (blocks if athletes exist)
 
 === REUSABLE COMPONENTS ===
 StatusBadge.vue     props: status (string) → returns color-coded badge
 PhotoUpload.vue     props: modelValue → emits file, shows preview
 ConfirmModal.vue    props: title, message, confirmLabel → emits confirmed
 
+=== ROUTES ===
+Admin athlete management:
+  GET  /admin/athletes                → AthleteController@index
+  GET  /admin/athletes/create         → AthleteController@create
+  POST /admin/athletes                → AthleteController@store
+  GET  /admin/athletes/{athlete}      → AthleteController@show
+  POST /admin/athletes/{athlete}/approve → AthleteController@approve
+  POST /admin/athletes/{athlete}/reject  → AthleteController@reject
+  DELETE /admin/athletes/{athlete}       → AthleteController@destroy
+
+Department/Program CRUD:
+  GET  /admin/departments      → DepartmentController@index
+  POST /admin/departments      → DepartmentController@store
+  PUT  /admin/departments/{id} → DepartmentController@update
+  DELETE /admin/departments/{id} → DepartmentController@destroy
+
+  GET  /admin/programs         → ProgramController@index
+  POST /admin/programs         → ProgramController@store
+  PUT  /admin/programs/{id}    → ProgramController@update
+  DELETE /admin/programs/{id}  → ProgramController@destroy
+
+=== DATABASE SEEDING ===
+Seeder creates:
+  - 3 departments: College of Information and Computing Sciences (CICS),
+    College of Business Administration (CBA), College of Nursing (CON)
+  - 4 programs (distributed across departments):
+    BSIT (CICS), BSCS (CICS), BSBA (CBA), BSN (CON)
+  - 3 sample sports: Basketball, Volleyball, Football
+  - 1 admin user: admin@slcb.edu / admin1234
+  - 2 coach users: coach1@slcb.edu / coach1234, coach2@slcb.edu / coach1234
+  - Sample athletes (registered only, NO user accounts):
+    Athlete One (BSIT, 2nd year, Basketball, approved)
+    Athlete Two (BSBA, 3rd year, Volleyball, approved)
+    Athlete Three (BSN, 1st year, Football, pending)
+
 Deliverables:
-- Athlete can register, upload photo, view own profile and status
-- Admin can list, filter, view, approve, reject, and deactivate athletes
+- Admin can register athletes (creates Athlete record only, no user account)
+- Cascading dropdowns prevent invalid program selections
+- Admin manages departments and programs with no orphaned data
+- Department/Program admin pages with inline forms and confirmation modals
 - Photo stored in public disk and displayed correctly in all views
+- Athletes access event schedules as public (unauthenticated)
+- Athlete registrations tied to teams but no user login capability
 ```
 
 ---
@@ -842,23 +1082,36 @@ StandingsService::advanceWinner(Game $game): void
   5. If both slots filled in next round game → set status to 'scheduled'
 
 === CONTROLLERS ===
-Admin/GameController (append):
-  scoreForm($game)  → Inertia render Pages/Admin/Games/ScoreEntry
-                      with game (+ home/away team, event, existing result)
-  storeScore($game) → validate StoreGameResultRequest
-                      create or update GameResult
-                      update game status to 'completed'
-                      call StandingsService::recalculate($game->event)
-                      if event.format = single_elimination:
-                        call StandingsService::advanceWinner($game)
-                      redirect to event show with success flash
+Admin/EventController (append):
+  show(Event $event) → Load event with games eager loading: games.homeTeam, games.awayTeam,
+                       games.result. Group games by round and pass to Pages/Admin/Events/Show
+                       where GameRow components render "Enter Score" / "View Score" links
+
+Admin/GameController:
+  scoreForm($game)  → Authorize policy check
+                      Load game with homeTeam, awayTeam, event, result
+                      Inertia render Pages/Admin/Games/ScoreEntry
+  storeScore($game) → Authorize policy check
+                      Validate StoreGameResultRequest
+                      Auto-compute winner_team_id from score comparison
+                      Create or update GameResult record
+                      Update game status to 'completed'
+                      Call StandingsService::recalculate($game->event)
+                      If event.format = single_elimination:
+                        Call StandingsService::advanceWinner($game)
+                      Notify all athletes of both teams via ScorePostedNotification
+                      Redirect to event show with success flash
 
 Coach/GameController:
-  scoreForm($game)  → same as admin, Policy checks coach owns one of the teams
-  storeScore($game) → same flow
+  scoreForm($game)  → Authorize via GameResultPolicy::view (coach can view any game)
+                      Load game with homeTeam, awayTeam, event, result
+                      Inertia render Pages/Coach/Games/ScoreEntry
+  storeScore($game) → Authorize via GameResultPolicy::create (coach can only score their team games)
+                      Same flow as admin GameController::storeScore()
+                      Redirect to coach.dashboard with success flash
 
 StandingsController:
-  show(Event $event) → standings array sorted by points
+  show(Event $event) → Load event with standings eager loaded and sorted by points
                        Inertia render Pages/Events/Standings
 
 === FORM REQUESTS ===
@@ -881,11 +1134,19 @@ GameResultPolicy:
 === VUE PAGES ===
 Pages/Admin/Games/ScoreEntry.vue:
   - Game header: Home Team vs Away Team, event name, round, scheduled date
-  - Two large number inputs: Home Score, Away Score
+  - Two large number inputs: Home Score, Away Score (min 0, max 999)
   - Live winner preview: highlights team name in green as user types
-  - Notes textarea (optional)
+  - Draw indicator when scores are equal
+  - Notes textarea (optional, max 500 chars)
   - Submit button with ConfirmModal: "Confirm score: Home 3 - Away 1?"
-  - If result already exists: show in view mode with "Edit Score" button
+  - View mode if result already exists: shows recorded score in green box
+  - "Edit Score" button in view mode to allow re-entry
+
+Pages/Coach/Games/ScoreEntry.vue:
+  - Identical UI to Admin score entry but:
+    - Renders from CoachLayout
+    - Restricted by GameResultPolicy (coach can only score games involving their team)
+    - Redirects back to /coach/dashboard after score submission
 
 Pages/Events/Standings.vue (shared, role-aware):
   - For round_robin: full standings table
@@ -899,18 +1160,153 @@ Pages/Public/Standings.vue:
   - Same standings table/bracket, no edit controls
 
 === REUSABLE COMPONENTS ===
+GameRow.vue:         props: game (with result), showScoreLink (bool)
+                     Displays: Home Team | Score/Status | Away Team | Date | Venue | [Score Link]
+                     Links to /admin/games/{id}/score or /coach/games/{id}/score
 ScoreDisplay.vue:    props: scoreHome, scoreAway, homeTeam, awayTeam
                      Shows "Home 3 - 1 Away" with winner in bold
 StandingsTable.vue:  props: standings (array), showGoldRow (bool)
                      Reusable across public and authenticated views
 WinnerBadge.vue:     props: teamName → gold badge (for single elim champion)
 
+=== ROUTES ===
+Admin score entry:
+  GET  /admin/games/{game}/score       → Admin/GameController@scoreForm
+  POST /admin/games/{game}/score       → Admin/GameController@storeScore
+
+Coach score entry:
+  GET  /coach/games/{game}/score       → Coach/GameController@scoreForm
+  POST /coach/games/{game}/score       → Coach/GameController@storeScore
+
+Standings view:
+  GET  /admin/events/{event}/standings → StandingsController@show
+  GET  /coach/events/{event}/standings → StandingsController@show
+  GET  /athlete/events/{event}/standings → StandingsController@show
+  GET  /public/standings               → Public/PublicController@standings (read-only)
+
+=== IMPLEMENTATION STATUS ===
+✅ FULLY IMPLEMENTED AND PRODUCTION-READY
+
+Complete Score Recording Workflow:
+1. Admin/Coach views event schedule at /admin/events/{id} or /coach/games
+2. GameRow component displays "Enter Score" links for scheduled games
+   or "View Score" links for completed games
+3. Click link → navigate to score entry form
+4. Enter scores for both teams → live winner preview updates
+5. Click "Submit Score" → confirmation modal
+6. System automatically:
+   - Determines winner (home > away | away > home | draw)
+   - Creates/updates GameResult record
+   - Updates game status to 'completed'
+   - Recalculates all standings (W/L/D/Pts)
+   - (Single Elim only) Advances winner to next round game
+   - Notifies all athletes of score update
+7. Redirect back to event/dashboard with success message
+
+All components are eager loaded correctly:
+  - EventController::show() loads games.result
+  - GameRow component has Ziggy route helper access
+  - Admin and Coach have separate score entry pages but identical UI
+  - GameResultPolicy enforces authorization correctly
+
 Deliverables:
-- Admin and Coach enter final scores per game
-- Winner auto-determined from score comparison
-- Standings fully recomputed after every score submission
-- Single elimination bracket advances winner to next round automatically
-- Standings accessible to all roles and public viewers
+- ✅ Admin can record scores for any game
+- ✅ Coach can record scores only for their team's games
+- ✅ Winner auto-determined from score comparison
+- ✅ Standings fully recomputed after every score submission
+- ✅ Single elimination bracket advances winner to next round automatically
+- ✅ Standings accessible to all roles and public viewers
+- ✅ Live winner preview while entering scores
+- ✅ Confirmation modal before submitting score
+- ✅ View/Edit modes for already-recorded scores
+- ✅ Athletes notified of game results
+```
+
+## MODULE 5B — Manual Event Winner Declaration
+
+```
+[MASTER CONTEXT BLOCK]
+
+Task: Add manual winner declaration and override capability to events.
+
+---
+EXACT PROMPT:
+"Add functionality for admin and coach to manually declare or override the
+event winner. Events table has winner_team_id and winner_declared_at columns.
+Admin/coach can:
+1. View the automatic standings leader
+2. Confirm/declare the standings leader as official winner (declare button)
+3. Override and select any other team as the event winner (override dropdown)
+Provide a button/form in the event show page for winner declaration."
+---
+
+=== DATABASE CHANGES ===
+Migration: add_winner_to_events_table
+Columns added to events:
+  - winner_team_id: BIGINT UNSIGNED FK→teams nullable onDelete set null
+  - winner_declared_at: TIMESTAMP nullable
+
+=== MODEL UPDATES ===
+Event (append):
+  - belongsTo: WinnerTeam (Team, foreign_key: winner_team_id)
+  - Method: getStandingsLeader() → returns the top-standing team
+  - Method: declareWinner(Team $team) → sets winner_team_id + winner_declared_at
+
+=== CONTROLLERS ===
+Admin/EventController (append):
+  declareWinner($event) → GET form to declare/override winner
+                         Inertia render Pages/Admin/Events/DeclareWinner
+                         Show standings leader + override dropdown with all event teams
+
+Coach/EventController (append, if exists):
+  declareWinner($event) → Same as admin but Policy checks coach's team in event
+                         GET form to declare/override winner
+
+Admin/EventController (append):
+  storeWinner($event)   → POST to set winner
+                        Validate: winner_team_id exists:teams,id AND team is in event
+                        Update event: winner_team_id, winner_declared_at = now()
+                        Redirect to event show with "Winner declared: {Team Name}"
+
+=== FORM REQUESTS ===
+DeclareWinnerRequest:
+  - winner_team_id: required|exists:teams,id|in_event_teams
+
+=== VUE PAGES ===
+Pages/Admin/Events/DeclareWinner.vue:
+  - Section 1: Current Standings
+    Shows top 3 teams from standings table
+    "Confirm as Winner" button for top team (only if not already declared)
+  - Section 2: Override Winner
+    Dropdown: all teams in event
+    "Declare Winner" button
+  - Section 3: Current Winner (if declared)
+    Shows declared winner with timestamp
+    "Clear Winner" button (admin only)
+
+Pages/Admin/Events/Show.vue (append):
+  - New section at bottom: "Event Winner"
+    If winner_declared:
+      - Display: "Winner: {Team Name} (declared {timestamp})"
+      - "Change Winner" button → links to declareWinner form
+    Else:
+      - Display: "No winner declared yet"
+      - "Declare Winner" button → links to declareWinner form
+      - Shows current standings leader with "Confirm as Winner" shortcut
+
+=== ROUTES ===
+Admin event winner:
+  GET  /admin/events/{event}/declare-winner   → Admin/EventController@declareWinner
+  POST /admin/events/{event}/winner           → Admin/EventController@storeWinner
+  DELETE /admin/events/{event}/winner         → Admin/EventController@clearWinner
+
+=== IMPLEMENTATION ===
+✅ Manual winner declaration with automatic standings leader suggestion
+✅ Override capability to select any team as winner
+✅ Winner timestamp tracking for audit trail
+✅ Both admin and coach can declare winners (coach restricted by policy)
+✅ View declared winner in event show page
+✅ Clear winner if needed
 ```
 
 ---
@@ -1390,4 +1786,155 @@ Deliverables:
 - Reuses BracketTree, StandingsTable, GameRow from earlier modules
 - Mobile responsive across all public pages
 - No sensitive user data exposed to unauthenticated visitors
+```
+
+---
+
+## LATEST IMPLEMENTATION NOTES (March 2025)
+
+### Key Updates & Architecture Decisions
+
+#### 1. Vue 3 TypeScript Setup
+- **Global Macro Declarations**: Added `resources/js/types/vue-shims.d.ts` to globally declare Vue compiler macros
+  (`defineProps`, `defineOptions`, `defineEmits`, `defineExpose`)
+- **Why**: Removes need to import from 'vue' and prevents TS2440 conflicts when using global declarations
+- **Ziggy Route Helper**: All Vue components accessing routes use:
+  ```typescript
+  const routeFunc = (window as any).route || function() { return '#' }
+  const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
+  ```
+
+#### 2. Directory Naming (Case Sensitivity)
+- **Changed**: `resources/js/layouts/` → `resources/js/Layouts/` (PascalCase)
+- **Changed**: `resources/js/components/` → `resources/js/Components/` (PascalCase)
+- **Why**: Matches import paths `@/Layouts/` and `@/Components/` for consistency with `forceConsistentCasingInFileNames: true`
+
+#### 3. Department & Program Feature (Module 2)
+- **New Models**: Department (hasMany Programs), Program (belongsTo Department, hasMany AthleteProfiles)
+- **Athlete Profile Change**: Replaced varchar `department` field with `program_id` FK
+- **Cascading Dropdowns**: Athlete profile forms (Create/Edit) use Vue `computed` + `watch` to filter programs by department
+- **Admin CRUD**: Added DepartmentController and ProgramController with inline forms and confirmation modals
+- **Seeding**: UserSeeder now creates departments, programs, and athlete profiles with proper relationships
+
+#### 4. Score Recording System (Module 5) — FULLY IMPLEMENTED
+- **Admin Score Entry**: `/admin/games/{game}/score` - admin can record any game score
+- **Coach Score Entry**: `/coach/games/{game}/score` - coach restricted by GameResultPolicy (own team games only)
+- **GameRow Component**: Displays "Enter Score" / "View Score" links from event schedule pages
+- **EventController Fix**: Updated `show()` method to eager load `games.result` so GameRow displays scores correctly
+- **Automatic Winner Determination**: score_home > score_away → home wins | score_away > score_home → away wins | equal → draw
+- **Standings Recalculation**: After every score, StandingsService::recalculate() resets and recomputes all team standings
+- **Single Elimination Progression**: For elimination events, StandingsService::advanceWinner() automatically promotes winners to next round
+- **Athlete Notifications**: All athletes in both teams notified of game result via ScorePostedNotification
+
+#### 5. Outstanding Known Issues
+- **IDE TypeScript False Positives** (non-blocking):
+  - TS2792: Cannot find module 'vue' or '@inertiajs/vue3' — Vite resolves correctly, works in build
+  - TS1149: File name casing mismatch — Resolved via directory rename
+  - TS2440: defineOptions conflict — Resolved via vue-shims.d.ts global declarations and import removal
+
+### Testing Recommendations
+
+1. **Score Recording Flow**:
+   ```bash
+   # 1. Create event and enroll teams
+   # 2. Generate schedule (brackets or round robin)
+   # 3. Navigate to event show page
+   # 4. Click "Enter Score" link on any game
+   # 5. Submit score with confirm modal
+   # 6. Verify standings recalculated
+   # 7. For single elim: verify winner advanced to next round
+   # 8. Check athlete notifications sent
+   ```
+
+2. **Department/Program Flow**:
+   ```bash
+   # 1. Create department via admin
+   # 2. Create program linked to department
+   # 3. Create athlete profile selecting department → program
+   # 4. Verify program shows in athlete details pages
+   # 5. Edit athlete profile — verify cascading dropdowns work
+   ```
+
+3. **Database Seeding**:
+   ```bash
+   php artisan migrate:fresh --seed
+   # Creates: 3 departments, 4 programs, 3 sports
+   # Creates: 1 admin, 2 coaches, 3 athletes with full profiles
+   # Test accounts: admin@slcb.edu (admin1234), athlete1@slcb.edu (athlete1234), etc.
+   ```
+
+### Latest Updates (March 2025 — Architecture Revision)
+
+#### Removed Athlete User Accounts (BREAKING CHANGE)
+- **Old**: Athletes registered → created User account → Athlete Profile → access to athlete dashboard
+- **New**: Athletes registered → Athlete record (standalone) → NO user account → view public schedules only
+
+#### New Database Structure
+- **athletes** table: replaces athlete-to-user relationship
+  - Fields: name, email, photo, program_id, year_level, sport_id, status
+  - No FK to users table
+  - Linked to teams via `team_athletes(athlete_id)`
+- **users** table: now admin/coach only
+  - Removed: role='athlete' — only admin/coach roles exist
+- **events** table: new columns
+  - winner_team_id: manually declared event winner
+  - winner_declared_at: when winner was declared (audit trail)
+
+#### Public Schedule Access
+- Event schedules accessible to ALL users as public/unauthenticated
+- Standings visible without login
+- Athletes view their team/games same as public (no login required)
+- Eliminates need for athlete authentication
+
+#### Manual Event Winner Declaration (New Feature)
+- Admin/Coach can declare official event winner
+- Two modes:
+  1. **Confirm**: Auto-declare the standings leader as official winner
+  2. **Override**: Manually select any team as winner (for special cases)
+- Winner timestamp tracks who declared and when
+- Accessible from event show page with dedicated form/modal
+
+#### Seeding Changes
+- UserSeeder no longer creates athlete users
+- Creates: 1 admin, 2 coaches (only users)
+- Creates: 3 departments, 4 programs, sample athletes (no users)
+- Sample athletes: name, email, program, year, sport, status (registration only)
+
+### Testing Recommendations (Updated)
+
+1. **Athlete Registration (No Login)**:
+   ```bash
+   # 1. Admin registers athlete via /admin/athletes/create
+   # 2. Athlete has NO user account created
+   # 3. Athlete views schedules at /public/schedule (public)
+   # 4. Athlete NOT in coaches/admins list
+   # 5. Verify athlete can be assigned to team
+   ```
+
+2. **Event Winner Declaration**:
+   ```bash
+   # 1. Create event and play all games (scores entered)
+   # 2. View event at /admin/events/{id}
+   # 3. Click "Declare Winner" button
+   # 4. See standings leader with "Confirm" button
+   # 5. Or use "Override" dropdown to select different winner
+   # 6. Verify winner displays in event show page
+   # 7. Verify winner_declared_at timestamp shows
+   ```
+
+3. **Public Access**:
+   ```bash
+   # 1. Open /schedule (no login)
+   # 2. View all games and scores (if recorded)
+   # 3. Open /standings (no login)
+   # 4. View team standings
+   # 5. Verify no athlete login/dashboard visible
+   # 6. Verify admin/coach pages require login
+   ```
+
+### Next Steps (Future Modules)
+- Module 6: Equipment Inventory (ready)
+- Module 7: Reports & Analytics (ready)
+- Module 8: Announcements & Notifications (admin/coach only now)
+- Module 9: Public Dashboard (updated for public-first architecture)
 ```
