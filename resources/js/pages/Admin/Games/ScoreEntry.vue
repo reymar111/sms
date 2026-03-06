@@ -176,7 +176,7 @@ const getWinner = () => {
     <ConfirmModal
       ref="confirmModal"
       :title="`Confirm Score: ${game.home_team?.name || 'Home'} ${form.score_home} - ${form.score_away} ${game.away_team?.name || 'Away'}`"
-      message="Are you sure you want to record this score? Standings will be updated automatically."
+      :message="`Are you sure you want to record this score? Standings will be updated automatically.${getWinner() ? ' The event winner will be declared as ' + getWinner() : ''}`"
       confirm-label="Record Score"
       confirm-button-class="bg-green-600 hover:bg-green-700"
       @confirmed="confirmSubmit"

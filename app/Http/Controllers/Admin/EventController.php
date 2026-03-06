@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\DeclareWinnerRequest;
 use App\Http\Requests\EnrollTeamsRequest;
 use App\Http\Requests\StoreEventRequest;
+use App\Http\Requests\UpdateEventRequest;
 use App\Models\Event;
+use App\Models\SchoolYear;
 use App\Models\Sport;
 use App\Models\Team;
 use App\Services\BracketService;
@@ -21,28 +23,42 @@ class EventController extends Controller
 {
     public function index(Request $request): Response
     {
-        $events = Event::with('sport')
+        $activeSchoolYear = SchoolYear::getActive();
+        $defaultSchoolYearId = $activeSchoolYear?->id;
+
+        $events = Event::with('sport', 'winnerTeam')
             ->withCount('games')
             ->when($request->sport_id, function ($query, $sportId) {
                 $query->where('sport_id', $sportId);
+            })
+            ->when($request->school_year_id, function ($query, $schoolYearId) {
+                $query->where('school_year_id', $schoolYearId);
+            }, function ($query) use ($defaultSchoolYearId) {
+                // Default to active school year if no filter provided
+                if ($defaultSchoolYearId) {
+                    $query->where('school_year_id', $defaultSchoolYearId);
+                }
             })
             ->paginate(15);
 
         return Inertia::render('Admin/Events/Index', [
             'events' => $events,
             'sports' => Sport::all(),
-            'filters' => $request->only(['sport_id']),
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'activeSchoolYear' => $activeSchoolYear,
+            'filters' => $request->only(['sport_id', 'school_year_id']),
         ]);
     }
 
     public function create(): Response
     {
-        $sports = Sport::all();
-        $teams = Team::with('coach')->get();
+        $activeSchoolYear = SchoolYear::getActive();
 
         return Inertia::render('Admin/Events/Create', [
-            'sports' => $sports,
-            'teams' => $teams,
+            'sports' => Sport::all(),
+            'teams' => Team::with('coach')->get(),
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'activeSchoolYear' => $activeSchoolYear,
         ]);
     }
 
@@ -54,8 +70,15 @@ class EventController extends Controller
             'teams.*' => 'exists:teams,id',
         ]);
 
+        // Ensure school_year_id is set (default to active school year)
+        $eventData = $request->validated();
+        if (empty($eventData['school_year_id'])) {
+            $activeSchoolYear = SchoolYear::getActive();
+            $eventData['school_year_id'] = $activeSchoolYear?->id;
+        }
+
         $event = Event::create([
-            ...$request->validated(),
+            ...$eventData,
             'created_by' => auth()->id(),
         ]);
 
@@ -117,27 +140,42 @@ class EventController extends Controller
         })->values();
 
         return Inertia::render('Admin/Events/Show', [
-            'event' => $event,
+            'event' => [
+                ...$event->toArray(),
+                'winner_team' => $event->winnerTeam,
+            ],
             'gamesByRound' => $gamesByRound,
         ]);
     }
 
     public function edit(Event $event): Response
     {
+        $activeSchoolYear = SchoolYear::getActive();
+
         return Inertia::render('Admin/Events/Create', [
             'event' => $event,
             'sports' => Sport::all(),
+            'teams' => Team::with('coach')->get(),
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'activeSchoolYear' => $activeSchoolYear,
         ]);
     }
 
-    public function update(StoreEventRequest $request, Event $event): RedirectResponse
+    public function update(UpdateEventRequest $request, Event $event): RedirectResponse
     {
         // Guard: prevent updating if completed games exist
         if ($event->games()->where('status', 'completed')->exists()) {
             return redirect()->back()->with('error', 'Cannot update event with completed games.');
         }
 
-        $event->update($request->validated());
+        // Ensure school_year_id is set (default to active school year if not provided)
+        $eventData = $request->validated();
+        if (empty($eventData['school_year_id'])) {
+            $activeSchoolYear = SchoolYear::getActive();
+            $eventData['school_year_id'] = $activeSchoolYear?->id;
+        }
+
+        $event->update($eventData);
 
         return redirect()->route('admin.events.show', $event)->with('success', 'Event updated successfully.');
     }
@@ -239,7 +277,7 @@ class EventController extends Controller
         $teamExists = $event->games()
             ->where(function ($query) use ($validated) {
                 $query->where('team_home_id', $validated['winner_team_id'])
-                      ->orWhere('team_away_id', $validated['winner_team_id']);
+                    ->orWhere('team_away_id', $validated['winner_team_id']);
             })
             ->exists();
 

@@ -19,10 +19,13 @@ const props = defineProps<{
     links: any
   }
   sports: Array<any>
+  schoolYears: Array<any>
+  activeSchoolYear: any
   filters: {
     search: string
     sport_id: string
     status: string
+    school_year_id: string
   }
 }>()
 
@@ -33,6 +36,7 @@ const filters = ref({
   search: props.filters?.search || '',
   sport_id: props.filters?.sport_id || '',
   status: props.filters?.status || '',
+  school_year_id: props.filters?.school_year_id || '',
 })
 
 const handleAction = (athlete: any, action: string) => {
@@ -78,7 +82,16 @@ const submitFilters = () => {
     <!-- Filters -->
     <div class="bg-white p-4 shadow sm:rounded-lg">
       <form @submit.prevent="submitFilters" class="space-y-4">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">School Year</label>
+            <select v-model="filters.school_year_id" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2">
+              <option value="">All Years</option>
+              <option v-for="year in schoolYears" :key="year.id" :value="year.id">
+                {{ year.name }}
+              </option>
+            </select>
+          </div>
           <div>
             <label class="block text-sm font-medium text-gray-700">Search</label>
             <input

@@ -16,6 +16,7 @@ use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\TeamController as CoachTeamController;
 use App\Http\Controllers\Coach\GameController as CoachGameController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\SchoolYearController as AdminSchoolYearController;
 use App\Http\Controllers\Public\PublicController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\StandingsController;
@@ -44,6 +45,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // ===== ADMIN ROUTES =====
 Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // School Years management
+    Route::resource('school-years', AdminSchoolYearController::class)->only(['index', 'store', 'destroy']);
+    Route::post('/school-years/{school_year}/set-active', [AdminSchoolYearController::class, 'setActive'])->name('school-years.setActive');
 
     // Athletes management
     Route::get('/athletes', [AdminAthleteController::class, 'index'])->name('athletes.index');

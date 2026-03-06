@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreEquipmentRequest;
 use App\Http\Requests\UpdateEquipmentRequest;
 use App\Models\Equipment;
+use App\Models\SchoolYear;
 use App\Models\Sport;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,15 @@ class EquipmentController extends Controller
     {
         $this->authorize('viewAny', Equipment::class);
 
+        $activeSchoolYear = SchoolYear::getActive();
         $query = Equipment::with('sport');
+
+        // Filter by school year
+        if ($request->filled('school_year_id')) {
+            $query->where('school_year_id', $request->string('school_year_id'));
+        } elseif ($activeSchoolYear) {
+            $query->where('school_year_id', $activeSchoolYear->id);
+        }
 
         // Filter by name
         if ($request->filled('name')) {
@@ -41,10 +50,13 @@ class EquipmentController extends Controller
         return Inertia::render('Admin/Equipment/Index', [
             'equipment' => $equipment,
             'sports' => $sports,
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'activeSchoolYear' => $activeSchoolYear,
             'filters' => [
                 'name' => $request->string('name'),
                 'sport_id' => $request->string('sport_id'),
                 'condition' => $request->string('condition'),
+                'school_year_id' => $request->string('school_year_id'),
             ],
         ]);
     }
@@ -53,10 +65,12 @@ class EquipmentController extends Controller
     {
         $this->authorize('create', Equipment::class);
 
-        $sports = Sport::all();
+        $activeSchoolYear = SchoolYear::getActive();
 
         return Inertia::render('Admin/Equipment/Create', [
-            'sports' => $sports,
+            'sports' => Sport::all(),
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'activeSchoolYear' => $activeSchoolYear,
         ]);
     }
 
@@ -64,7 +78,14 @@ class EquipmentController extends Controller
     {
         $this->authorize('create', Equipment::class);
 
-        Equipment::create($request->validated());
+        // Ensure school_year_id is set (default to active school year)
+        $equipmentData = $request->validated();
+        if (empty($equipmentData['school_year_id'])) {
+            $activeSchoolYear = SchoolYear::getActive();
+            $equipmentData['school_year_id'] = $activeSchoolYear?->id;
+        }
+
+        Equipment::create($equipmentData);
 
         return redirect()->route('admin.equipment.index')
             ->with('success', 'Equipment added successfully.');
@@ -74,11 +95,13 @@ class EquipmentController extends Controller
     {
         $this->authorize('update', $equipment);
 
-        $sports = Sport::all();
+        $activeSchoolYear = SchoolYear::getActive();
 
         return Inertia::render('Admin/Equipment/Edit', [
             'equipment' => $equipment,
-            'sports' => $sports,
+            'sports' => Sport::all(),
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'activeSchoolYear' => $activeSchoolYear,
         ]);
     }
 
@@ -86,7 +109,14 @@ class EquipmentController extends Controller
     {
         $this->authorize('update', $equipment);
 
-        $equipment->update($request->validated());
+        // Ensure school_year_id is set (default to active school year if not provided)
+        $equipmentData = $request->validated();
+        if (empty($equipmentData['school_year_id'])) {
+            $activeSchoolYear = SchoolYear::getActive();
+            $equipmentData['school_year_id'] = $activeSchoolYear?->id;
+        }
+
+        $equipment->update($equipmentData);
 
         return redirect()->route('admin.equipment.index')
             ->with('success', 'Equipment updated successfully.');

@@ -14,7 +14,7 @@ class AddAthleteToTeamRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'athlete_id' => 'required|exists:users,id',
+            'athlete_id' => 'required|exists:athletes,id',
         ];
     }
 }

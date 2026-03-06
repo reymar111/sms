@@ -19,8 +19,11 @@ const props = defineProps<{
     links: any
   }
   sports: Array<any>
+  schoolYears: Array<any>
+  activeSchoolYear: any
   filters: {
     sport_id: string
+    school_year_id: string
   }
 }>()
 
@@ -28,6 +31,7 @@ const confirmModal = ref<any>(null)
 const selectedTeamId = ref<number | null>(null)
 const filters = ref({
   sport_id: props.filters?.sport_id || '',
+  school_year_id: props.filters?.school_year_id || '',
 })
 
 const updateFilter = () => {
@@ -66,8 +70,17 @@ const confirmDelete = () => {
 
     <!-- Filters -->
     <div class="bg-white p-4 shadow sm:rounded-lg">
-      <div class="flex gap-4">
-        <div class="flex-1">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">School Year</label>
+          <select v-model="filters.school_year_id" @change="updateFilter" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2">
+            <option value="">All Years</option>
+            <option v-for="year in schoolYears" :key="year.id" :value="year.id">
+              {{ year.name }}
+            </option>
+          </select>
+        </div>
+        <div>
           <label class="block text-sm font-medium text-gray-700">Sport</label>
           <select v-model="filters.sport_id" @change="updateFilter" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2">
             <option value="">All Sports</option>

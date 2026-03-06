@@ -22,6 +22,7 @@ class UpdateAthleteRequest extends FormRequest
             'sport_ids' => 'nullable|array',
             'sport_ids.*' => 'exists:sports,id',
             'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'school_year_id' => 'nullable|exists:school_years,id',
         ];
     }
 }

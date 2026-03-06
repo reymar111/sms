@@ -28,19 +28,21 @@
     <table>
         <thead>
             <tr>
-                <th>Round</th>
-                <th>Home Team</th>
-                <th>Score</th>
-                <th>Away Team</th>
+                <th>ID</th>
+                <th>Team 1</th>
+                <th>Team 2</th>
                 <th>Venue</th>
-                <th>Date</th>
+                <th>Score</th>
+                <th>Winner</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($games as $game)
+            @forelse($games as $index => $game)
                 <tr>
-                    <td>{{ $game->round ?? '—' }}</td>
+                    <td>{{ $index + 1 }}</td>
                     <td>{{ $game->homeTeam?->name ?? 'BYE' }}</td>
+                    <td>{{ $game->awayTeam?->name ?? 'BYE' }}</td>
+                    <td>{{ $game->venue ?? '—' }}</td>
                     <td style="text-align: center; font-weight: bold;">
                         @if($game->result)
                             {{ $game->result->score_home }} - {{ $game->result->score_away }}
@@ -48,9 +50,17 @@
                             —
                         @endif
                     </td>
-                    <td>{{ $game->awayTeam?->name ?? 'BYE' }}</td>
-                    <td>{{ $game->venue ?? '—' }}</td>
-                    <td>{{ $game->scheduled_at?->format('Y-m-d H:i') ?? '—' }}</td>
+                    <td>
+                        @if($game->result?->winner_team_id)
+                            @if($game->result->winner_team_id === $game->homeTeam?->id)
+                                {{ $game->homeTeam?->name }}
+                            @else
+                                {{ $game->awayTeam?->name }}
+                            @endif
+                        @else
+                            —
+                        @endif
+                    </td>
                 </tr>
             @empty
                 <tr>

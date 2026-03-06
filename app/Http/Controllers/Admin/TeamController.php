@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AddAthleteToTeamRequest;
 use App\Http\Requests\StoreTeamRequest;
 use App\Http\Requests\UpdateTeamRequest;
+use App\Models\Athlete;
+use App\Models\SchoolYear;
 use App\Models\Sport;
 use App\Models\Team;
 use App\Models\User;
@@ -18,31 +20,52 @@ class TeamController extends Controller
 {
     public function index(Request $request): Response
     {
+        $activeSchoolYear = SchoolYear::getActive();
         $teams = Team::with('sport', 'coach')
             ->withCount('athletes')
             ->when($request->sport_id, function ($query, $sportId) {
                 $query->where('sport_id', $sportId);
+            })
+            ->when($request->school_year_id, function ($query, $schoolYearId) {
+                $query->where('school_year_id', $schoolYearId);
+            }, function ($query) use ($activeSchoolYear) {
+                if ($activeSchoolYear) {
+                    $query->where('school_year_id', $activeSchoolYear->id);
+                }
             })
             ->paginate(15);
 
         return Inertia::render('Admin/Teams/Index', [
             'teams' => $teams,
             'sports' => Sport::all(),
-            'filters' => $request->only(['sport_id']),
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'activeSchoolYear' => $activeSchoolYear,
+            'filters' => $request->only(['sport_id', 'school_year_id']),
         ]);
     }
 
     public function create(): Response
     {
+        $activeSchoolYear = SchoolYear::getActive();
+
         return Inertia::render('Admin/Teams/Create', [
             'sports' => Sport::all(),
             'coaches' => User::where('role', 'coach')->get(),
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'activeSchoolYear' => $activeSchoolYear,
         ]);
     }
 
     public function store(StoreTeamRequest $request): RedirectResponse
     {
-        Team::create($request->validated());
+        // Ensure school_year_id is set (default to active school year)
+        $teamData = $request->validated();
+        if (empty($teamData['school_year_id'])) {
+            $activeSchoolYear = SchoolYear::getActive();
+            $teamData['school_year_id'] = $activeSchoolYear?->id;
+        }
+
+        Team::create($teamData);
         return redirect()->route('admin.teams.index')->with('success', 'Team created successfully.');
     }
 
@@ -50,34 +73,38 @@ class TeamController extends Controller
     {
         $team->load([
             'athletes' => function ($q) {
-                $q->with([
-                    'athleteProfile' => function ($p) {
-                        $p->select('user_id', 'photo', 'year_level', 'program_id')
-                            ->with('program:id,name,department_id', 'program.department:id,name');
-                    },
-                ]);
+                $q->select('athletes.id', 'athletes.name', 'athletes.photo', 'athletes.year_level', 'athletes.program_id', 'athletes.status')
+                    ->with('program:id,name,department_id', 'program.department:id,name');
             },
         ]);
+        $activeSchoolYear = SchoolYear::getActive();
 
         return Inertia::render('Admin/Teams/Edit', [
             'team' => $team->load('sport', 'coach'),
             'sports' => Sport::all(),
             'coaches' => User::where('role', 'coach')->get(),
             'athletes' => $team->athletes,
-            'availableAthletes' => User::where('role', 'athlete')
-                ->whereHas('athleteProfile', function ($query) {
-                    $query->where('status', 'approved');
-                })
+            'availableAthletes' => Athlete::where('status', 'approved')
                 ->whereDoesntHave('teams', function ($query) use ($team) {
                     $query->where('teams.id', $team->id);
                 })
+                ->with('program:id,name')
                 ->get(),
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'activeSchoolYear' => $activeSchoolYear,
         ]);
     }
 
     public function update(UpdateTeamRequest $request, Team $team): RedirectResponse
     {
-        $team->update($request->validated());
+        // Ensure school_year_id is set (default to active school year if not provided)
+        $teamData = $request->validated();
+        if (empty($teamData['school_year_id'])) {
+            $activeSchoolYear = SchoolYear::getActive();
+            $teamData['school_year_id'] = $activeSchoolYear?->id;
+        }
+
+        $team->update($teamData);
         return redirect()->route('admin.teams.index')->with('success', 'Team updated successfully.');
     }
 
@@ -89,7 +116,7 @@ class TeamController extends Controller
 
     public function addAthlete(AddAthleteToTeamRequest $request, Team $team): RedirectResponse
     {
-        $athlete = User::findOrFail($request->athlete_id);
+        $athlete = Athlete::findOrFail($request->athlete_id);
 
         if ($team->athletes()->where('athlete_id', $athlete->id)->exists()) {
             return redirect()->back()->with('error', 'Athlete is already on this team.');
@@ -99,7 +126,7 @@ class TeamController extends Controller
         return redirect()->back()->with('success', 'Athlete added to team.');
     }
 
-    public function removeAthlete(Team $team, User $athlete): RedirectResponse
+    public function removeAthlete(Team $team, Athlete $athlete): RedirectResponse
     {
         $team->athletes()->detach($athlete->id);
         return redirect()->back()->with('success', 'Athlete removed from team.');

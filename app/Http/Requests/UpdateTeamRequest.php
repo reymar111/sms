@@ -18,6 +18,7 @@ class UpdateTeamRequest extends FormRequest
             'sport_id' => 'required|exists:sports,id',
             'coach_id' => 'required|exists:users,id',
             'description' => 'nullable|string|max:500',
+            'school_year_id' => 'nullable|exists:school_years,id',
         ];
     }
 }

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
-import NotificationBell from '@/Components/NotificationBell.vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }
@@ -57,9 +56,6 @@ const navLinks = [
                 {{ page.props.auth.user.role }}
               </span>
             </div>
-
-            <!-- Notification Bell -->
-            <NotificationBell />
 
             <!-- Logout Button -->
             <Link

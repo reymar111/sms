@@ -19,6 +19,7 @@ class StoreEventRequest extends FormRequest
             'start_date' => 'required|date_format:Y-m-d\TH:i|after_or_equal:now',
             'end_date' => 'required|date_format:Y-m-d\TH:i|after_or_equal:start_date',
             'venue' => 'required|string|max:150',
+            'school_year_id' => 'nullable|exists:school_years,id',
         ];
     }
 }

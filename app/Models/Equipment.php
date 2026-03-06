@@ -13,10 +13,16 @@ class Equipment extends Model
         'quantity',
         'condition',
         'description',
+        'school_year_id',
     ];
 
     public function sport(): BelongsTo
     {
         return $this->belongsTo(Sport::class);
+    }
+
+    public function schoolYear(): BelongsTo
+    {
+        return $this->belongsTo(SchoolYear::class);
     }
 }

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
-import NotificationBell from '@/Components/NotificationBell.vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }
@@ -21,6 +20,7 @@ const navLinks = [
 ]
 
 const settingsDropdown = [
+  { label: 'School Years', route: 'admin.school-years.index' },
   { label: 'Athletes', route: 'admin.athletes.index' },
   { label: 'Departments', route: 'admin.departments.index' },
   { label: 'Programs', route: 'admin.programs.index' },
@@ -108,9 +108,6 @@ const settingsDropdown = [
                 {{ page.props.auth.user.role }}
               </span>
             </div>
-
-            <!-- Notification Bell -->
-            <NotificationBell />
 
             <!-- Logout Button -->
             <Link

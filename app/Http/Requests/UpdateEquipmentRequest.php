@@ -19,6 +19,7 @@ class UpdateEquipmentRequest extends FormRequest
             'quantity' => 'required|integer|min:0',
             'condition' => 'required|in:good,fair,damaged',
             'description' => 'nullable|string|max:500',
+            'school_year_id' => 'nullable|exists:school_years,id',
         ];
     }
 }

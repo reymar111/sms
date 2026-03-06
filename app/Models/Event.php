@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,6 +20,7 @@ class Event extends Model
         'created_by',
         'winner_team_id',
         'winner_declared_at',
+        'school_year_id',
     ];
 
     protected $casts = [
@@ -42,6 +44,11 @@ class Event extends Model
         return $this->belongsTo(Team::class, 'winner_team_id');
     }
 
+    public function schoolYear(): BelongsTo
+    {
+        return $this->belongsTo(SchoolYear::class);
+    }
+
     public function games(): HasMany
     {
         return $this->hasMany(Game::class);
@@ -50,6 +57,13 @@ class Event extends Model
     public function standings(): HasMany
     {
         return $this->hasMany(Standing::class);
+    }
+
+    protected function winnerDeclaredAt(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => $value ? \Carbon\Carbon::parse($value)->format('M d, Y \a\t g:i A') : null,
+        );
     }
 
     public function getStandingsLeader()

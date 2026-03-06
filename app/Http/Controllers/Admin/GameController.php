@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreGameResultRequest;
+use App\Models\Event;
 use App\Models\Game;
 use App\Models\GameResult;
 use App\Models\User;
@@ -52,8 +53,8 @@ class GameController extends Controller
     {
         $this->authorize('create', [GameResult::class, $game]);
 
-        $scoreHome = $request->integer('score_home');
-        $scoreAway = $request->integer('score_away');
+        $scoreHome = $request->score_home;
+        $scoreAway = $request->score_away;
 
         // Auto-compute winner_team_id
         $winnerTeamId = null;
@@ -81,20 +82,12 @@ class GameController extends Controller
         // Recalculate standings
         (new StandingsService())->recalculate($game->event);
 
-        // Advance winner to next round (always single elimination)
+        // Advance winner to next round (for single elimination)
         (new BracketService())->advanceWinner($game);
 
-        // Auto-declare event winner if this is the final game
-        $nextRoundGames = $game->event->games()
-            ->where('round', '>', $game->round)
-            ->where('status', 'scheduled')
-            ->count();
-
-        if ($nextRoundGames === 0 && $winnerTeamId) {
-            $game->event->update([
-                'winner_team_id' => $winnerTeamId,
-                'winner_declared_at' => now(),
-            ]);
+        // Auto-declare event winner when game has a winner
+        if ($winnerTeamId) {
+            $this->declareWinner($game->event, $winnerTeamId);
         }
 
         // Notify athletes of both teams about the score
@@ -109,5 +102,27 @@ class GameController extends Controller
 
         return redirect()->route('admin.events.show', $game->event_id)
             ->with('success', 'Game score recorded successfully.');
+    }
+
+    /**
+     * Helper method to declare event winner
+     * Used by both score entry and manual winner declaration
+     */
+    private function declareWinner(Event $event, int $teamId): void
+    {
+        // Verify team is part of the event (check if team plays in any game)
+        $teamExists = $event->games()
+            ->where(function ($query) use ($teamId) {
+                $query->where('team_home_id', $teamId)
+                    ->orWhere('team_away_id', $teamId);
+            })
+            ->exists();
+
+        if ($teamExists) {
+            $event->update([
+                'winner_team_id' => $teamId,
+                'winner_declared_at' => now(),
+            ]);
+        }
     }
 }

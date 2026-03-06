@@ -13,6 +13,7 @@ class Team extends Model
         'sport_id',
         'coach_id',
         'description',
+        'school_year_id',
     ];
 
     public function sport(): BelongsTo
@@ -23,6 +24,11 @@ class Team extends Model
     public function coach(): BelongsTo
     {
         return $this->belongsTo(User::class, 'coach_id');
+    }
+
+    public function schoolYear(): BelongsTo
+    {
+        return $this->belongsTo(SchoolYear::class);
     }
 
     public function athletes(): BelongsToMany

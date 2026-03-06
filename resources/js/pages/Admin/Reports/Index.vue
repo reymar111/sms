@@ -160,24 +160,29 @@ const truncate = (text: string | null, length: number) => {
         <table class="w-full">
           <thead class="bg-gray-50">
             <tr>
-              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Round</th>
-              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Home Team</th>
-              <th class="px-6 py-3 text-center text-sm font-semibold text-gray-900">Score</th>
-              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Away Team</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">ID</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Team 1</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Team 2</th>
               <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Venue</th>
-              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Date</th>
+              <th class="px-6 py-3 text-center text-sm font-semibold text-gray-900">Score</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Winner</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200">
-            <tr v-for="game in games" :key="game.id" class="hover:bg-gray-50">
-              <td class="px-6 py-3 text-sm text-gray-900">{{ game.round || '—' }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ game.homeTeam?.name || 'BYE' }}</td>
+            <tr v-for="(game, index) in games" :key="game.id" class="hover:bg-gray-50">
+              <td class="px-6 py-3 text-sm font-medium text-gray-900">{{ index + 1 }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">{{ game.home_team?.name || '' }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">{{ game.away_team?.name || '' }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">{{ game.venue || '—' }}</td>
               <td class="px-6 py-3 text-center text-sm font-semibold text-gray-900">
                 {{ game.result ? `${game.result.score_home} - ${game.result.score_away}` : '—' }}
               </td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ game.awayTeam?.name || 'BYE' }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ game.venue || '—' }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ game.scheduled_at ? new Date(game.scheduled_at).toLocaleDateString() : '—' }}</td>
+              <td class="px-6 py-3 text-sm">
+                <span v-if="game.result?.winner_team_id" class="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+                  {{ game.result.winner_team_id === game.home_team?.id ? game.home_team?.name : game.away_team?.name }}
+                </span>
+                <span v-else class="text-gray-400">—</span>
+              </td>
             </tr>
           </tbody>
         </table>

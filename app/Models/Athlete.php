@@ -16,11 +16,17 @@ class Athlete extends Model
         'year_level',
         'photo',
         'status',
+        'school_year_id',
     ];
 
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class);
+    }
+
+    public function schoolYear(): BelongsTo
+    {
+        return $this->belongsTo(SchoolYear::class);
     }
 
     public function sports(): BelongsToMany

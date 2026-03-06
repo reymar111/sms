@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3'
+import { computed } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 
 // Access Ziggy route helper
@@ -10,7 +11,13 @@ defineOptions({
   layout: AdminLayout,
 })
 
-import { computed } from 'vue'
+// Helper to format datetime for datetime-local input
+const formatDateTime = (dateString: string): string => {
+  if (!dateString) return ''
+  // Convert "2026-03-06 10:30:00" to "2026-03-06T10:30"
+  const date = new Date(dateString)
+  return date.toISOString().slice(0, 16)
+}
 
 const props = defineProps<{
   event?: {
@@ -22,23 +29,23 @@ const props = defineProps<{
     venue: string
   }
   sports: Array<any>
-  teams: Array<any>
+  teams?: Array<any>
 }>()
 
 const isEditing = !!props.event
 
 const form = useForm({
   name: props.event?.name || '',
-  sport_id: props.event?.sport_id || '',
-  start_date: props.event?.start_date || '',
-  end_date: props.event?.end_date || '',
+  sport_id: props.event?.sport_id ? Number(props.event.sport_id) : '',
+  start_date: formatDateTime(props.event?.start_date || ''),
+  end_date: formatDateTime(props.event?.end_date || ''),
   venue: props.event?.venue || '',
   teams: [null, null] as (number | null)[],
 })
 
 // Filter teams by selected sport
 const teamsForSport = computed(() => {
-  if (!form.sport_id) return []
+  if (!form.sport_id || !props.teams) return []
   return props.teams.filter((team: any) => team.sport_id === form.sport_id)
 })
 
@@ -102,8 +109,8 @@ const submit = () => {
           </div>
         </div>
 
-        <!-- Teams Selection -->
-        <div v-if="form.sport_id" class="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <!-- Teams Selection (Creation only) -->
+        <div v-if="!isEditing && form.sport_id" class="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
           <h3 class="text-sm font-semibold text-gray-900">Select 2 Teams</h3>
 
           <div>
