@@ -1,6 +1,13 @@
+<script lang="ts">
+import CoachLayout from '@/Layouts/CoachLayout.vue'
+
+export default {
+  layout: CoachLayout,
+}
+</script>
+
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3'
-import CoachLayout from '@/Layouts/CoachLayout.vue'
 import ConfirmModal from '@/Components/ConfirmModal.vue'
 import { ref } from 'vue'
 
@@ -8,9 +15,6 @@ import { ref } from 'vue'
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
-defineOptions({
-  layout: CoachLayout,
-})
 
 const props = defineProps<{
   game: {

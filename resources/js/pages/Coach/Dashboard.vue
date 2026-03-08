@@ -1,9 +1,13 @@
-<script setup lang="ts">
+<script lang="ts">
 import CoachLayout from '@/Layouts/CoachLayout.vue'
 
-defineOptions({
+export default {
   layout: CoachLayout,
-})
+}
+</script>
+
+<script setup lang="ts">
+
 </script>
 
 <template>

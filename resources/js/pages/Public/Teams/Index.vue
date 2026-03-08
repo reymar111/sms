@@ -1,12 +1,16 @@
+<script lang="ts">
+import PublicLayout from '@/Layouts/PublicLayout.vue'
+
+export default {
+  layout: PublicLayout,
+}
+</script>
+
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
-import PublicLayout from '@/Layouts/PublicLayout.vue'
 import SportBadge from '@/Components/SportBadge.vue'
 
-defineOptions({
-  layout: PublicLayout,
-})
 
 interface Sport {
   id: number

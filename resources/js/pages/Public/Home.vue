@@ -1,13 +1,17 @@
+<script lang="ts">
+import PublicLayout from '@/Layouts/PublicLayout.vue'
+
+export default {
+  layout: PublicLayout,
+}
+</script>
+
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import PublicLayout from '@/Layouts/PublicLayout.vue'
 import EventCard from '@/Components/Events/EventCard.vue'
 import AnnouncementCard from '@/Components/AnnouncementCard.vue'
 import PublicStatsBar from '@/Components/PublicStatsBar.vue'
 
-defineOptions({
-  layout: PublicLayout,
-})
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }

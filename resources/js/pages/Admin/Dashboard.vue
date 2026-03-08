@@ -1,6 +1,13 @@
+<script lang="ts">
+import AdminLayout from '@/Layouts/AdminLayout.vue'
+
+export default {
+  layout: AdminLayout,
+}
+</script>
+
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
 import StatCard from '@/Components/StatCard.vue'
 import BarChart from '@/Components/Charts/BarChart.vue'
 import LineChart from '@/Components/Charts/LineChart.vue'
@@ -10,9 +17,6 @@ import PieChart from '@/Components/Charts/PieChart.vue'
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string) => routeFunc(name)
 
-defineOptions({
-  layout: AdminLayout,
-})
 
 const props = defineProps<{
   totalAthletes: number

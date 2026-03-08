@@ -1,6 +1,13 @@
+<script lang="ts">
+import AdminLayout from '@/Layouts/AdminLayout.vue'
+
+export default {
+  layout: AdminLayout,
+}
+</script>
+
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
 import ConfirmModal from '@/Components/ConfirmModal.vue'
 import { ref } from 'vue'
 
@@ -8,9 +15,6 @@ import { ref } from 'vue'
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
-defineOptions({
-  layout: AdminLayout,
-})
 
 const props = defineProps<{
   announcements: {

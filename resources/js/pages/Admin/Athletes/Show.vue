@@ -1,14 +1,18 @@
+<script lang="ts">
+import AdminLayout from '@/Layouts/AdminLayout.vue'
+
+export default {
+  layout: AdminLayout,
+}
+</script>
+
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
-defineOptions({
-  layout: AdminLayout,
-})
 
 const props = defineProps<{
   athlete: {

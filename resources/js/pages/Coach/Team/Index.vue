@@ -1,11 +1,15 @@
+<script lang="ts">
+import CoachLayout from '@/Layouts/CoachLayout.vue'
+
+export default {
+  layout: CoachLayout,
+}
+</script>
+
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
-import CoachLayout from '@/Layouts/CoachLayout.vue'
 import SportBadge from '@/Components/SportBadge.vue'
 
-defineOptions({
-  layout: CoachLayout,
-})
 
 defineProps<{
   team: {

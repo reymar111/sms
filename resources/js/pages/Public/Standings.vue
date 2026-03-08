@@ -1,10 +1,14 @@
-<script setup lang="ts">
-import { Head } from '@inertiajs/vue3'
+<script lang="ts">
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 
-defineOptions({
+export default {
   layout: PublicLayout,
-})
+}
+</script>
+
+<script setup lang="ts">
+import { Head } from '@inertiajs/vue3'
+
 
 defineProps<{
   leaderboardsByProgram: Array<{

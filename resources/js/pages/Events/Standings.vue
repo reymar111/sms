@@ -1,11 +1,15 @@
+<script lang="ts">
+import AdminLayout from '@/Layouts/AdminLayout.vue'
+
+export default {
+  layout: AdminLayout,
+}
+</script>
+
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
 import BracketTree from '@/Components/Events/BracketTree.vue'
 
-defineOptions({
-  layout: AdminLayout,
-})
 
 const props = defineProps<{
   event: {

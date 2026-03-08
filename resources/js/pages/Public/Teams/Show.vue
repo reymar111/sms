@@ -1,12 +1,16 @@
+<script lang="ts">
+import PublicLayout from '@/Layouts/PublicLayout.vue'
+
+export default {
+  layout: PublicLayout,
+}
+</script>
+
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import PublicLayout from '@/Layouts/PublicLayout.vue'
 import RosterCard from '@/Components/RosterCard.vue'
 import SportBadge from '@/Components/SportBadge.vue'
 
-defineOptions({
-  layout: PublicLayout,
-})
 
 const props = defineProps<{
   team: {
