@@ -1,14 +1,20 @@
-<script setup lang="ts">
-import { usePage } from '@inertiajs/vue3'
+<script lang="ts">
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import CoachLayout from '@/Layouts/CoachLayout.vue'
 
-const page = usePage()
-const Layout = page.props.auth.user.role === 'admin' ? AdminLayout : CoachLayout
+export default {
+  layout: (h: any, page: any) => {
+    const role = page.props.auth?.user?.role
+    const LayoutComponent = role === 'admin' ? AdminLayout : CoachLayout
+    return h(LayoutComponent, () => page)
+  },
+}
+</script>
 
-defineOptions({
-  layout: Layout,
-})
+<script setup lang="ts">
+import { usePage, Link } from '@inertiajs/vue3'
+
+const page = usePage()
 
 const props = defineProps<{
   notifications: {
@@ -44,12 +50,10 @@ const formatTimeAgo = (date: string): string => {
 
 const markAsRead = async (notificationId: string) => {
   if (!notificationId) return
-
   try {
     await fetch(route('notifications.markRead', notificationId), {
       method: 'PUT',
     })
-    // Reload page to refresh notifications
     window.location.reload()
   } catch (error) {
     console.error('Failed to mark notification as read:', error)
@@ -179,15 +183,16 @@ const markAllAsRead = async () => {
     <!-- Pagination -->
     <div v-if="props.notifications.links" class="mt-6 flex justify-center gap-2">
       <template v-for="link in props.notifications.links" :key="link.label">
-        <a
+        <Link
           v-if="link.url"
           :href="link.url"
           :class="[
             'rounded px-3 py-1 text-sm',
             link.active ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50',
           ]"
-          v-html="link.label"
-        />
+        >
+          <span v-html="link.label" />
+        </Link>
         <span
           v-else
           :class="[
