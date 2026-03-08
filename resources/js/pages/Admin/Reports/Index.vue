@@ -132,9 +132,9 @@ const truncate = (text: string | null, length: number) => {
         <a :href="route('admin.reports.athletes.pdf')" class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
           Export PDF
         </a>
-        <a :href="route('admin.reports.athletes.excel')" class="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+        <!-- <a :href="route('admin.reports.athletes.excel')" class="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
           Export Excel
-        </a>
+        </a> -->
       </div>
       </div>
 
@@ -160,8 +160,9 @@ const truncate = (text: string | null, length: number) => {
         <table class="w-full">
           <thead class="bg-gray-50">
             <tr>
-              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">ID</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">#</th>
               <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Team 1</th>
+              <th></th>
               <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Team 2</th>
               <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Venue</th>
               <th class="px-6 py-3 text-center text-sm font-semibold text-gray-900">Score</th>
@@ -172,10 +173,11 @@ const truncate = (text: string | null, length: number) => {
             <tr v-for="(game, index) in games" :key="game.id" class="hover:bg-gray-50">
               <td class="px-6 py-3 text-sm font-medium text-gray-900">{{ index + 1 }}</td>
               <td class="px-6 py-3 text-sm text-gray-600">{{ game.home_team?.name || '' }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">vs</td>
               <td class="px-6 py-3 text-sm text-gray-600">{{ game.away_team?.name || '' }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ game.venue || '—' }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">{{ game.venue || '' }}</td>
               <td class="px-6 py-3 text-center text-sm font-semibold text-gray-900">
-                {{ game.result ? `${game.result.score_home} - ${game.result.score_away}` : '—' }}
+                {{ game.result ? `${game.result.score_home} - ${game.result.score_away}` : '' }}
               </td>
               <td class="px-6 py-3 text-sm">
                 <span v-if="game.result?.winner_team_id" class="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
@@ -260,9 +262,9 @@ const truncate = (text: string | null, length: number) => {
         <a :href="route('admin.reports.equipment.pdf')" class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
           Export PDF
         </a>
-        <a :href="route('admin.reports.equipment.excel')" class="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+        <!-- <a :href="route('admin.reports.equipment.excel')" class="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
           Export Excel
-        </a>
+        </a> -->
       </div>
       </div>
     </div>

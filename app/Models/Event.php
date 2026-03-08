@@ -29,6 +29,12 @@ class Event extends Model
         'winner_declared_at' => 'datetime',
     ];
 
+    protected $appends = [
+        'formatted_start_date',
+        'formatted_end_date',
+    ];
+
+
     public function sport(): BelongsTo
     {
         return $this->belongsTo(Sport::class);
@@ -64,6 +70,29 @@ class Event extends Model
         return Attribute::make(
             get: fn ($value) => $value ? \Carbon\Carbon::parse($value)->format('M d, Y \a\t g:i A') : null,
         );
+    }
+
+    protected function formattedStartDate(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->start_date ? \Carbon\Carbon::parse($this->start_date)->format('M d, Y') : null,
+        );
+    }
+
+    protected function formattedEndDate(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->end_date ? \Carbon\Carbon::parse($this->end_date)->format('M d, Y') : null,
+        );
+    }
+
+    public function getGameStartAttribute(): Attribute
+    {
+
+        return Attribute::make(
+            get: fn ($value) => $value ? \Carbon\Carbon::parse($value)->format('M d, Y \a\t g:i A') : null,
+        );
+
     }
 
     public function getStandingsLeader()

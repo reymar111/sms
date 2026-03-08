@@ -20,7 +20,7 @@
         <h1>SLCB Sports Management System</h1>
         <h2>{{ $event->name }} - Game Results</h2>
         <p style="color: #666; font-size: 12px;">
-            Event: {{ $event->name }} | Sport: {{ $event->sport?->name }} | Format: {{ ucfirst(str_replace('_', ' ', $event->format)) }}
+            Event: {{ $event->name }} | Sport: {{ $event->sport?->name }}
         </p>
         <div class="meta">Generated: {{ $generatedAt }}</div>
     </div>
@@ -30,6 +30,7 @@
             <tr>
                 <th>ID</th>
                 <th>Team 1</th>
+                <th></th>
                 <th>Team 2</th>
                 <th>Venue</th>
                 <th>Score</th>
@@ -40,8 +41,9 @@
             @forelse($games as $index => $game)
                 <tr>
                     <td>{{ $index + 1 }}</td>
-                    <td>{{ $game->homeTeam?->name ?? 'BYE' }}</td>
-                    <td>{{ $game->awayTeam?->name ?? 'BYE' }}</td>
+                    <td>{{ $game->homeTeam?->name ?? '' }}</td>
+                    <td>vs</td>
+                    <td>{{ $game->awayTeam?->name ?? '' }}</td>
                     <td>{{ $game->venue ?? '—' }}</td>
                     <td style="text-align: center; font-weight: bold;">
                         @if($game->result)

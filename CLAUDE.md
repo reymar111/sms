@@ -653,13 +653,13 @@ Seeder creates:
     College of Business Administration (CBA), College of Nursing (CON)
   - 4 programs (distributed across departments):
     BSIT (CICS), BSCS (CICS), BSBA (CBA), BSN (CON)
-  - 3 sample sports: Basketball, Volleyball, Football
+  - 3 sample sports: Basketball, Volleyball, Badminton
   - 1 admin user: admin@slcb.edu / admin1234
   - 2 coach users: coach1@slcb.edu / coach1234, coach2@slcb.edu / coach1234
   - Sample athletes (registered only, NO user accounts):
     Athlete One (BSIT, 2nd year, Basketball, approved)
     Athlete Two (BSBA, 3rd year, Volleyball, approved)
-    Athlete Three (BSN, 1st year, Football, pending)
+    Athlete Three (BSN, 1st year, Badminton, pending)
 
 Deliverables:
 - Admin can register athletes (creates Athlete record only, no user account)

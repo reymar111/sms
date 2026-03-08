@@ -58,7 +58,7 @@ class UserSeeder extends Seeder
         // Create sample sports (only if none exist)
         $basketball = Sport::firstOrCreate(['name' => 'Basketball'], ['description' => null]);
         $volleyball = Sport::firstOrCreate(['name' => 'Volleyball'], ['description' => null]);
-        $football   = Sport::firstOrCreate(['name' => 'Football'],   ['description' => null]);
+        $badminton   = Sport::firstOrCreate(['name' => 'Badminton'],   ['description' => null]);
 
         // Create school years
         SchoolYear::create([
@@ -79,34 +79,45 @@ class UserSeeder extends Seeder
         User::create([
             'name'              => 'Admin User',
             'email'             => 'admin@slcb.edu.ph',
-            'password'          => Hash::make('admin1234'),
+            'password'          => Hash::make('12345678'),
             'role'              => 'admin',
             'status'            => 'active',
             'email_verified_at' => now(),
         ]);
 
-        // Create 2 coach users
-        $coach1 = User::create([
-            'name'              => 'Coach One',
-            'email'             => 'coach1@slcb.edu.ph',
-            'password'          => Hash::make('coach1234'),
-            'role'              => 'coach',
-            'status'            => 'active',
-            'email_verified_at' => now(),
-        ]);
+        // Create coaches with realistic names and sport associations
+        $coachData = [
+            [
+                'name' => 'Ramon Gutierrez',
+                'email' => 'ramon.gutierrez@slcb.edu.ph',
+                'sport' => 'Basketball',
+            ],
+            [
+                'name' => 'Maria Santos',
+                'email' => 'maria.santos@slcb.edu.ph',
+                'sport' => 'Volleyball',
+            ],
+            [
+                'name' => 'Carlos Reyes',
+                'email' => 'carlos.reyes@slcb.edu.ph',
+                'sport' => 'Badminton',
+            ],
+        ];
 
-        $coach2 = User::create([
-            'name'              => 'Coach Two',
-            'email'             => 'coach2@slcb.edu.ph',
-            'password'          => Hash::make('coach1234'),
-            'role'              => 'coach',
-            'status'            => 'active',
-            'email_verified_at' => now(),
-        ]);
+        $coaches = [];
+        foreach ($coachData as $data) {
+            $coaches[] = User::create([
+                'name'              => $data['name'],
+                'email'             => $data['email'],
+                'password'          => Hash::make('12345678'),
+                'role'              => 'coach',
+                'status'            => 'active',
+                'email_verified_at' => now(),
+            ]);
+        }
 
-        // Assign 1 coach to each program (create teams)
-        $coaches = [$coach1, $coach2];
-        $sports = [$basketball, $volleyball, $football];
+        // Assign coaches to programs (create teams)
+        $sports = [$basketball, $volleyball, $badminton];
         $programs = Program::all();
         $coachIndex = 0;
 
@@ -127,6 +138,27 @@ class UserSeeder extends Seeder
         // Get the active school year for athletes
         $activeSchoolYear = SchoolYear::where('is_active', true)->first();
 
+        // Realistic Filipino names
+        $firstNames = [
+            'Maria', 'Juan', 'Francisco', 'Rosa', 'Antonio', 'Angelina', 'Miguel', 'Carmen',
+            'Fernando', 'Lucia', 'Manuel', 'Elena', 'Carlos', 'Josephine', 'Ramon', 'Victoria',
+            'Luis', 'Margarita', 'Pedro', 'Francisca', 'Diego', 'Rosario', 'Angel', 'Lourdes',
+            'Eduardo', 'Soledad', 'Roberto', 'Pilar', 'Ricardo', 'Consuelo', 'Salvador', 'Amparo',
+            'Ruben', 'Dolores', 'Hector', 'Concepcion', 'Arturo', 'Juana', 'Gilberto', 'Matilda',
+            'Julio', 'Antonia', 'Benito', 'Francisca', 'Enrique', 'Magdalena', 'Emilio', 'Estela',
+            'Vicente', 'Aurelia', 'Alejandro', 'Esperanza', 'Leonardo', 'Perpetua', 'Moises', 'Salvadora',
+            'Pablo', 'Remedios', 'Sergio', 'Merced', 'Andres', 'Mariana', 'Oscar', 'Trinidad',
+        ];
+
+        $lastNames = [
+            'Santos', 'Garcia', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Perez',
+            'Fernandez', 'Cruz', 'Moreno', 'Gutierrez', 'Soto', 'Dominguez', 'Medina', 'Flores',
+            'Jimenez', 'Ramos', 'Castillo', 'Ramirez', 'Vargas', 'Reyes', 'Cortes', 'Suarez',
+            'Vega', 'Cabrera', 'Molina', 'Rojas', 'Quintero', 'Pena', 'Navarro', 'Salazar',
+            'Delgado', 'Herrera', 'Acosta', 'Sanchez', 'Deleon', 'Guerrero', 'Campos', 'Ochoa',
+            'Pacheco', 'Guzman', 'Salinas', 'Velasco', 'Ibarra', 'Murillo', 'Aguilar', 'Otero',
+        ];
+
         // Create 5 athletes per program and assign to teams
         $yearLevels = ['1st', '2nd', '3rd', '4th'];
         $statuses = ['approved', 'approved', 'approved', 'pending'];
@@ -140,9 +172,14 @@ class UserSeeder extends Seeder
             // Create 5 athletes per program
             for ($i = 1; $i <= 5; $i++) {
                 $athleteCounter++;
+                $firstName = $firstNames[array_rand($firstNames)];
+                $lastName = $lastNames[array_rand($lastNames)];
+                $athleteName = "{$firstName} {$lastName}";
+                $emailBase = strtolower(str_replace(' ', '', $athleteName));
+
                 $athlete = Athlete::create([
-                    'name'           => "Student {$athleteCounter} ({$program->name})",
-                    'email'          => "student{$athleteCounter}@slcb.edu.ph",
+                    'name'           => $athleteName,
+                    'email'          => "{$emailBase}{$athleteCounter}@slcb.edu.ph",
                     'program_id'     => $program->id,
                     'year_level'     => $yearLevels[($athleteCounter - 1) % count($yearLevels)],
                     'status'         => $statuses[($athleteCounter - 1) % count($statuses)],

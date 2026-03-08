@@ -15,6 +15,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UserSeeder::class,
+            EventSeeder::class,
+            GameSeeder::class,
+            GameResultSeeder::class,
+            AnnouncementSeeder::class,
         ]);
     }
 }

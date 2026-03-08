@@ -1,30 +1,38 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3'
+import { Head } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
-import StandingsTable from '@/Components/Tables/StandingsTable.vue'
-import BracketTree from '@/Components/Events/BracketTree.vue'
-import FormatBadge from '@/Components/FormatBadge.vue'
-import { ref } from 'vue'
 
 defineOptions({
   layout: PublicLayout,
 })
 
-const props = defineProps<{
-  events: Array<{ id: number; name: string; format: string }>
-  selectedEventId?: number
-  standings: Array<any>
-  gamesByRound: Array<any>
-  selectedEvent?: { name: string; format: string }
+defineProps<{
+  leaderboardsByProgram: Array<{
+    program: {
+      id: number
+      name: string
+      department_id: number
+      department: {
+        id: number
+        name: string
+      }
+    }
+    standings: Array<{
+      team_id: number
+      total_points: number
+      total_wins: number
+      total_losses: number
+      total_draws: number
+      total_played: number
+      total_goals_for: number
+      total_goals_against: number
+      team: {
+        id: number
+        name: string
+      }
+    }>
+  }>
 }>()
-
-const selectedId = ref(props.selectedEventId || (props.events.length > 0 ? props.events[0].id : null))
-
-const handleEventChange = () => {
-  if (selectedId.value) {
-    router.get(route('public.standings'), { event_id: selectedId.value })
-  }
-}
 </script>
 
 <template>
@@ -33,49 +41,56 @@ const handleEventChange = () => {
   <div class="space-y-6">
     <!-- Header -->
     <div>
-      <h1 class="text-3xl font-bold text-gray-900">Standings</h1>
-      <p class="mt-2 text-gray-600">View tournament standings and brackets</p>
+      <h1 class="text-3xl font-bold text-gray-900">Leaderboard</h1>
+      <p class="mt-2 text-gray-600">Cumulative rankings across all events</p>
     </div>
 
-    <!-- Event Selector -->
-    <div class="bg-white p-4 shadow sm:rounded-lg">
-      <div class="max-w-xs">
-        <label class="block text-sm font-medium text-gray-700">Select Event</label>
-        <select
-          v-model="selectedId"
-          @change="handleEventChange"
-          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
-        >
-          <option v-for="event in events" :key="event.id" :value="event.id">
-            {{ event.name }}
-          </option>
-        </select>
+    <!-- Program Leaderboards -->
+    <div v-if="leaderboardsByProgram.length > 0" class="space-y-8">
+      <div v-for="leaderboard in leaderboardsByProgram" :key="leaderboard.program.id" class="bg-white shadow sm:rounded-lg overflow-hidden">
+        <!-- Program Header -->
+        <div class="p-6 border-b border-gray-200">
+          <h2 class="text-lg font-semibold text-gray-900">{{ leaderboard.program.department.name }}</h2>
+          <p class="mt-1 text-sm text-gray-600">{{ leaderboard.program.name }}</p>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="divide-y">
+          <div v-for="(standing, index) in leaderboard.standings" :key="standing.team.id"
+               :class="[
+                 'p-6 flex items-center justify-between hover:bg-gray-50 transition',
+                 index === 0 ? 'bg-yellow-50' : index === 1 ? 'bg-gray-50' : index === 2 ? 'bg-orange-50' : 'bg-white'
+               ]">
+            <!-- Rank & Team Info -->
+            <div class="flex items-center gap-4 flex-1">
+              <div class="flex items-center justify-center w-12 h-12 rounded-full font-bold text-lg"
+                   :class="[
+                     index === 0 ? 'bg-yellow-400 text-white' :
+                     index === 1 ? 'bg-gray-400 text-white' :
+                     index === 2 ? 'bg-orange-400 text-white' :
+                     'bg-gray-200 text-gray-700'
+                   ]">
+                {{ index + 1 }}
+              </div>
+              <div class="flex-1">
+                <h3 class="font-semibold text-gray-900">{{ standing.team.name }}</h3>
+                <p class="text-sm text-gray-600">{{ standing.total_played }} games played</p>
+              </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="text-center">
+              <p class="text-xs text-gray-600 uppercase font-semibold">Wins</p>
+              <p class="text-2xl font-bold text-blue-600">{{ standing.total_wins }}</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Standings Content -->
-    <div v-if="selectedEvent" class="bg-white p-6 shadow sm:rounded-lg">
-      <div class="mb-4 flex items-center gap-2">
-        <h2 class="text-lg font-semibold text-gray-900">
-          {{ selectedEvent.format === 'single_elimination' ? 'Bracket' : 'Standings' }}
-        </h2>
-        <FormatBadge :format="selectedEvent.format" />
-      </div>
-
-      <!-- Round Robin Standings -->
-      <div v-if="selectedEvent.format === 'round_robin'">
-        <StandingsTable :standings="standings" />
-      </div>
-
-      <!-- Single Elimination Bracket -->
-      <div v-else>
-        <BracketTree :games-by-round="gamesByRound" />
-      </div>
-    </div>
-
-    <!-- No Events -->
-    <div v-if="events.length === 0" class="rounded-lg bg-amber-50 p-4 text-center text-amber-800">
-      No events available yet.
+    <!-- Empty State -->
+    <div v-else class="rounded-lg bg-gray-50 p-12 text-center text-gray-500">
+      <p>No standings data available yet.</p>
     </div>
   </div>
 </template>

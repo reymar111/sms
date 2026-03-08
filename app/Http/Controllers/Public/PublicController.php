@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Athlete;
 use App\Models\Event;
+use App\Models\Program;
 use App\Models\Standing;
 use App\Models\Team;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Response;
 
 class PublicController extends Controller
@@ -18,11 +20,22 @@ class PublicController extends Controller
      */
     public function home(): Response
     {
+        $today = now()->toDateString();
+
         return inertia('Public/Home', [
             'latestAnnouncements' => Announcement::latest('published_at')
                 ->take(3)->get(),
-            'ongoingEvents' => Event::with('sport')
-                ->where('status', 'ongoing')
+            'ongoingEvents' => Event::with([
+                'sport' => fn($q) => $q->select('id', 'name'),
+                'standings' => fn($q) => $q->with(['team' => fn($t) => $t->select('id', 'name')]),
+            ])
+                ->where(function ($q) use ($today) {
+                    $q->whereIn('status', ['upcoming', 'ongoing'])
+                        ->orWhere(function ($subQ) use ($today) {
+                            $subQ->whereDate('start_date', '<=', $today)
+                                ->whereDate('end_date', '>=', $today);
+                        });
+                })
                 ->get(),
             'stats' => [
                 'totalAthletes' => Athlete::count(),
@@ -37,11 +50,14 @@ class PublicController extends Controller
      */
     public function schedule(): Response
     {
-        $events = Event::with(['games' => function ($q) {
-            $q->with('homeTeam', 'awayTeam', 'result')
-                ->orderBy('round')
-                ->orderBy('scheduled_at');
-        }])
+        $events = Event::with([
+            'sport' => fn($q) => $q->select('id', 'name'),
+            'games' => function ($q) {
+                $q->with('homeTeam', 'awayTeam', 'result')
+                    ->orderBy('round')
+                    ->orderBy('scheduled_at');
+            },
+        ])
             ->whereIn('status', ['upcoming', 'ongoing', 'completed'])
             ->orderBy('start_date')
             ->get();
@@ -52,56 +68,74 @@ class PublicController extends Controller
     }
 
     /**
-     * Standings page with event selector and standings/bracket display.
+     * Leaderboard page with cumulative standings grouped by program.
      */
-    public function standings(Request $request): Response
+    public function standings(): Response
     {
-        $events = Event::with('sport')
-            ->whereIn('status', ['ongoing', 'completed'])
-            ->orderByDesc('start_date')
+        // Get all programs with their departments
+        $programs = Program::with('department')
+            ->orderBy('department_id')
+            ->orderBy('name')
             ->get();
 
-        $selectedId = $request->integer('event_id', $events->first()?->id);
-        $selectedEvent = $events->firstWhere('id', $selectedId);
+        // Build leaderboards per program
+        $leaderboardsByProgram = [];
 
-        $standings = [];
-        $gamesByRound = [];
+        foreach ($programs as $program) {
+            // Get all athletes in this program
+            $athleteIds = Athlete::where('program_id', $program->id)
+                ->pluck('id');
 
-        if ($selectedEvent) {
-            $standings = Standing::with('team')
-                ->where('event_id', $selectedId)
-                ->orderByDesc('points')
-                ->orderByRaw('(goals_for - goals_against) DESC')
-                ->orderByDesc('goals_for')
+            if ($athleteIds->isEmpty()) {
+                continue; // Skip program with no athletes
+            }
+
+            // Get all teams with athletes from this program
+            $teamIds = DB::table('team_athletes')
+                ->whereIn('athlete_id', $athleteIds)
+                ->distinct()
+                ->pluck('team_id');
+
+            if ($teamIds->isEmpty()) {
+                continue; // Skip program with no teams
+            }
+
+            // Calculate cumulative standings for each team
+            $cumulativeStandings = Standing::whereIn('team_id', $teamIds)
+                ->with(['team' => fn($q) => $q->select('id', 'name')])
+                ->selectRaw('team_id, SUM(points) as total_points, SUM(wins) as total_wins, SUM(losses) as total_losses, SUM(draws) as total_draws, SUM(played) as total_played, SUM(goals_for) as total_goals_for, SUM(goals_against) as total_goals_against')
+                ->groupBy('team_id')
+                ->orderByDesc('total_points')
+                ->orderByRaw('(SUM(goals_for) - SUM(goals_against)) DESC')
+                ->orderByRaw('SUM(goals_for) DESC')
                 ->get();
 
-            $gamesByRound = $selectedEvent
-                ->games()
-                ->with('homeTeam', 'awayTeam', 'result')
-                ->orderBy('round')
-                ->get()
-                ->groupBy('round')
-                ->map(fn($games, $round) => ['round' => $round, 'games' => $games->toArray()])
-                ->values();
+            if ($cumulativeStandings->isNotEmpty()) {
+                $leaderboardsByProgram[] = [
+                    'program' => $program,
+                    'standings' => $cumulativeStandings,
+                ];
+            }
         }
 
         return inertia('Public/Standings', [
-            'events' => $events,
-            'selectedEventId' => $selectedId,
-            'selectedEvent' => $selectedEvent,
-            'standings' => $standings,
-            'gamesByRound' => $gamesByRound,
+            'leaderboardsByProgram' => $leaderboardsByProgram,
         ]);
     }
 
     /**
-     * Teams list page.
+     * Teams list page with athletes per team.
      */
     public function teams(): Response
     {
-        $teams = Team::with('sport', 'coach')
-            ->withCount('athletes')
-            ->get();
+        $teams = Team::with([
+            'sport:id,name',
+            'coach:id,name',
+            'athletes' => function ($q) {
+                $q->select('athletes.id', 'athletes.name', 'athletes.year_level', 'athletes.program_id', 'athletes.photo')
+                    ->with('program:id,name,department_id', 'program.department:id,name');
+            },
+        ])->get();
 
         return inertia('Public/Teams/Index', [
             'teams' => $teams,
