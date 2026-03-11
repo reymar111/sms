@@ -8,7 +8,6 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3'
-import StatusBadge from '@/Components/StatusBadge.vue'
 import ConfirmModal from '@/Components/ConfirmModal.vue'
 import { ref } from 'vue'
 
@@ -140,7 +139,6 @@ const submitFilters = () => {
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Program</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Year Level</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Sport</th>
-            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
           </tr>
         </thead>
@@ -150,9 +148,6 @@ const submitFilters = () => {
             <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.athlete_profile?.program?.name ?? '—' }}</td>
             <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.athlete_profile?.year_level }}</td>
             <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.athlete_profile?.sport?.name }}</td>
-            <td class="px-6 py-4 text-sm">
-              <StatusBadge :status="athlete.athlete_profile?.status" />
-            </td>
             <td class="px-6 py-4 text-sm">
               <div class="flex gap-2">
                 <Link :href="route('admin.athletes.show', athlete.id)" class="text-blue-600 hover:text-blue-900">

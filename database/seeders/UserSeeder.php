@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
         // Create departments
         $departments = [
             'cics' => Department::firstOrCreate(['name' => 'College of Information and Computing Sciences']),
-            'cba'  => Department::firstOrCreate(['name' => 'College of Arts and Sciences']),
+            'cas'  => Department::firstOrCreate(['name' => 'College of Arts and Sciences']),
             'coed' => Department::firstOrCreate(['name' => 'College of Education']),
             'ccje' => Department::firstOrCreate(['name' => 'College of Criminal Justice Education']),
             'gs'   => Department::firstOrCreate(['name' => 'Graduate School']),
@@ -32,7 +32,7 @@ class UserSeeder extends Seeder
         );
         $bsba = Program::firstOrCreate(
             ['name' => 'AB-POLSCI - Bachelor of Arts in Political Science'],
-            ['department_id' => $departments['cba']->id]
+            ['department_id' => $departments['cas']->id]
         );
         $bsn = Program::firstOrCreate(
             ['name' => 'BSED major in Biological Sciences'],
@@ -41,7 +41,7 @@ class UserSeeder extends Seeder
 
         // Batch create remaining programs
         foreach ([
-            ['name' => 'AB-ENG - Bachelor of Arts in English', 'dept' => 'cba'],
+            ['name' => 'AB-ENG - Bachelor of Arts in English', 'dept' => 'cas'],
             ['name' => 'BSED major in English', 'dept' => 'coed'],
             ['name' => 'BSED major in Filipino', 'dept' => 'coed'],
             ['name' => 'BSED major in Mathematics', 'dept' => 'coed'],

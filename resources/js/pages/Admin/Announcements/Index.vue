@@ -7,14 +7,11 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3'
-import ConfirmModal from '@/Components/ConfirmModal.vue'
-import { ref } from 'vue'
+import { Link, useForm } from '@inertiajs/vue3'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
-
 
 const props = defineProps<{
   announcements: {
@@ -32,11 +29,12 @@ const props = defineProps<{
   }
 }>()
 
-const confirmDelete = ref<number | null>(null)
-const form = ref<{ method: string; action: string }>({
-  method: 'DELETE',
-  action: '',
-})
+const handleDelete = (id: number) => {
+  if (window.confirm('Are you sure you want to delete this announcement? This action cannot be undone.')) {
+    const form = useForm({})
+    form.delete(route('admin.announcements.destroy', id))
+  }
+}
 </script>
 
 <template>
@@ -93,7 +91,7 @@ const form = ref<{ method: string; action: string }>({
                 Edit
               </Link>
               <button
-                @click="confirmDelete = announcement.id"
+                @click="handleDelete(announcement.id)"
                 class="font-medium text-red-600 hover:text-red-900"
               >
                 Delete
@@ -127,19 +125,5 @@ const form = ref<{ method: string; action: string }>({
       </template>
     </div>
 
-    <!-- Delete Confirmation Modal -->
-    <ConfirmModal
-      v-if="confirmDelete !== null"
-      title="Delete Announcement"
-      message="Are you sure you want to delete this announcement? This action cannot be undone."
-      confirm-label="Delete"
-      @confirmed="
-        () => {
-          $inertia.delete(route('admin.announcements.destroy', confirmDelete))
-          confirmDelete = null
-        }
-      "
-      @cancelled="confirmDelete = null"
-    />
   </div>
 </template>

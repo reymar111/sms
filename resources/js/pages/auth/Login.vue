@@ -37,6 +37,9 @@ const submit = () => {
     <GuestLayout>
         <Head title="Log in" />
 
+        <div class="text-center mb-6">
+            <span class="text-xl font-semibold text-gray-900">SLCB Sports Management System</span>
+        </div>
         <div v-if="status" class="mb-4 text-sm font-medium text-green-600">
             {{ status }}
         </div>
