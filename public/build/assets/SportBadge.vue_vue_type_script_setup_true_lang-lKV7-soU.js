@@ -1,1 +1,0 @@
-import{d as t,c as n,t as o,o as s}from"./app-BzlUQNyu.js";const a={class:"inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800"},l=t({__name:"SportBadge",props:{name:{}},setup(e){return(r,c)=>(s(),n("span",a,o(e.name),1))}});export{l as _};

@@ -15,6 +15,10 @@ const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
 
+const props = defineProps<{
+  programs: Array<{ id: number; name: string; department: { id: number; name: string } | null }>
+}>()
+
 const form = useForm({
   name: '',
   email: '',
@@ -22,6 +26,7 @@ const form = useForm({
   password_confirmation: '',
   role: 'coach',
   status: 'active',
+  program_id: '' as string | number,
 })
 
 const submit = () => {
@@ -116,6 +121,23 @@ const submit = () => {
           </label>
         </div>
       </fieldset>
+
+      <!-- Program (for coaches) -->
+      <div v-if="form.role === 'coach'">
+        <label for="program_id" class="block text-sm font-medium text-gray-700">Program</label>
+        <select
+          id="program_id"
+          v-model="form.program_id"
+          required
+          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+        >
+          <option value="">Select a program</option>
+          <option v-for="program in programs" :key="program.id" :value="program.id">
+            {{ program.name }} {{ program.department ? `(${program.department.name})` : '' }}
+          </option>
+        </select>
+        <p v-if="form.errors.program_id" class="mt-1 text-sm text-red-600">{{ form.errors.program_id }}</p>
+      </div>
 
       <!-- Status -->
       <fieldset>

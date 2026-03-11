@@ -109,7 +109,21 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
 // ===== COACH ROUTES =====
 Route::middleware(['auth', 'verified', 'role.coach'])->prefix('coach')->name('coach.')->group(function () {
     Route::get('/dashboard', [CoachDashboardController::class, 'index'])->name('dashboard');
+
+    // Team management
     Route::get('/team', [CoachTeamController::class, 'index'])->name('team.index');
+    Route::get('/team/create', [CoachTeamController::class, 'create'])->name('team.create');
+    Route::post('/team', [CoachTeamController::class, 'store'])->name('team.store');
+    Route::get('/team/{team}/edit', [CoachTeamController::class, 'edit'])->name('team.edit');
+    Route::put('/team/{team}', [CoachTeamController::class, 'update'])->name('team.update');
+    Route::post('/team/{team}/athletes', [CoachTeamController::class, 'addAthlete'])->name('team.addAthlete');
+    Route::delete('/team/{team}/athletes/{athlete}', [CoachTeamController::class, 'removeAthlete'])->name('team.removeAthlete');
+
+    // Schedule (coach's teams)
+    Route::get('/schedule', [CoachDashboardController::class, 'schedule'])->name('schedule');
+
+    // Standings (coach's teams)
+    Route::get('/standings', [CoachDashboardController::class, 'standings'])->name('standings');
 
     // Games management
     Route::get('/games/{game}/score', [CoachGameController::class, 'scoreForm'])->name('games.score');

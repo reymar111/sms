@@ -11,9 +11,9 @@ const showingNavigationDropdown = ref(false)
 
 const navLinks = [
   { label: 'Dashboard', route: 'coach.dashboard' },
-  { label: 'My Team', route: 'coach.team.index' },
-  { label: 'Schedule', route: 'public.schedule' },
-  { label: 'Standings', route: 'public.standings' },
+  { label: 'My Teams', route: 'coach.team.index' },
+  { label: 'Schedule', route: 'coach.schedule' },
+  { label: 'Standings', route: 'coach.standings' },
 ]
 </script>
 

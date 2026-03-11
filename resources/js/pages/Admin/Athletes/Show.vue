@@ -21,6 +21,7 @@ const props = defineProps<{
     program_id: number | null
     year_level: string
     photo: string | null
+    photo_url: string | null
     created_at: string
     program: { id: number; name: string; department: { id: number; name: string } } | null
     sports: Array<{ id: number; name: string }>
@@ -45,8 +46,8 @@ const props = defineProps<{
       <div class="lg:col-span-1">
         <div class="bg-white p-6 shadow sm:rounded-lg">
           <img
-            v-if="athlete.photo"
-            :src="athlete.photo"
+            v-if="athlete.photo_url"
+            :src="athlete.photo_url"
             :alt="athlete.name"
             class="h-64 w-full rounded-lg object-cover"
           />

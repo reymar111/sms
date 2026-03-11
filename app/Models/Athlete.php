@@ -19,6 +19,8 @@ class Athlete extends Model
         'school_year_id',
     ];
 
+    protected $appends = ['photo_url'];
+
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class);

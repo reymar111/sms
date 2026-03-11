@@ -19,6 +19,7 @@ class UpdateUserRequest extends FormRequest
             'password' => 'nullable|string|min:8|confirmed',
             'role' => 'required|in:admin,coach',
             'status' => 'required|in:active,inactive',
+            'program_id' => 'nullable|required_if:role,coach|exists:programs,id',
         ];
     }
 }

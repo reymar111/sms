@@ -60,9 +60,11 @@ const confirmAction = () => {
   }
 }
 
+const sportNames = (sports: any[]) => sports?.length ? sports.map((s: any) => s.name).join(', ') : '—'
+
 const submitFilters = () => {
   const cleanedFilters = Object.fromEntries(
-    Object.entries(filters).filter(([, value]) => value !== null && value !== undefined && value !== '')
+    Object.entries(filters.value).filter(([, value]) => value !== null && value !== undefined && value !== '')
   )
   router.get(route('admin.athletes.index'), cleanedFilters)
 }
@@ -145,9 +147,9 @@ const submitFilters = () => {
         <tbody class="divide-y divide-gray-200">
           <tr v-for="athlete in athletes.data" :key="athlete.id" class="hover:bg-gray-50">
             <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ athlete.name }}</td>
-            <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.athlete_profile?.program?.name ?? '—' }}</td>
-            <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.athlete_profile?.year_level }}</td>
-            <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.athlete_profile?.sport?.name }}</td>
+            <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.program?.name ?? '—' }}</td>
+            <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.year_level ?? '—' }}</td>
+            <td class="px-6 py-4 text-sm text-gray-600">{{ sportNames(athlete.sports) }}</td>
             <td class="px-6 py-4 text-sm">
               <div class="flex gap-2">
                 <Link :href="route('admin.athletes.show', athlete.id)" class="text-blue-600 hover:text-blue-900">

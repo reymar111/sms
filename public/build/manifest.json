@@ -1,71 +1,78 @@
 {
-  "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js": {
-    "file": "assets/AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js",
+  "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js": {
+    "file": "assets/AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js",
     "name": "AdminLayout.vue_vue_type_script_setup_true_lang",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_CoachLayout.vue_vue_type_script_setup_true_lang-D8Kw4jg6.js": {
-    "file": "assets/CoachLayout.vue_vue_type_script_setup_true_lang-D8Kw4jg6.js",
+  "_CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js": {
+    "file": "assets/CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js",
     "name": "CoachLayout.vue_vue_type_script_setup_true_lang",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js": {
-    "file": "assets/ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
+  "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js": {
+    "file": "assets/ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
     "name": "ConfirmModal.vue_vue_type_script_setup_true_lang",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_GuestLayout-CYGuy2QQ.js": {
-    "file": "assets/GuestLayout-CYGuy2QQ.js",
+  "_GuestLayout-5H6fVfXI.js": {
+    "file": "assets/GuestLayout-5H6fVfXI.js",
     "name": "GuestLayout",
     "imports": [
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "resources/js/app.ts"
     ]
   },
-  "_PhotoUpload.vue_vue_type_script_setup_true_lang-BLmk3Izw.js": {
-    "file": "assets/PhotoUpload.vue_vue_type_script_setup_true_lang-BLmk3Izw.js",
+  "_PhotoUpload.vue_vue_type_script_setup_true_lang-DMIXPzk_.js": {
+    "file": "assets/PhotoUpload.vue_vue_type_script_setup_true_lang-DMIXPzk_.js",
     "name": "PhotoUpload.vue_vue_type_script_setup_true_lang",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_PrimaryButton-Dl57s_rE.js": {
-    "file": "assets/PrimaryButton-Dl57s_rE.js",
+  "_PrimaryButton-XIeUu40s.js": {
+    "file": "assets/PrimaryButton-XIeUu40s.js",
     "name": "PrimaryButton",
     "imports": [
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "resources/js/app.ts"
     ]
   },
-  "_PublicLayout.vue_vue_type_script_setup_true_lang-FrJh8PyQ.js": {
-    "file": "assets/PublicLayout.vue_vue_type_script_setup_true_lang-FrJh8PyQ.js",
+  "_PublicLayout.vue_vue_type_script_setup_true_lang-BAmCT9lk.js": {
+    "file": "assets/PublicLayout.vue_vue_type_script_setup_true_lang-BAmCT9lk.js",
     "name": "PublicLayout.vue_vue_type_script_setup_true_lang",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_RosterCard.vue_vue_type_script_setup_true_lang-DUKV9fZs.js": {
-    "file": "assets/RosterCard.vue_vue_type_script_setup_true_lang-DUKV9fZs.js",
+  "_RosterCard.vue_vue_type_script_setup_true_lang-CXvdtSWS.js": {
+    "file": "assets/RosterCard.vue_vue_type_script_setup_true_lang-CXvdtSWS.js",
     "name": "RosterCard.vue_vue_type_script_setup_true_lang",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_SportBadge.vue_vue_type_script_setup_true_lang-lKV7-soU.js": {
-    "file": "assets/SportBadge.vue_vue_type_script_setup_true_lang-lKV7-soU.js",
+  "_SportBadge.vue_vue_type_script_setup_true_lang-rhnXds5Z.js": {
+    "file": "assets/SportBadge.vue_vue_type_script_setup_true_lang-rhnXds5Z.js",
     "name": "SportBadge.vue_vue_type_script_setup_true_lang",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_TextInput--8KkbjJB.js": {
-    "file": "assets/TextInput--8KkbjJB.js",
+  "_StatCard.vue_vue_type_script_setup_true_lang-CQ4K7bDd.js": {
+    "file": "assets/StatCard.vue_vue_type_script_setup_true_lang-CQ4K7bDd.js",
+    "name": "StatCard.vue_vue_type_script_setup_true_lang",
+    "imports": [
+      "resources/js/app.ts"
+    ]
+  },
+  "_TextInput-CZy-z5I4.js": {
+    "file": "assets/TextInput-CZy-z5I4.js",
     "name": "TextInput",
     "imports": [
       "resources/js/app.ts"
@@ -76,7 +83,7 @@
     "name": "_plugin-vue_export-helper"
   },
   "resources/js/app.ts": {
-    "file": "assets/app-BzlUQNyu.js",
+    "file": "assets/app-BaNZ4ih6.js",
     "name": "app",
     "src": "resources/js/app.ts",
     "isEntry": true,
@@ -117,6 +124,10 @@
       "resources/js/pages/Auth/VerifyEmail.vue",
       "resources/js/pages/Coach/Dashboard.vue",
       "resources/js/pages/Coach/Games/ScoreEntry.vue",
+      "resources/js/pages/Coach/Schedule.vue",
+      "resources/js/pages/Coach/Standings.vue",
+      "resources/js/pages/Coach/Team/Create.vue",
+      "resources/js/pages/Coach/Team/Edit.vue",
       "resources/js/pages/Coach/Team/Index.vue",
       "resources/js/pages/Events/Standings.vue",
       "resources/js/pages/Profile/Edit.vue",
@@ -132,425 +143,467 @@
       "resources/js/pages/Welcome.vue"
     ],
     "css": [
-      "assets/app-BOBVOyS7.css"
+      "assets/app-DVEDMvyD.css"
     ]
   },
   "resources/js/pages/Admin/Announcements/Create.vue": {
-    "file": "assets/Create-DRQzqdND.js",
+    "file": "assets/Create-DfZ2jn53.js",
     "name": "Create",
     "src": "resources/js/pages/Admin/Announcements/Create.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Announcements/Edit.vue": {
-    "file": "assets/Edit-iFN2lIuB.js",
+    "file": "assets/Edit-C-Tzarrj.js",
     "name": "Edit",
     "src": "resources/js/pages/Admin/Announcements/Edit.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Announcements/Index.vue": {
-    "file": "assets/Index-u8htFaaN.js",
+    "file": "assets/Index-CGK8Qub9.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/Announcements/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Athletes/Create.vue": {
-    "file": "assets/Create-CH2pYzg9.js",
+    "file": "assets/Create-COa2CIvH.js",
     "name": "Create",
     "src": "resources/js/pages/Admin/Athletes/Create.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_PhotoUpload.vue_vue_type_script_setup_true_lang-BLmk3Izw.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_PhotoUpload.vue_vue_type_script_setup_true_lang-DMIXPzk_.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Athletes/Edit.vue": {
-    "file": "assets/Edit-DQPoZ8nt.js",
+    "file": "assets/Edit-DdVKy33_.js",
     "name": "Edit",
     "src": "resources/js/pages/Admin/Athletes/Edit.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_PhotoUpload.vue_vue_type_script_setup_true_lang-BLmk3Izw.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_PhotoUpload.vue_vue_type_script_setup_true_lang-DMIXPzk_.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Athletes/Index.vue": {
-    "file": "assets/Index-CuZd2Ji5.js",
+    "file": "assets/Index-cVKwL8Ka.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/Athletes/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Athletes/Show.vue": {
-    "file": "assets/Show-DQkUMRjm.js",
+    "file": "assets/Show-Bv71Jy98.js",
     "name": "Show",
     "src": "resources/js/pages/Admin/Athletes/Show.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Dashboard.vue": {
-    "file": "assets/Dashboard-BQIIRBTB.js",
+    "file": "assets/Dashboard-D8XMHmQt.js",
     "name": "Dashboard",
     "src": "resources/js/pages/Admin/Dashboard.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_StatCard.vue_vue_type_script_setup_true_lang-CQ4K7bDd.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Departments/Index.vue": {
-    "file": "assets/Index-FwOPS_0z.js",
+    "file": "assets/Index-sun_VFwO.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/Departments/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Equipment/Create.vue": {
-    "file": "assets/Create-bb94uiTp.js",
+    "file": "assets/Create-CEZREDiS.js",
     "name": "Create",
     "src": "resources/js/pages/Admin/Equipment/Create.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Equipment/Edit.vue": {
-    "file": "assets/Edit-DSLNOGwM.js",
+    "file": "assets/Edit-B6FgawD2.js",
     "name": "Edit",
     "src": "resources/js/pages/Admin/Equipment/Edit.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Equipment/Index.vue": {
-    "file": "assets/Index-CF8_xt1T.js",
+    "file": "assets/Index-DXnNBuAf.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/Equipment/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_SportBadge.vue_vue_type_script_setup_true_lang-lKV7-soU.js",
-      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_SportBadge.vue_vue_type_script_setup_true_lang-rhnXds5Z.js",
+      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Events/Create.vue": {
-    "file": "assets/Create-Bl0VO8Co.js",
+    "file": "assets/Create-CBjEHCU_.js",
     "name": "Create",
     "src": "resources/js/pages/Admin/Events/Create.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Events/DeclareWinner.vue": {
-    "file": "assets/DeclareWinner-BocWPpHK.js",
+    "file": "assets/DeclareWinner-SlqoKxeb.js",
     "name": "DeclareWinner",
     "src": "resources/js/pages/Admin/Events/DeclareWinner.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Events/EnrollTeams.vue": {
-    "file": "assets/EnrollTeams-BrGWN-Gn.js",
+    "file": "assets/EnrollTeams-i_i1Thln.js",
     "name": "EnrollTeams",
     "src": "resources/js/pages/Admin/Events/EnrollTeams.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Events/Index.vue": {
-    "file": "assets/Index-C1F3hXdg.js",
+    "file": "assets/Index-CvkZhI4C.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/Events/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Events/Show.vue": {
-    "file": "assets/Show-B4r2PPNr.js",
+    "file": "assets/Show-fQ48OiuN.js",
     "name": "Show",
     "src": "resources/js/pages/Admin/Events/Show.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Games/ScoreEntry.vue": {
-    "file": "assets/ScoreEntry-Do-eX9t6.js",
+    "file": "assets/ScoreEntry-CKEXdR6f.js",
     "name": "ScoreEntry",
     "src": "resources/js/pages/Admin/Games/ScoreEntry.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Programs/Index.vue": {
-    "file": "assets/Index-pSIZzjmJ.js",
+    "file": "assets/Index-DZK9DbNT.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/Programs/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Reports/Index.vue": {
-    "file": "assets/Index-CAEvz6kM.js",
+    "file": "assets/Index-C3Ed7ZJ1.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/Reports/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/SchoolYears/Index.vue": {
-    "file": "assets/Index-DvWZbNAF.js",
+    "file": "assets/Index-OrjAhz6M.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/SchoolYears/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Settings/Users/Create.vue": {
-    "file": "assets/Create-Si_QqVYi.js",
+    "file": "assets/Create-CjkZJRzQ.js",
     "name": "Create",
     "src": "resources/js/pages/Admin/Settings/Users/Create.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Settings/Users/Edit.vue": {
-    "file": "assets/Edit-CwD8QqA2.js",
+    "file": "assets/Edit-D8wAssGg.js",
     "name": "Edit",
     "src": "resources/js/pages/Admin/Settings/Users/Edit.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Settings/Users/Index.vue": {
-    "file": "assets/Index-CD9dmXHJ.js",
+    "file": "assets/Index-DAG0zKm6.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/Settings/Users/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Sports/Index.vue": {
-    "file": "assets/Index-DlSt60Zv.js",
+    "file": "assets/Index-BcMPHtQf.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/Sports/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Teams/Create.vue": {
-    "file": "assets/Create-BVmbXrLY.js",
+    "file": "assets/Create-BUAic62t.js",
     "name": "Create",
     "src": "resources/js/pages/Admin/Teams/Create.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Teams/Edit.vue": {
-    "file": "assets/Edit-C8W-L4Nj.js",
+    "file": "assets/Edit-DCiPmI1t.js",
     "name": "Edit",
     "src": "resources/js/pages/Admin/Teams/Edit.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_RosterCard.vue_vue_type_script_setup_true_lang-DUKV9fZs.js",
-      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_RosterCard.vue_vue_type_script_setup_true_lang-CXvdtSWS.js",
+      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Admin/Teams/Index.vue": {
-    "file": "assets/Index-b7TczMbN.js",
+    "file": "assets/Index-Bwy2-ZNd.js",
     "name": "Index",
     "src": "resources/js/pages/Admin/Teams/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_SportBadge.vue_vue_type_script_setup_true_lang-lKV7-soU.js",
-      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_SportBadge.vue_vue_type_script_setup_true_lang-rhnXds5Z.js",
+      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Auth/ConfirmPassword.vue": {
-    "file": "assets/ConfirmPassword-05_RLCLT.js",
+    "file": "assets/ConfirmPassword-CVAh-arG.js",
     "name": "ConfirmPassword",
     "src": "resources/js/pages/Auth/ConfirmPassword.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_GuestLayout-CYGuy2QQ.js",
-      "_TextInput--8KkbjJB.js",
-      "_PrimaryButton-Dl57s_rE.js",
+      "_GuestLayout-5H6fVfXI.js",
+      "_TextInput-CZy-z5I4.js",
+      "_PrimaryButton-XIeUu40s.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/pages/Auth/ForgotPassword.vue": {
-    "file": "assets/ForgotPassword-Bv-VHxA3.js",
+    "file": "assets/ForgotPassword-Ltv871lj.js",
     "name": "ForgotPassword",
     "src": "resources/js/pages/Auth/ForgotPassword.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_GuestLayout-CYGuy2QQ.js",
-      "_TextInput--8KkbjJB.js",
-      "_PrimaryButton-Dl57s_rE.js",
+      "_GuestLayout-5H6fVfXI.js",
+      "_TextInput-CZy-z5I4.js",
+      "_PrimaryButton-XIeUu40s.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/pages/Auth/Login.vue": {
-    "file": "assets/Login-DZjoFVD7.js",
+    "file": "assets/Login-DYq4j3aU.js",
     "name": "Login",
     "src": "resources/js/pages/Auth/Login.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_GuestLayout-CYGuy2QQ.js",
-      "_TextInput--8KkbjJB.js",
-      "_PrimaryButton-Dl57s_rE.js",
+      "_GuestLayout-5H6fVfXI.js",
+      "_TextInput-CZy-z5I4.js",
+      "_PrimaryButton-XIeUu40s.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/pages/Auth/Register.vue": {
-    "file": "assets/Register-D2yKNnLS.js",
+    "file": "assets/Register-BpzOJJT5.js",
     "name": "Register",
     "src": "resources/js/pages/Auth/Register.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_GuestLayout-CYGuy2QQ.js",
-      "_TextInput--8KkbjJB.js",
-      "_PrimaryButton-Dl57s_rE.js",
+      "_GuestLayout-5H6fVfXI.js",
+      "_TextInput-CZy-z5I4.js",
+      "_PrimaryButton-XIeUu40s.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/pages/Auth/ResetPassword.vue": {
-    "file": "assets/ResetPassword-HzAJQa0i.js",
+    "file": "assets/ResetPassword-BftcjHyH.js",
     "name": "ResetPassword",
     "src": "resources/js/pages/Auth/ResetPassword.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_GuestLayout-CYGuy2QQ.js",
-      "_TextInput--8KkbjJB.js",
-      "_PrimaryButton-Dl57s_rE.js",
+      "_GuestLayout-5H6fVfXI.js",
+      "_TextInput-CZy-z5I4.js",
+      "_PrimaryButton-XIeUu40s.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/pages/Auth/VerifyEmail.vue": {
-    "file": "assets/VerifyEmail-txVFoKzu.js",
+    "file": "assets/VerifyEmail-Dz_QRObo.js",
     "name": "VerifyEmail",
     "src": "resources/js/pages/Auth/VerifyEmail.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_GuestLayout-CYGuy2QQ.js",
-      "_PrimaryButton-Dl57s_rE.js",
+      "_GuestLayout-5H6fVfXI.js",
+      "_PrimaryButton-XIeUu40s.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/pages/Coach/Dashboard.vue": {
-    "file": "assets/Dashboard-BHVKry95.js",
+    "file": "assets/Dashboard-DxVFE1EV.js",
     "name": "Dashboard",
     "src": "resources/js/pages/Coach/Dashboard.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_CoachLayout.vue_vue_type_script_setup_true_lang-D8Kw4jg6.js",
-      "__plugin-vue_export-helper-DlAUqK2U.js",
-      "resources/js/app.ts"
+      "resources/js/app.ts",
+      "_StatCard.vue_vue_type_script_setup_true_lang-CQ4K7bDd.js",
+      "_SportBadge.vue_vue_type_script_setup_true_lang-rhnXds5Z.js",
+      "_CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js"
     ]
   },
   "resources/js/pages/Coach/Games/ScoreEntry.vue": {
-    "file": "assets/ScoreEntry-m3G1C_P4.js",
+    "file": "assets/ScoreEntry-OF17T5jA.js",
     "name": "ScoreEntry",
     "src": "resources/js/pages/Coach/Games/ScoreEntry.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DfhxZr0v.js",
-      "_CoachLayout.vue_vue_type_script_setup_true_lang-D8Kw4jg6.js"
+      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
+      "_CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js"
+    ]
+  },
+  "resources/js/pages/Coach/Schedule.vue": {
+    "file": "assets/Schedule-B70tLsq2.js",
+    "name": "Schedule",
+    "src": "resources/js/pages/Coach/Schedule.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.ts",
+      "_CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js"
+    ]
+  },
+  "resources/js/pages/Coach/Standings.vue": {
+    "file": "assets/Standings-DPgJ80Dx.js",
+    "name": "Standings",
+    "src": "resources/js/pages/Coach/Standings.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.ts",
+      "_CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js"
+    ]
+  },
+  "resources/js/pages/Coach/Team/Create.vue": {
+    "file": "assets/Create-B-MQ4n5o.js",
+    "name": "Create",
+    "src": "resources/js/pages/Coach/Team/Create.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.ts",
+      "_CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js"
+    ]
+  },
+  "resources/js/pages/Coach/Team/Edit.vue": {
+    "file": "assets/Edit-c25QwJim.js",
+    "name": "Edit",
+    "src": "resources/js/pages/Coach/Team/Edit.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.ts",
+      "_ConfirmModal.vue_vue_type_script_setup_true_lang-DuLZmWaE.js",
+      "_CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js"
     ]
   },
   "resources/js/pages/Coach/Team/Index.vue": {
-    "file": "assets/Index-De7W-CEj.js",
+    "file": "assets/Index-CjAEYJid.js",
     "name": "Index",
     "src": "resources/js/pages/Coach/Team/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_SportBadge.vue_vue_type_script_setup_true_lang-lKV7-soU.js",
-      "_CoachLayout.vue_vue_type_script_setup_true_lang-D8Kw4jg6.js"
+      "_SportBadge.vue_vue_type_script_setup_true_lang-rhnXds5Z.js",
+      "_CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js"
     ]
   },
   "resources/js/pages/Events/Standings.vue": {
-    "file": "assets/Standings-C1YeyDHl.js",
+    "file": "assets/Standings-CZrAaWj5.js",
     "name": "Standings",
     "src": "resources/js/pages/Events/Standings.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js"
     ]
   },
   "resources/js/pages/Profile/Edit.vue": {
-    "file": "assets/Edit-9wm8d4hO.js",
+    "file": "assets/Edit-5uPHEyz-.js",
     "name": "Edit",
     "src": "resources/js/pages/Profile/Edit.vue",
     "isDynamicEntry": true,
@@ -559,115 +612,115 @@
       "resources/js/pages/Profile/Partials/UpdatePasswordForm.vue",
       "resources/js/pages/Profile/Partials/UpdateProfileInformationForm.vue",
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js",
-      "_CoachLayout.vue_vue_type_script_setup_true_lang-D8Kw4jg6.js",
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js",
+      "_CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_TextInput--8KkbjJB.js",
-      "_PrimaryButton-Dl57s_rE.js"
+      "_TextInput-CZy-z5I4.js",
+      "_PrimaryButton-XIeUu40s.js"
     ]
   },
   "resources/js/pages/Profile/Partials/DeleteUserForm.vue": {
-    "file": "assets/DeleteUserForm-o_uHiOIS.js",
+    "file": "assets/DeleteUserForm-DT1qqr6h.js",
     "name": "DeleteUserForm",
     "src": "resources/js/pages/Profile/Partials/DeleteUserForm.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_TextInput--8KkbjJB.js"
+      "_TextInput-CZy-z5I4.js"
     ]
   },
   "resources/js/pages/Profile/Partials/UpdatePasswordForm.vue": {
-    "file": "assets/UpdatePasswordForm-CGtHFBor.js",
+    "file": "assets/UpdatePasswordForm-CFDOSDY-.js",
     "name": "UpdatePasswordForm",
     "src": "resources/js/pages/Profile/Partials/UpdatePasswordForm.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_TextInput--8KkbjJB.js",
-      "_PrimaryButton-Dl57s_rE.js",
+      "_TextInput-CZy-z5I4.js",
+      "_PrimaryButton-XIeUu40s.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/pages/Profile/Partials/UpdateProfileInformationForm.vue": {
-    "file": "assets/UpdateProfileInformationForm-CXRegHzs.js",
+    "file": "assets/UpdateProfileInformationForm-BRmhgI9b.js",
     "name": "UpdateProfileInformationForm",
     "src": "resources/js/pages/Profile/Partials/UpdateProfileInformationForm.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_TextInput--8KkbjJB.js",
-      "_PrimaryButton-Dl57s_rE.js",
+      "_TextInput-CZy-z5I4.js",
+      "_PrimaryButton-XIeUu40s.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/pages/Public/Home.vue": {
-    "file": "assets/Home-yQnbQZK6.js",
+    "file": "assets/Home-KR_2EN0N.js",
     "name": "Home",
     "src": "resources/js/pages/Public/Home.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_SportBadge.vue_vue_type_script_setup_true_lang-lKV7-soU.js",
-      "_PublicLayout.vue_vue_type_script_setup_true_lang-FrJh8PyQ.js"
+      "_SportBadge.vue_vue_type_script_setup_true_lang-rhnXds5Z.js",
+      "_PublicLayout.vue_vue_type_script_setup_true_lang-BAmCT9lk.js"
     ]
   },
   "resources/js/pages/Public/Schedule.vue": {
-    "file": "assets/Schedule-B6XU4fQn.js",
+    "file": "assets/Schedule-Wv0bnXDF.js",
     "name": "Schedule",
     "src": "resources/js/pages/Public/Schedule.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_PublicLayout.vue_vue_type_script_setup_true_lang-FrJh8PyQ.js"
+      "_PublicLayout.vue_vue_type_script_setup_true_lang-BAmCT9lk.js"
     ]
   },
   "resources/js/pages/Public/Standings.vue": {
-    "file": "assets/Standings-DViAKzGA.js",
+    "file": "assets/Standings-D2IXUITg.js",
     "name": "Standings",
     "src": "resources/js/pages/Public/Standings.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_PublicLayout.vue_vue_type_script_setup_true_lang-FrJh8PyQ.js"
+      "_PublicLayout.vue_vue_type_script_setup_true_lang-BAmCT9lk.js"
     ]
   },
   "resources/js/pages/Public/Teams/Index.vue": {
-    "file": "assets/Index-NCSq8a-h.js",
+    "file": "assets/Index-BwHxo4NG.js",
     "name": "Index",
     "src": "resources/js/pages/Public/Teams/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_SportBadge.vue_vue_type_script_setup_true_lang-lKV7-soU.js",
-      "_PublicLayout.vue_vue_type_script_setup_true_lang-FrJh8PyQ.js"
+      "_SportBadge.vue_vue_type_script_setup_true_lang-rhnXds5Z.js",
+      "_PublicLayout.vue_vue_type_script_setup_true_lang-BAmCT9lk.js"
     ]
   },
   "resources/js/pages/Public/Teams/Show.vue": {
-    "file": "assets/Show-hGTPl3pb.js",
+    "file": "assets/Show-CUH-ZupS.js",
     "name": "Show",
     "src": "resources/js/pages/Public/Teams/Show.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_RosterCard.vue_vue_type_script_setup_true_lang-DUKV9fZs.js",
-      "_SportBadge.vue_vue_type_script_setup_true_lang-lKV7-soU.js",
-      "_PublicLayout.vue_vue_type_script_setup_true_lang-FrJh8PyQ.js"
+      "_RosterCard.vue_vue_type_script_setup_true_lang-CXvdtSWS.js",
+      "_SportBadge.vue_vue_type_script_setup_true_lang-rhnXds5Z.js",
+      "_PublicLayout.vue_vue_type_script_setup_true_lang-BAmCT9lk.js"
     ]
   },
   "resources/js/pages/Shared/Notifications/Index.vue": {
-    "file": "assets/Index-Nyy8ezLx.js",
+    "file": "assets/Index-tTfxoRB8.js",
     "name": "Index",
     "src": "resources/js/pages/Shared/Notifications/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AdminLayout.vue_vue_type_script_setup_true_lang-CYN9fLtC.js",
-      "_CoachLayout.vue_vue_type_script_setup_true_lang-D8Kw4jg6.js"
+      "_AdminLayout.vue_vue_type_script_setup_true_lang-jwF02aTq.js",
+      "_CoachLayout.vue_vue_type_script_setup_true_lang-DFPbZpsy.js"
     ]
   },
   "resources/js/pages/Welcome.vue": {
-    "file": "assets/Welcome-Dj0EAt9E.js",
+    "file": "assets/Welcome-BuIMEJ8c.js",
     "name": "Welcome",
     "src": "resources/js/pages/Welcome.vue",
     "isDynamicEntry": true,
