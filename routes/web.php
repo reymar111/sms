@@ -5,8 +5,8 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\AthleteController as AdminAthleteController;
 use App\Http\Controllers\Admin\SportController as AdminSportController;
 use App\Http\Controllers\Admin\TeamController as AdminTeamController;
-use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
+use App\Http\Controllers\Admin\MatchController as AdminMatchController;
 use App\Http\Controllers\Admin\EquipmentController as AdminEquipmentController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
@@ -14,7 +14,7 @@ use App\Http\Controllers\Admin\DepartmentController as AdminDepartmentController
 use App\Http\Controllers\Admin\ProgramController as AdminProgramController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\TeamController as CoachTeamController;
-use App\Http\Controllers\Coach\GameController as CoachGameController;
+use App\Http\Controllers\Coach\AthleteController as CoachAthleteController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\SchoolYearController as AdminSchoolYearController;
 use App\Http\Controllers\Public\PublicController;
@@ -57,8 +57,6 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
     Route::get('/athletes/{athlete}', [AdminAthleteController::class, 'show'])->name('athletes.show');
     Route::get('/athletes/{athlete}/edit', [AdminAthleteController::class, 'edit'])->name('athletes.edit');
     Route::put('/athletes/{athlete}', [AdminAthleteController::class, 'update'])->name('athletes.update');
-    Route::post('/athletes/{athlete}/approve', [AdminAthleteController::class, 'approve'])->name('athletes.approve');
-    Route::post('/athletes/{athlete}/reject', [AdminAthleteController::class, 'reject'])->name('athletes.reject');
     Route::delete('/athletes/{athlete}', [AdminAthleteController::class, 'destroy'])->name('athletes.destroy');
 
     // Departments & Programs management
@@ -73,18 +71,18 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
     Route::post('/teams/{team}/athletes', [AdminTeamController::class, 'addAthlete'])->name('teams.addAthlete');
     Route::delete('/teams/{team}/athletes/{athlete}', [AdminTeamController::class, 'removeAthlete'])->name('teams.removeAthlete');
 
-    // Events management
-    Route::resource('events', AdminEventController::class);
-    Route::get('/events/{event}/enroll-teams', [AdminEventController::class, 'enrollTeams'])->name('events.enrollTeams');
-    Route::post('/events/{event}/generate-schedule', [AdminEventController::class, 'generateSchedule'])->name('events.generateSchedule');
-    Route::get('/events/{event}/standings', [StandingsController::class, 'show'])->name('events.standings');
-    Route::get('/events/{event}/declare-winner', [AdminEventController::class, 'declareWinner'])->name('events.declareWinner');
-    Route::post('/events/{event}/winner', [AdminEventController::class, 'storeWinner'])->name('events.winner');
-    Route::delete('/events/{event}/winner', [AdminEventController::class, 'clearWinner'])->name('events.winner.clear');
+    // Games management (was Events)
+    Route::resource('games', AdminGameController::class);
+    Route::get('/games/{game}/enroll-teams', [AdminGameController::class, 'enrollTeams'])->name('games.enrollTeams');
+    Route::post('/games/{game}/generate-schedule', [AdminGameController::class, 'generateSchedule'])->name('games.generateSchedule');
+    Route::get('/games/{game}/standings', [StandingsController::class, 'show'])->name('games.standings');
+    Route::get('/games/{game}/declare-winner', [AdminGameController::class, 'declareWinner'])->name('games.declareWinner');
+    Route::post('/games/{game}/winner', [AdminGameController::class, 'storeWinner'])->name('games.winner');
+    Route::delete('/games/{game}/winner', [AdminGameController::class, 'clearWinner'])->name('games.winner.clear');
 
-    // Games management
-    Route::get('/games/{game}/score', [AdminGameController::class, 'scoreForm'])->name('games.score');
-    Route::post('/games/{game}/score', [AdminGameController::class, 'storeScore'])->name('games.storeScore');
+    // Matches management (score entry, was Games)
+    Route::get('/matches/{match}/score', [AdminMatchController::class, 'scoreForm'])->name('matches.score');
+    Route::post('/matches/{match}/score', [AdminMatchController::class, 'storeScore'])->name('matches.storeScore');
 
     // Equipment management
     Route::resource('equipment', AdminEquipmentController::class);
@@ -100,7 +98,7 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
     Route::get('/reports/athletes/pdf', [AdminReportController::class, 'exportAthletesPDF'])->name('reports.athletes.pdf');
     Route::get('/reports/athletes/excel', [AdminReportController::class, 'exportAthletesExcel'])->name('reports.athletes.excel');
     Route::get('/reports/results', [AdminReportController::class, 'resultsReport'])->name('reports.results');
-    Route::get('/reports/results/{event}/pdf', [AdminReportController::class, 'exportResultsPDF'])->name('reports.results.pdf');
+    Route::get('/reports/results/{game}/pdf', [AdminReportController::class, 'exportResultsPDF'])->name('reports.results.pdf');
     Route::get('/reports/equipment', [AdminReportController::class, 'equipmentReport'])->name('reports.equipment');
     Route::get('/reports/equipment/pdf', [AdminReportController::class, 'exportEquipmentPDF'])->name('reports.equipment.pdf');
     Route::get('/reports/equipment/excel', [AdminReportController::class, 'exportEquipmentExcel'])->name('reports.equipment.excel');
@@ -119,15 +117,15 @@ Route::middleware(['auth', 'verified', 'role.coach'])->prefix('coach')->name('co
     Route::post('/team/{team}/athletes', [CoachTeamController::class, 'addAthlete'])->name('team.addAthlete');
     Route::delete('/team/{team}/athletes/{athlete}', [CoachTeamController::class, 'removeAthlete'])->name('team.removeAthlete');
 
-    // Schedule (coach's teams)
+    // Athlete creation (coach can create athletes for their program)
+    Route::get('/athletes/create', [CoachAthleteController::class, 'create'])->name('athletes.create');
+    Route::post('/athletes', [CoachAthleteController::class, 'store'])->name('athletes.store');
+
+    // Schedule (read-only, coach's teams)
     Route::get('/schedule', [CoachDashboardController::class, 'schedule'])->name('schedule');
 
-    // Standings (coach's teams)
+    // Standings (read-only, coach's teams)
     Route::get('/standings', [CoachDashboardController::class, 'standings'])->name('standings');
-
-    // Games management
-    Route::get('/games/{game}/score', [CoachGameController::class, 'scoreForm'])->name('games.score');
-    Route::post('/games/{game}/score', [CoachGameController::class, 'storeScore'])->name('games.storeScore');
 });
 
 require __DIR__.'/auth.php';

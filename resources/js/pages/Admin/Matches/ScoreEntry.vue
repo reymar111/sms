@@ -17,13 +17,13 @@ const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
 
 const props = defineProps<{
-  game: {
+  match: {
     id: number
     round: number
     status: string
     home_team: { id: number; name: string } | null
     away_team: { id: number; name: string } | null
-    event: { id: number; name: string }
+    game: { id: number; name: string }
     result?: {
       score_home: number
       score_away: number
@@ -32,13 +32,13 @@ const props = defineProps<{
   }
 }>()
 
-const isEditing = !!props.game.result
+const isEditing = !!props.match.result
 const confirmModal = ref<any>(null)
 
 const form = useForm({
-  score_home: props.game.result?.score_home || 0,
-  score_away: props.game.result?.score_away || 0,
-  notes: props.game.result?.notes || '',
+  score_home: props.match.result?.score_home || 0,
+  score_away: props.match.result?.score_away || 0,
+  notes: props.match.result?.notes || '',
 })
 
 const viewMode = ref(!isEditing)
@@ -48,7 +48,7 @@ const submit = () => {
 }
 
 const confirmSubmit = () => {
-  form.post(route('admin.games.storeScore', props.game.id))
+  form.post(route('admin.matches.storeScore', props.match.id))
 }
 
 const toggleEditMode = () => {
@@ -56,56 +56,56 @@ const toggleEditMode = () => {
 }
 
 const getWinner = () => {
-  if (form.score_home > form.score_away) return props.game.home_team?.name
-  if (form.score_away > form.score_home) return props.game.away_team?.name
+  if (form.score_home > form.score_away) return props.match.home_team?.name
+  if (form.score_away > form.score_home) return props.match.away_team?.name
   return null
 }
 </script>
 
 <template>
-  <Head title="Enter Game Score" />
+  <Head title="Enter Match Score" />
 
   <div class="space-y-6">
     <!-- Header -->
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900">Enter Game Score</h1>
-        <p class="mt-1 text-sm text-gray-600">{{ game.event.name }} - Round {{ game.round }}</p>
+        <h1 class="text-3xl font-bold text-gray-900">Enter Match Score</h1>
+        <p class="mt-1 text-sm text-gray-600">{{ match.game.name }} - Round {{ match.round }}</p>
       </div>
-      <Link :href="route('admin.events.show', game.event.id)" class="text-blue-600 hover:text-blue-900">
-        ← Back to Event
+      <Link :href="route('admin.games.show', match.game.id)" class="text-blue-600 hover:text-blue-900">
+        ← Back to Game
       </Link>
     </div>
 
-    <!-- Game Card -->
+    <!-- Match Card -->
     <div class="bg-white p-6 shadow sm:rounded-lg">
       <div class="space-y-6">
-        <!-- Game Header -->
+        <!-- Match Header -->
         <div class="border-b border-gray-200 pb-6">
           <div class="text-center">
             <div class="flex items-center justify-center gap-4">
               <div class="text-right">
-                <p class="text-lg font-semibold text-gray-900">{{ game.home_team?.name || 'Home Team' }}</p>
+                <p class="text-lg font-semibold text-gray-900">{{ match.home_team?.name || 'Home Team' }}</p>
               </div>
               <div class="text-2xl font-bold text-gray-400">vs</div>
               <div class="text-left">
-                <p class="text-lg font-semibold text-gray-900">{{ game.away_team?.name || 'Away Team' }}</p>
+                <p class="text-lg font-semibold text-gray-900">{{ match.away_team?.name || 'Away Team' }}</p>
               </div>
             </div>
           </div>
         </div>
 
         <!-- View Mode -->
-        <div v-if="viewMode && game.result" class="space-y-6">
+        <div v-if="viewMode && match.result" class="space-y-6">
           <div class="bg-green-50 p-6 rounded-lg border border-green-200">
             <p class="text-sm font-medium text-green-800 mb-2">Score Recorded</p>
             <p class="text-4xl font-bold text-green-600 text-center">
-              {{ game.result.score_home }} - {{ game.result.score_away }}
+              {{ match.result.score_home }} - {{ match.result.score_away }}
             </p>
           </div>
-          <div v-if="game.result.notes" class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+          <div v-if="match.result.notes" class="bg-gray-50 p-4 rounded-lg border border-gray-200">
             <p class="text-sm font-medium text-gray-900 mb-2">Notes</p>
-            <p class="text-gray-700">{{ game.result.notes }}</p>
+            <p class="text-gray-700">{{ match.result.notes }}</p>
           </div>
           <button
             type="button"
@@ -122,7 +122,7 @@ const getWinner = () => {
             <!-- Score Inputs -->
             <div class="grid grid-cols-2 gap-6">
               <div>
-                <label class="block text-sm font-medium text-gray-700">{{ game.home_team?.name || 'Home' }} Score</label>
+                <label class="block text-sm font-medium text-gray-700">{{ match.home_team?.name || 'Home' }} Score</label>
                 <input
                   v-model.number="form.score_home"
                   type="number"
@@ -132,7 +132,7 @@ const getWinner = () => {
                 />
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700">{{ game.away_team?.name || 'Away' }} Score</label>
+                <label class="block text-sm font-medium text-gray-700">{{ match.away_team?.name || 'Away' }} Score</label>
                 <input
                   v-model.number="form.score_away"
                   type="number"
@@ -179,8 +179,8 @@ const getWinner = () => {
     <!-- Confirm Modal -->
     <ConfirmModal
       ref="confirmModal"
-      :title="`Confirm Score: ${game.home_team?.name || 'Home'} ${form.score_home} - ${form.score_away} ${game.away_team?.name || 'Away'}`"
-      :message="`Are you sure you want to record this score? Standings will be updated automatically.${getWinner() ? ' The event winner will be declared as ' + getWinner() : ''}`"
+      :title="`Confirm Score: ${match.home_team?.name || 'Home'} ${form.score_home} - ${form.score_away} ${match.away_team?.name || 'Away'}`"
+      :message="`Are you sure you want to record this score? Standings will be updated automatically.${getWinner() ? ' The game winner will be declared as ' + getWinner() : ''}`"
       confirm-label="Record Score"
       confirm-button-class="bg-green-600 hover:bg-green-700"
       @confirmed="confirmSubmit"

@@ -18,9 +18,9 @@
 <body>
     <div class="header">
         <h1>SLCB Sports Management System</h1>
-        <h2>{{ $event->name }} - Game Results</h2>
+        <h2>{{ $game->name }} - Match Results</h2>
         <p style="color: #666; font-size: 12px;">
-            Event: {{ $event->name }} | Sport: {{ $event->sport?->name }}
+            Game: {{ $game->name }} | Sport: {{ $game->sport?->name }}
         </p>
         <div class="meta">Generated: {{ $generatedAt }}</div>
     </div>
@@ -38,26 +38,26 @@
             </tr>
         </thead>
         <tbody>
-            @forelse($games as $index => $game)
+            @forelse($matches as $index => $match)
                 <tr>
                     <td>{{ $index + 1 }}</td>
-                    <td>{{ $game->homeTeam?->name ?? '' }}</td>
+                    <td>{{ $match->homeTeam?->name ?? '' }}</td>
                     <td>vs</td>
-                    <td>{{ $game->awayTeam?->name ?? '' }}</td>
-                    <td>{{ $game->venue ?? '—' }}</td>
+                    <td>{{ $match->awayTeam?->name ?? '' }}</td>
+                    <td>{{ $match->venue ?? '—' }}</td>
                     <td style="text-align: center; font-weight: bold;">
-                        @if($game->result)
-                            {{ $game->result->score_home }} - {{ $game->result->score_away }}
+                        @if($match->result)
+                            {{ $match->result->score_home }} - {{ $match->result->score_away }}
                         @else
                             —
                         @endif
                     </td>
                     <td>
-                        @if($game->result?->winner_team_id)
-                            @if($game->result->winner_team_id === $game->homeTeam?->id)
-                                {{ $game->homeTeam?->name }}
+                        @if($match->result?->winner_team_id)
+                            @if($match->result->winner_team_id === $match->homeTeam?->id)
+                                {{ $match->homeTeam?->name }}
                             @else
-                                {{ $game->awayTeam?->name }}
+                                {{ $match->awayTeam?->name }}
                             @endif
                         @else
                             —
@@ -66,7 +66,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="text-align: center; color: #999;">No games found</td>
+                    <td colspan="7" style="text-align: center; color: #999;">No matches found</td>
                 </tr>
             @endforelse
         </tbody>

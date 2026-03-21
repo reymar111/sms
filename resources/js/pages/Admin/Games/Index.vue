@@ -17,7 +17,7 @@ const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
 
 const props = defineProps<{
-  events: {
+  games: {
     data: Array<any>
     links: any
   }
@@ -31,26 +31,26 @@ const props = defineProps<{
 }>()
 
 const confirmModal = ref<any>(null)
-const selectedEventId = ref<number | null>(null)
+const selectedGameId = ref<number | null>(null)
 const filters = reactive(props.filters)
 
 const updateFilter = () => {
-  router.get(route('admin.events.index'), {
+  router.get(route('admin.games.index'), {
     sport_id: filters.sport_id,
     school_year_id: filters.school_year_id,
   })
 }
 
-const handleDelete = (eventId: number) => {
-  selectedEventId.value = eventId
+const handleDelete = (gameId: number) => {
+  selectedGameId.value = gameId
   confirmModal.value?.openModal()
 }
 
 const confirmDelete = () => {
-  if (selectedEventId.value) {
-    router.delete(route('admin.events.destroy', selectedEventId.value), {
+  if (selectedGameId.value) {
+    router.delete(route('admin.games.destroy', selectedGameId.value), {
       onSuccess: () => {
-        selectedEventId.value = null
+        selectedGameId.value = null
       },
     })
   }
@@ -58,13 +58,13 @@ const confirmDelete = () => {
 </script>
 
 <template>
-  <Head title="Events" />
+  <Head title="Games" />
 
   <div class="space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-gray-900">Events</h1>
-      <Link :href="route('admin.events.create')" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-        Create Event
+      <h1 class="text-3xl font-bold text-gray-900">Games</h1>
+      <Link :href="route('admin.games.create')" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+        Create Game
       </Link>
     </div>
 
@@ -92,12 +92,12 @@ const confirmDelete = () => {
       </div>
     </div>
 
-    <!-- Events Table -->
+    <!-- Games Table -->
     <div class="overflow-x-auto bg-white shadow sm:rounded-lg">
       <table class="w-full">
         <thead class="border-b border-gray-200 bg-gray-50">
           <tr>
-            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Event Name</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Game Name</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Sport</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Dates</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Winner</th>
@@ -105,27 +105,27 @@ const confirmDelete = () => {
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
-          <tr v-for="event in events.data" :key="event.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ event.name }}</td>
-            <td class="px-6 py-4 text-sm text-gray-600">{{ event.sport.name }}</td>
-            <td class="px-6 py-4 text-sm text-gray-600">{{ event.start_date }} to {{ event.end_date }}</td>
+          <tr v-for="game in games.data" :key="game.id" class="hover:bg-gray-50">
+            <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ game.name }}</td>
+            <td class="px-6 py-4 text-sm text-gray-600">{{ game.sport.name }}</td>
+            <td class="px-6 py-4 text-sm text-gray-600">{{ game.formatted_start_date }} to {{ game.formatted_end_date }}</td>
             <td class="px-6 py-4 text-sm">
-              <span v-if="event.winner_team" class="inline-block rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
-                {{ event.winner_team.name }}
+              <span v-if="game.winner_team" class="inline-block rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
+                {{ game.winner_team.name }}
               </span>
               <span v-else class="text-gray-400">—</span>
             </td>
             <td class="px-6 py-4 text-sm">
               <div class="flex gap-2">
-                <Link :href="route('admin.events.show', event.id)" class="text-blue-600 hover:text-blue-900">
+                <Link :href="route('admin.games.show', game.id)" class="text-blue-600 hover:text-blue-900">
                   View
                 </Link>
-                <Link :href="route('admin.events.edit', event.id)" class="text-blue-600 hover:text-blue-900">
+                <Link :href="route('admin.games.edit', game.id)" class="text-blue-600 hover:text-blue-900">
                   Edit
                 </Link>
                 <button
                   type="button"
-                  @click="handleDelete(event.id)"
+                  @click="handleDelete(game.id)"
                   class="text-red-600 hover:text-red-900"
                 >
                   Delete
@@ -140,10 +140,10 @@ const confirmDelete = () => {
     <!-- Pagination -->
     <div class="flex items-center justify-between">
       <div class="text-sm text-gray-600">
-        Showing {{ events.data.length }} of results
+        Showing {{ games.data.length }} of results
       </div>
       <div class="flex gap-2">
-        <template v-for="link in events.links" :key="link.label">
+        <template v-for="link in games.links" :key="link.label">
           <Link
             v-if="link.url"
             :href="link.url"
@@ -161,8 +161,8 @@ const confirmDelete = () => {
     <!-- Confirm Modal -->
     <ConfirmModal
       ref="confirmModal"
-      title="Delete Event"
-      message="Are you sure you want to delete this event?"
+      title="Delete Game"
+      message="Are you sure you want to delete this game?"
       confirm-label="Delete"
       confirm-button-class="bg-red-600 hover:bg-red-700"
       @confirmed="confirmDelete"

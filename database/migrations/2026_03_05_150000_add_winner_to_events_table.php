@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('events', function (Blueprint $table) {
+        Schema::table('games', function (Blueprint $table) {
             $table->foreignId('winner_team_id')->nullable()->constrained('teams')->onDelete('set null');
             $table->timestamp('winner_declared_at')->nullable();
         });
@@ -16,7 +16,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('events', function (Blueprint $table) {
+        Schema::table('games', function (Blueprint $table) {
             $table->dropForeignKeyIfExists(['winner_team_id']);
             $table->dropColumn(['winner_team_id', 'winner_declared_at']);
         });

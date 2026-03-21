@@ -9,10 +9,9 @@ export default {
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
-import GameRow from '@/Components/Events/GameRow.vue'
 
 
-interface Game {
+interface Match {
   id: number
   round?: number
   status: string
@@ -28,33 +27,33 @@ interface Sport {
   name: string
 }
 
-interface Event {
+interface Game {
   id: number
   name: string
   format: string
   sport: Sport
-  games: Game[]
+  matches: Match[]
 }
 
 const props = defineProps<{
-  events: Event[]
+  games: Game[]
 }>()
 
 const selectedSportId = ref<number | null>(null)
 
 const uniqueSports = computed(() => {
   const sports = new Map<number, Sport>()
-  props.events.forEach((event: Event) => {
-    if (!sports.has(event.sport.id)) {
-      sports.set(event.sport.id, event.sport)
+  props.games.forEach((game: Game) => {
+    if (!sports.has(game.sport.id)) {
+      sports.set(game.sport.id, game.sport)
     }
   })
   return Array.from(sports.values())
 })
 
-const eventsBySport = computed(() => {
+const gamesBySport = computed(() => {
   if (!selectedSportId.value) return []
-  return props.events.filter((e: Event) => e.sport.id === selectedSportId.value)
+  return props.games.filter((g: Game) => g.sport.id === selectedSportId.value)
 })
 
 // Initialize selected sport to first sport
@@ -99,10 +98,10 @@ initializeSport()
       </div>
     </div>
 
-    <!-- Events for Selected Sport -->
-    <div v-if="eventsBySport.length > 0" class="space-y-6">
-      <div v-for="event in eventsBySport" :key="event.id" class="overflow-x-auto rounded-lg bg-white shadow">
-        <h2 class="border-b border-gray-200 px-6 py-3 text-lg font-semibold text-gray-900">{{ event.name }}</h2>
+    <!-- Games for Selected Sport -->
+    <div v-if="gamesBySport.length > 0" class="space-y-6">
+      <div v-for="game in gamesBySport" :key="game.id" class="overflow-x-auto rounded-lg bg-white shadow">
+        <h2 class="border-b border-gray-200 px-6 py-3 text-lg font-semibold text-gray-900">{{ game.name }}</h2>
         <table class="w-full">
           <thead class="border-b border-gray-200 bg-gray-50">
             <tr>
@@ -114,38 +113,38 @@ initializeSport()
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200">
-            <tr v-for="game in event.games" :key="game.id" class="border-b border-gray-200 hover:bg-gray-50">
-              <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ game.home_team?.name || '' }}</td>
+            <tr v-for="match in game.matches" :key="match.id" class="border-b border-gray-200 hover:bg-gray-50">
+              <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ match.home_team?.name || '' }}</td>
               <td class="px-6 py-4 text-sm text-gray-600">vs</td>
-              <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ game.away_team?.name || '' }}</td>
+              <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ match.away_team?.name || '' }}</td>
               <td class="px-6 py-4 text-sm text-center font-medium">
-                <span v-if="game.status === 'completed' && game.result">
-                  {{ game.result.score_home }} - {{ game.result.score_away }}
+                <span v-if="match.status === 'completed' && match.result">
+                  {{ match.result.score_home }} - {{ match.result.score_away }}
                 </span>
                 <span v-else class="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-800">
-                  {{ game.status }}
+                  {{ match.status }}
                 </span>
               </td>
               <td class="px-6 py-4 text-sm font-medium text-gray-900">
-                <span v-if="game.result?.score_home !== undefined && game.result?.score_away !== undefined" class="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-                  <span v-if="game.result.score_home > game.result.score_away">{{ game.home_team?.name }}</span>
-                  <span v-else-if="game.result.score_away > game.result.score_home">{{ game.away_team?.name }}</span>
+                <span v-if="match.result?.score_home !== undefined && match.result?.score_away !== undefined" class="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+                  <span v-if="match.result.score_home > match.result.score_away">{{ match.home_team?.name }}</span>
+                  <span v-else-if="match.result.score_away > match.result.score_home">{{ match.away_team?.name }}</span>
                   <span v-else>Draw</span>
                 </span>
-                <span v-else class="text-gray-400">—</span>
+                <span v-else class="text-gray-400">-</span>
               </td>
             </tr>
           </tbody>
         </table>
-        <div v-if="event.games.length === 0" class="py-12 text-center text-gray-500">
-          No games scheduled for this event.
+        <div v-if="game.matches.length === 0" class="py-12 text-center text-gray-500">
+          No matches scheduled for this game.
         </div>
       </div>
     </div>
 
     <!-- Empty State -->
     <div v-else class="rounded-lg border border-gray-200 bg-gray-50 p-8 text-center text-gray-600">
-      <p>No scheduled events for this sport</p>
+      <p>No scheduled games for this sport</p>
     </div>
   </div>
 </template>

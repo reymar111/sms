@@ -10,7 +10,7 @@ const showingNavigationDropdown = ref(false)
 const navLinks = [
   { label: 'Home', routeName: 'public.home' },
   { label: 'Schedule', routeName: 'public.schedule' },
-  { label: 'Standings', routeName: 'public.standings' },
+  { label: 'Leaderboard', routeName: 'public.standings' },
   { label: 'Teams', routeName: 'public.teams' },
 ]
 

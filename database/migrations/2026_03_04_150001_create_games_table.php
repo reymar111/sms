@@ -8,9 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('games', function (Blueprint $table) {
+        Schema::create('matches', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('event_id')->constrained()->onDelete('cascade');
+            $table->foreignId('game_id')->constrained('games')->onDelete('cascade');
             $table->foreignId('team_home_id')->nullable()->constrained('teams')->onDelete('set null');
             $table->foreignId('team_away_id')->nullable()->constrained('teams')->onDelete('set null');
             $table->integer('round')->nullable();
@@ -23,6 +23,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('games');
+        Schema::dropIfExists('matches');
     }
 };

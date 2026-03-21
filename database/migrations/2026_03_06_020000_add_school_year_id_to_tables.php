@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('events', function (Blueprint $table) {
+        Schema::table('games', function (Blueprint $table) {
             $table->foreignId('school_year_id')->nullable()->constrained('school_years')->onDelete('set null');
         });
 
@@ -42,7 +42,7 @@ return new class extends Migration
             $table->dropColumn('school_year_id');
         });
 
-        Schema::table('events', function (Blueprint $table) {
+        Schema::table('games', function (Blueprint $table) {
             $table->dropForeignKeyIfExists(['school_year_id']);
             $table->dropColumn('school_year_id');
         });

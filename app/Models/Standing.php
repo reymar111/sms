@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Standing extends Model
 {
     protected $fillable = [
-        'event_id',
+        'game_id',
         'team_id',
         'played',
         'wins',
@@ -19,9 +19,9 @@ class Standing extends Model
         'goals_against',
     ];
 
-    public function event(): BelongsTo
+    public function game(): BelongsTo
     {
-        return $this->belongsTo(Event::class);
+        return $this->belongsTo(Game::class, 'game_id');
     }
 
     public function team(): BelongsTo

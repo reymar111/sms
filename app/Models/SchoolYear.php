@@ -20,9 +20,9 @@ class SchoolYear extends Model
         'is_active' => 'boolean',
     ];
 
-    public function events(): HasMany
+    public function games(): HasMany
     {
-        return $this->hasMany(Event::class);
+        return $this->hasMany(Game::class);
     }
 
     public function equipment(): HasMany

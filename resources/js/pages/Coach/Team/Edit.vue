@@ -26,7 +26,6 @@ const props = defineProps<{
       id: number
       name: string
       year_level: string
-      status: string
       photo: string | null
       photo_url: string | null
       program: { id: number; name: string; department_id: number; department: { id: number; name: string } | null } | null
@@ -154,9 +153,14 @@ const removeAthlete = () => {
     <div class="bg-white p-6 shadow sm:rounded-lg">
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-lg font-semibold text-gray-900">Roster</h2>
-        <span class="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-800">
-          {{ team.athletes.length }} athlete{{ team.athletes.length !== 1 ? 's' : '' }}
-        </span>
+        <div class="flex items-center gap-3">
+          <span class="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-800">
+            {{ team.athletes.length }} athlete{{ team.athletes.length !== 1 ? 's' : '' }}
+          </span>
+          <Link :href="route('coach.athletes.create')" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            + Create Athlete
+          </Link>
+        </div>
       </div>
 
       <!-- Add Athlete -->
@@ -199,7 +203,6 @@ const removeAthlete = () => {
               <th class="px-4 py-3 text-sm font-semibold text-gray-900">Athlete</th>
               <th class="px-4 py-3 text-sm font-semibold text-gray-900">Program</th>
               <th class="px-4 py-3 text-sm font-semibold text-gray-900">Year Level</th>
-              <th class="px-4 py-3 text-sm font-semibold text-gray-900">Status</th>
               <th class="px-4 py-3 text-sm font-semibold text-gray-900">Actions</th>
             </tr>
           </thead>
@@ -221,18 +224,6 @@ const removeAthlete = () => {
                 <span v-if="athlete.program?.department" class="text-xs text-gray-400"> ({{ athlete.program.department.name }})</span>
               </td>
               <td class="px-4 py-3 text-sm text-gray-600">{{ athlete.year_level || '—' }}</td>
-              <td class="px-4 py-3 text-sm">
-                <span
-                  :class="[
-                    'inline-flex rounded-full px-2 py-1 text-xs font-medium',
-                    athlete.status === 'approved' ? 'bg-green-100 text-green-700' :
-                    athlete.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-gray-100 text-gray-600'
-                  ]"
-                >
-                  {{ athlete.status }}
-                </span>
-              </td>
               <td class="px-4 py-3">
                 <button
                   type="button"

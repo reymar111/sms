@@ -72,13 +72,12 @@ class TeamController extends Controller
         $team->load([
             'sport',
             'athletes' => function ($q) {
-                $q->select('athletes.id', 'athletes.name', 'athletes.photo', 'athletes.year_level', 'athletes.program_id', 'athletes.status')
+                $q->select('athletes.id', 'athletes.name', 'athletes.photo', 'athletes.year_level', 'athletes.program_id')
                     ->with('program:id,name,department_id', 'program.department:id,name');
             },
         ]);
 
-        $availableAthletes = Athlete::where('status', 'approved')
-            ->where('program_id', $coach->program_id)
+        $availableAthletes = Athlete::where('program_id', $coach->program_id)
             ->whereDoesntHave('teams', function ($query) use ($team) {
                 $query->where('teams.id', $team->id);
             })
@@ -129,10 +128,6 @@ class TeamController extends Controller
         ]);
 
         $athlete = Athlete::findOrFail($request->athlete_id);
-
-        if ($athlete->status !== 'approved') {
-            return redirect()->back()->with('error', 'Only approved athletes can be added to teams.');
-        }
 
         if ($coach->program_id && $athlete->program_id !== $coach->program_id) {
             return redirect()->back()->with('error', 'You can only add athletes from your assigned program.');

@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Coach;
 
 use App\Http\Controllers\Controller;
 use App\Models\Athlete;
-use App\Models\Event;
 use App\Models\Game;
+use App\Models\GameMatch;
 use App\Models\Standing;
 use App\Models\Team;
 use Illuminate\Http\Request;
@@ -24,27 +24,27 @@ class DashboardController extends Controller
             $q->whereIn('teams.id', $teamIds);
         })->count();
 
-        $upcomingGames = Game::where(function ($q) use ($teamIds) {
+        $upcomingMatches = GameMatch::where(function ($q) use ($teamIds) {
                 $q->whereIn('team_home_id', $teamIds)
                   ->orWhereIn('team_away_id', $teamIds);
             })
             ->where('status', 'scheduled')
-            ->with('homeTeam', 'awayTeam', 'event')
+            ->with('homeTeam', 'awayTeam', 'game')
             ->orderBy('scheduled_at')
             ->limit(5)
             ->get();
 
-        $recentResults = Game::where(function ($q) use ($teamIds) {
+        $recentResults = GameMatch::where(function ($q) use ($teamIds) {
                 $q->whereIn('team_home_id', $teamIds)
                   ->orWhereIn('team_away_id', $teamIds);
             })
             ->where('status', 'completed')
-            ->with('homeTeam', 'awayTeam', 'event', 'result')
+            ->with('homeTeam', 'awayTeam', 'game', 'result')
             ->orderByDesc('updated_at')
             ->limit(5)
             ->get();
 
-        $activeEvents = Event::whereHas('games', function ($q) use ($teamIds) {
+        $activeGames = Game::whereHas('matches', function ($q) use ($teamIds) {
                 $q->whereIn('team_home_id', $teamIds)
                   ->orWhereIn('team_away_id', $teamIds);
             })
@@ -56,9 +56,9 @@ class DashboardController extends Controller
             'teams' => $teams,
             'totalAthletes' => $totalAthletes,
             'totalTeams' => $teams->count(),
-            'upcomingGames' => $upcomingGames,
+            'upcomingMatches' => $upcomingMatches,
             'recentResults' => $recentResults,
-            'activeEvents' => $activeEvents,
+            'activeGames' => $activeGames,
         ]);
     }
 
@@ -67,19 +67,21 @@ class DashboardController extends Controller
         $coach = auth()->user();
         $teamIds = Team::where('coach_id', $coach->id)->pluck('id');
 
-        $games = Game::where(function ($q) use ($teamIds) {
+        $matches = GameMatch::where(function ($q) use ($teamIds) {
                 $q->whereIn('team_home_id', $teamIds)
                   ->orWhereIn('team_away_id', $teamIds);
             })
-            ->with('homeTeam', 'awayTeam', 'event', 'result')
+            ->with('homeTeam', 'awayTeam', 'game.sport', 'result')
             ->orderBy('scheduled_at')
             ->get();
 
-        $events = $games->pluck('event')->unique('id')->values();
+        $games = $matches->pluck('game')->unique('id')->values();
+        $sports = $matches->pluck('game.sport')->unique('id')->values();
 
         return Inertia::render('Coach/Schedule', [
+            'matches' => $matches,
             'games' => $games,
-            'events' => $events,
+            'sports' => $sports,
         ]);
     }
 
@@ -88,48 +90,20 @@ class DashboardController extends Controller
         $coach = auth()->user();
         $teamIds = Team::where('coach_id', $coach->id)->pluck('id');
 
-        $events = Event::whereHas('games', function ($q) use ($teamIds) {
+        $matches = GameMatch::where(function ($q) use ($teamIds) {
                 $q->whereIn('team_home_id', $teamIds)
                   ->orWhereIn('team_away_id', $teamIds);
             })
-            ->with('sport')
-            ->orderByDesc('start_date')
+            ->with('homeTeam', 'awayTeam', 'game.sport', 'result')
+            ->orderBy('round')
+            ->orderBy('scheduled_at')
             ->get();
 
-        $selectedEventId = $request->event_id ?: $events->first()?->id;
-        $standings = [];
-        $selectedEvent = null;
-        $gamesByRound = [];
-
-        if ($selectedEventId) {
-            $selectedEvent = Event::with('sport')->find($selectedEventId);
-
-            $standings = Standing::where('event_id', $selectedEventId)
-                ->with('team')
-                ->orderByDesc('points')
-                ->orderByRaw('(goals_for - goals_against) desc')
-                ->orderByDesc('goals_for')
-                ->get();
-
-            $gamesByRound = Game::where('event_id', $selectedEventId)
-                ->with('homeTeam', 'awayTeam', 'result')
-                ->orderBy('round')
-                ->orderBy('id')
-                ->get()
-                ->groupBy('round')
-                ->map(fn ($games) => [
-                    'round' => $games->first()->round,
-                    'games' => $games->values(),
-                ])
-                ->values();
-        }
+        $sports = $matches->pluck('game.sport')->unique('id')->values();
 
         return Inertia::render('Coach/Standings', [
-            'events' => $events,
-            'selectedEvent' => $selectedEvent,
-            'standings' => $standings,
-            'gamesByRound' => $gamesByRound,
-            'filters' => ['event_id' => $selectedEventId],
+            'matches' => $matches,
+            'sports' => $sports,
         ]);
     }
 }

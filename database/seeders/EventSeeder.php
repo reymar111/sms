@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Event;
+use App\Models\Game;
 use App\Models\SchoolYear;
 use App\Models\Sport;
 use App\Models\Team;
@@ -25,12 +25,11 @@ class EventSeeder extends Seeder
         $teams = Team::with('sport')->get();
         if ($teams->isEmpty()) return;
 
-        // Define 10 events with mixed statuses
-        $eventData = [
-            // Upcoming Events (3)
+        // Define 10 games with mixed statuses
+        $gameData = [
+            // Upcoming Games (3)
             [
                 'name' => 'Basketball Championship 2026',
-                'format' => 'single_elimination',
                 'status' => 'upcoming',
                 'start_date' => now()->addDays(30)->toDateString(),
                 'end_date' => now()->addDays(35)->toDateString(),
@@ -39,7 +38,6 @@ class EventSeeder extends Seeder
             ],
             [
                 'name' => 'Volleyball Tournament Spring',
-                'format' => 'round_robin',
                 'status' => 'upcoming',
                 'start_date' => now()->addDays(45)->toDateString(),
                 'end_date' => now()->addDays(52)->toDateString(),
@@ -48,7 +46,6 @@ class EventSeeder extends Seeder
             ],
             [
                 'name' => 'Badminton',
-                'format' => 'single_elimination',
                 'status' => 'upcoming',
                 'start_date' => now()->addDays(60)->toDateString(),
                 'end_date' => now()->addDays(67)->toDateString(),
@@ -57,7 +54,6 @@ class EventSeeder extends Seeder
             ],
             [
                 'name' => 'Basketball Invitational',
-                'format' => 'round_robin',
                 'status' => 'upcoming',
                 'start_date' => now()->addDays(75)->toDateString(),
                 'end_date' => now()->addDays(82)->toDateString(),
@@ -65,10 +61,9 @@ class EventSeeder extends Seeder
                 'sport_name' => 'Basketball',
             ],
 
-            // Ongoing Events (3)
+            // Ongoing Games (3)
             [
                 'name' => 'Volleyball League March',
-                'format' => 'round_robin',
                 'status' => 'ongoing',
                 'start_date' => now()->subDays(5)->toDateString(),
                 'end_date' => now()->addDays(10)->toDateString(),
@@ -77,7 +72,6 @@ class EventSeeder extends Seeder
             ],
             [
                 'name' => 'Badminton Open Tournament',
-                'format' => 'single_elimination',
                 'status' => 'ongoing',
                 'start_date' => now()->subDays(10)->toDateString(),
                 'end_date' => now()->addDays(5)->toDateString(),
@@ -86,7 +80,6 @@ class EventSeeder extends Seeder
             ],
             [
                 'name' => 'Basketball Friendly',
-                'format' => 'round_robin',
                 'status' => 'ongoing',
                 'start_date' => now()->subDays(3)->toDateString(),
                 'end_date' => now()->addDays(12)->toDateString(),
@@ -94,10 +87,9 @@ class EventSeeder extends Seeder
                 'sport_name' => 'Basketball',
             ],
 
-            // Completed Events (3)
+            // Completed Games (3)
             [
                 'name' => 'Inter-Department Basketball',
-                'format' => 'single_elimination',
                 'status' => 'completed',
                 'start_date' => now()->subDays(60)->toDateString(),
                 'end_date' => now()->subDays(55)->toDateString(),
@@ -106,7 +98,6 @@ class EventSeeder extends Seeder
             ],
             [
                 'name' => 'Volleyball Championship 2025',
-                'format' => 'round_robin',
                 'status' => 'completed',
                 'start_date' => now()->subDays(45)->toDateString(),
                 'end_date' => now()->subDays(38)->toDateString(),
@@ -115,7 +106,6 @@ class EventSeeder extends Seeder
             ],
             [
                 'name' => 'Badminton Winter Cup',
-                'format' => 'single_elimination',
                 'status' => 'completed',
                 'start_date' => now()->subDays(30)->toDateString(),
                 'end_date' => now()->subDays(25)->toDateString(),
@@ -124,27 +114,26 @@ class EventSeeder extends Seeder
             ],
         ];
 
-        // Create events
-        foreach ($eventData as $event) {
-            $sport = $sports->firstWhere('name', $event['sport_name']);
+        // Create games
+        foreach ($gameData as $gameItem) {
+            $sport = $sports->firstWhere('name', $gameItem['sport_name']);
             if (!$sport) continue;
 
-            $createdEvent = Event::create([
-                'name' => $event['name'],
+            $createdGame = Game::create([
+                'name' => $gameItem['name'],
                 'sport_id' => $sport->id,
-                'format' => $event['format'],
-                'start_date' => $event['start_date'],
-                'end_date' => $event['end_date'],
-                'venue' => $event['venue'],
-                'status' => $event['status'],
+                'start_date' => $gameItem['start_date'],
+                'end_date' => $gameItem['end_date'],
+                'venue' => $gameItem['venue'],
+                'status' => $gameItem['status'],
                 'created_by' => $admin->id,
                 'school_year_id' => $activeSchoolYear->id,
             ]);
 
-            // Assign winner for completed events
-            if ($event['status'] === 'completed') {
+            // Assign winner for completed games
+            if ($gameItem['status'] === 'completed') {
                 $teamWithSport = $teams->where('sport_id', $sport->id)->random();
-                $createdEvent->update([
+                $createdGame->update([
                     'winner_team_id' => $teamWithSport->id,
                     'winner_declared_at' => now()->subDays(rand(1, 5)),
                 ]);

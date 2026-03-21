@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Athlete;
-use App\Models\Event;
+use App\Models\Game;
 use App\Models\Program;
 use App\Models\Standing;
 use App\Models\Team;
@@ -15,9 +15,6 @@ use Inertia\Response;
 
 class PublicController extends Controller
 {
-    /**
-     * Home page with announcements, ongoing events, and statistics.
-     */
     public function home(): Response
     {
         $today = now()->toDateString();
@@ -25,7 +22,7 @@ class PublicController extends Controller
         return inertia('Public/Home', [
             'latestAnnouncements' => Announcement::latest('published_at')
                 ->take(3)->get(),
-            'ongoingEvents' => Event::with([
+            'ongoingGames' => Game::with([
                 'sport' => fn($q) => $q->select('id', 'name'),
                 'standings' => fn($q) => $q->with(['team' => fn($t) => $t->select('id', 'name')]),
             ])
@@ -40,19 +37,16 @@ class PublicController extends Controller
             'stats' => [
                 'totalAthletes' => Athlete::count(),
                 'totalTeams' => Team::count(),
-                'activeEvents' => Event::whereIn('status', ['upcoming', 'ongoing'])->count(),
+                'activeGames' => Game::whereIn('status', ['upcoming', 'ongoing'])->count(),
             ],
         ]);
     }
 
-    /**
-     * Schedule page with all games grouped by event.
-     */
     public function schedule(): Response
     {
-        $events = Event::with([
+        $games = Game::with([
             'sport' => fn($q) => $q->select('id', 'name'),
-            'games' => function ($q) {
+            'matches' => function ($q) {
                 $q->with('homeTeam', 'awayTeam', 'result')
                     ->orderBy('round')
                     ->orderBy('scheduled_at');
@@ -63,69 +57,59 @@ class PublicController extends Controller
             ->get();
 
         return inertia('Public/Schedule', [
-            'events' => $events,
+            'games' => $games,
         ]);
     }
 
-    /**
-     * Leaderboard page with cumulative standings grouped by program.
-     */
     public function standings(): Response
     {
-        // Get all programs with their departments
         $programs = Program::with('department')
-            ->orderBy('department_id')
-            ->orderBy('name')
             ->get();
 
-        // Build leaderboards per program
-        $leaderboardsByProgram = [];
+        $programLeaderboard = [];
 
         foreach ($programs as $program) {
-            // Get all athletes in this program
             $athleteIds = Athlete::where('program_id', $program->id)
                 ->pluck('id');
 
             if ($athleteIds->isEmpty()) {
-                continue; // Skip program with no athletes
+                continue;
             }
 
-            // Get all teams with athletes from this program
             $teamIds = DB::table('team_athletes')
                 ->whereIn('athlete_id', $athleteIds)
                 ->distinct()
                 ->pluck('team_id');
 
             if ($teamIds->isEmpty()) {
-                continue; // Skip program with no teams
+                continue;
             }
 
-            // Calculate cumulative standings for each team
-            $cumulativeStandings = Standing::whereIn('team_id', $teamIds)
-                ->with(['team' => fn($q) => $q->select('id', 'name')])
-                ->selectRaw('team_id, SUM(points) as total_points, SUM(wins) as total_wins, SUM(losses) as total_losses, SUM(draws) as total_draws, SUM(played) as total_played, SUM(goals_for) as total_goals_for, SUM(goals_against) as total_goals_against')
-                ->groupBy('team_id')
-                ->orderByDesc('total_points')
-                ->orderByRaw('(SUM(goals_for) - SUM(goals_against)) DESC')
-                ->orderByRaw('SUM(goals_for) DESC')
-                ->get();
+            $stats = Standing::whereIn('team_id', $teamIds)
+                ->selectRaw('SUM(wins) as total_wins, SUM(losses) as total_losses, SUM(draws) as total_draws, SUM(played) as total_played')
+                ->first();
 
-            if ($cumulativeStandings->isNotEmpty()) {
-                $leaderboardsByProgram[] = [
-                    'program' => $program,
-                    'standings' => $cumulativeStandings,
-                ];
-            }
+            $programLeaderboard[] = [
+                'id' => $program->id,
+                'name' => $program->name,
+                'department' => $program->department,
+                'total_wins' => $stats->total_wins ?? 0,
+                'total_losses' => $stats->total_losses ?? 0,
+                'total_draws' => $stats->total_draws ?? 0,
+                'total_played' => $stats->total_played ?? 0,
+            ];
         }
 
+        // Sort by total_wins descending
+        usort($programLeaderboard, function ($a, $b) {
+            return $b['total_wins'] <=> $a['total_wins'];
+        });
+
         return inertia('Public/Standings', [
-            'leaderboardsByProgram' => $leaderboardsByProgram,
+            'programLeaderboard' => $programLeaderboard,
         ]);
     }
 
-    /**
-     * Teams list page with athletes per team.
-     */
     public function teams(): Response
     {
         $teams = Team::with([
@@ -142,9 +126,6 @@ class PublicController extends Controller
         ]);
     }
 
-    /**
-     * Team detail page with roster.
-     */
     public function teamShow(Team $team): Response
     {
         $team->load([

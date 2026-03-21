@@ -17,7 +17,7 @@ const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
 
 const props = defineProps<{
-  event: {
+  game: {
     id: number
     name: string
     start_date: string
@@ -25,7 +25,7 @@ const props = defineProps<{
     venue: string
   }
   teams: Array<any>
-  hasGames: boolean
+  hasMatches: boolean
 }>()
 
 const form = useForm({
@@ -50,7 +50,7 @@ const confirmSubmit = () => {
     const submitForm = useForm({
       teams: filteredTeams,
     })
-    submitForm.post(route('admin.events.generateSchedule', props.event.id))
+    submitForm.post(route('admin.games.generateSchedule', props.game.id))
   }
 }
 </script>
@@ -61,17 +61,17 @@ const confirmSubmit = () => {
   <div class="space-y-6">
     <div class="flex items-center justify-between">
       <h1 class="text-3xl font-bold text-gray-900">Enroll Teams</h1>
-      <Link :href="route('admin.events.index')" class="text-blue-600 hover:text-blue-900">
+      <Link :href="route('admin.games.index')" class="text-blue-600 hover:text-blue-900">
         ← Back
       </Link>
     </div>
 
     <!-- Event Info -->
     <div class="bg-white p-6 shadow sm:rounded-lg">
-      <h2 class="mb-4 text-lg font-semibold text-gray-900">{{ props.event.name }}</h2>
+      <h2 class="mb-4 text-lg font-semibold text-gray-900">{{ props.game.name }}</h2>
       <div class="space-y-2 text-sm text-gray-600">
-        <div>Dates: {{ props.event.start_date }} to {{ props.event.end_date }}</div>
-        <div>Venue: {{ props.event.venue }}</div>
+        <div>Dates: {{ props.game.start_date }} to {{ props.game.end_date }}</div>
+        <div>Venue: {{ props.game.venue }}</div>
       </div>
     </div>
 
@@ -79,8 +79,8 @@ const confirmSubmit = () => {
     <div class="bg-white p-6 shadow sm:rounded-lg">
       <h2 class="mb-4 text-lg font-semibold text-gray-900">Select 2 Teams</h2>
 
-      <div v-if="hasGames" class="rounded-md bg-amber-50 p-4 text-sm text-amber-800">
-        Schedule already generated for this event. You can view the schedule on the event page.
+      <div v-if="hasMatches" class="rounded-md bg-amber-50 p-4 text-sm text-amber-800">
+        Schedule already generated for this game. You can view the schedule on the game page.
       </div>
 
       <div v-else class="space-y-4">

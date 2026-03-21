@@ -52,7 +52,7 @@ const props = defineProps<{
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard label="Total Athletes" :value="totalAthletes" icon="👥" />
       <StatCard label="Total Teams" :value="totalTeams" icon="🏆" />
-      <StatCard label="Total Events" :value="totalEvents" icon="📅" />
+      <StatCard label="Total Games" :value="totalEvents" icon="📅" />
       <StatCard label="Games Played" :value="totalGamesPlayed" icon="🎮" />
     </div>
 
@@ -82,8 +82,8 @@ const props = defineProps<{
         <Link :href="route('admin.athletes.index')" class="rounded-lg bg-blue-50 p-4 text-center hover:bg-blue-100">
           <p class="text-sm font-medium text-blue-900">Manage Athletes</p>
         </Link>
-        <Link :href="route('admin.events.index')" class="rounded-lg bg-green-50 p-4 text-center hover:bg-green-100">
-          <p class="text-sm font-medium text-green-900">View Events</p>
+        <Link :href="route('admin.games.index')" class="rounded-lg bg-green-50 p-4 text-center hover:bg-green-100">
+          <p class="text-sm font-medium text-green-900">View Games</p>
         </Link>
         <Link :href="route('admin.equipment.index')" class="rounded-lg bg-orange-50 p-4 text-center hover:bg-orange-100">
           <p class="text-sm font-medium text-orange-900">Equipment Inventory</p>

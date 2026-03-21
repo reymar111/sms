@@ -8,7 +8,7 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import EventCard from '@/Components/Events/EventCard.vue'
+import GameCard from '@/Components/Games/GameCard.vue'
 import AnnouncementCard from '@/Components/AnnouncementCard.vue'
 import PublicStatsBar from '@/Components/PublicStatsBar.vue'
 
@@ -24,7 +24,7 @@ defineProps<{
     body: string
     published_at: string
   }>
-  ongoingEvents: Array<{
+  ongoingGames: Array<{
     id: number
     name: string
     format: string
@@ -47,7 +47,7 @@ defineProps<{
   stats: {
     totalAthletes: number
     totalTeams: number
-    activeEvents: number
+    activeGames: number
   }
 }>()
 </script>
@@ -72,16 +72,16 @@ defineProps<{
       </div>
     </div>
 
-    <!-- Two Column Section: Ongoing Events & Latest Announcements -->
+    <!-- Two Column Section: Ongoing Games & Latest Announcements -->
     <div class="mb-12 grid gap-12 lg:grid-cols-2">
-      <!-- Ongoing Events Column -->
+      <!-- Ongoing Games Column -->
       <div>
-        <h2 class="mb-6 text-2xl font-bold text-gray-900">Ongoing Events</h2>
-        <div v-if="ongoingEvents.length > 0" class="space-y-4">
-          <EventCard v-for="event in ongoingEvents" :key="event.id" :event="event" />
+        <h2 class="mb-6 text-2xl font-bold text-gray-900">Ongoing Games</h2>
+        <div v-if="ongoingGames.length > 0" class="space-y-4">
+          <GameCard v-for="game in ongoingGames" :key="game.id" :game="game" />
         </div>
         <div v-else class="rounded-lg bg-gray-50 p-8 text-center text-gray-600">
-          <p>No events currently ongoing</p>
+          <p>No games currently ongoing</p>
         </div>
       </div>
 
@@ -107,7 +107,7 @@ defineProps<{
     <PublicStatsBar
       :total-athletes="stats.totalAthletes"
       :total-teams="stats.totalTeams"
-      :active-events="stats.activeEvents"
+      :active-games="stats.activeGames"
     />
   </div>
 </template>

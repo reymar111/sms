@@ -23,9 +23,9 @@ const props = defineProps<{
   }>
   totalAthletes: number
   totalTeams: number
-  upcomingGames: Array<any>
+  upcomingMatches: Array<any>
   recentResults: Array<any>
-  activeEvents: Array<{
+  activeGames: Array<{
     id: number
     name: string
     status: string
@@ -52,7 +52,7 @@ const formatDate = (date: string | null) => {
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <StatCard label="My Teams" :value="totalTeams" />
       <StatCard label="Total Athletes" :value="totalAthletes" />
-      <StatCard label="Active Events" :value="activeEvents.length" />
+      <StatCard label="Active Games" :value="activeGames.length" />
     </div>
 
     <!-- My Teams -->
@@ -84,24 +84,24 @@ const formatDate = (date: string | null) => {
       </div>
     </div>
 
-    <!-- Upcoming Games -->
+    <!-- Upcoming Matches -->
     <div class="bg-white p-6 shadow sm:rounded-lg">
-      <h2 class="mb-4 text-lg font-semibold text-gray-900">Upcoming Games</h2>
+      <h2 class="mb-4 text-lg font-semibold text-gray-900">Upcoming Matches</h2>
 
-      <div v-if="upcomingGames.length === 0" class="py-6 text-center text-sm text-gray-500">
-        No upcoming games scheduled.
+      <div v-if="upcomingMatches.length === 0" class="py-6 text-center text-sm text-gray-500">
+        No upcoming matches scheduled.
       </div>
 
       <div v-else class="space-y-3">
-        <div v-for="game in upcomingGames" :key="game.id" class="flex items-center justify-between rounded-lg border border-gray-200 p-4">
+        <div v-for="match in upcomingMatches" :key="match.id" class="flex items-center justify-between rounded-lg border border-gray-200 p-4">
           <div class="flex-1">
             <p class="text-sm font-medium text-gray-900">
-              {{ game.home_team?.name || 'TBD' }} vs {{ game.away_team?.name || 'TBD' }}
+              {{ match.home_team?.name || 'TBD' }} vs {{ match.away_team?.name || 'TBD' }}
             </p>
-            <p class="text-xs text-gray-500">{{ game.event?.name }}</p>
+            <p class="text-xs text-gray-500">{{ match.event?.name }}</p>
           </div>
           <div class="text-right">
-            <p class="text-sm text-gray-600">{{ formatDate(game.scheduled_at) }}</p>
+            <p class="text-sm text-gray-600">{{ formatDate(match.scheduled_at) }}</p>
             <span class="inline-flex rounded-full bg-yellow-100 px-2 py-1 text-xs font-medium text-yellow-800">Upcoming</span>
           </div>
         </div>
@@ -113,18 +113,18 @@ const formatDate = (date: string | null) => {
       <h2 class="mb-4 text-lg font-semibold text-gray-900">Recent Results</h2>
 
       <div v-if="recentResults.length === 0" class="py-6 text-center text-sm text-gray-500">
-        No completed games yet.
+        No completed matches yet.
       </div>
 
       <div v-else class="space-y-3">
-        <div v-for="game in recentResults" :key="game.id" class="flex items-center justify-between rounded-lg border border-gray-200 p-4">
+        <div v-for="match in recentResults" :key="match.id" class="flex items-center justify-between rounded-lg border border-gray-200 p-4">
           <div class="flex-1">
             <p class="text-sm font-medium text-gray-900">
-              {{ game.home_team?.name || 'TBD' }}
-              <span v-if="game.result" class="mx-2 font-bold">{{ game.result.score_home }} - {{ game.result.score_away }}</span>
-              {{ game.away_team?.name || 'TBD' }}
+              {{ match.home_team?.name || 'TBD' }}
+              <span v-if="match.result" class="mx-2 font-bold">{{ match.result.score_home }} - {{ match.result.score_away }}</span>
+              {{ match.away_team?.name || 'TBD' }}
             </p>
-            <p class="text-xs text-gray-500">{{ game.event?.name }}</p>
+            <p class="text-xs text-gray-500">{{ match.event?.name }}</p>
           </div>
           <span class="inline-flex rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800">Completed</span>
         </div>

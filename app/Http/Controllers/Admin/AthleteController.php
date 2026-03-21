@@ -74,10 +74,8 @@ class AthleteController extends Controller
 
         $athlete = Athlete::create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
             'program_id' => $validated['program_id'],
             'year_level' => $validated['year_level'],
-            'status' => $validated['status'] ?? 'pending',
             'photo' => $photoPath,
             'school_year_id' => $schoolYearId,
         ]);
@@ -131,10 +129,8 @@ class AthleteController extends Controller
 
         $athlete->update([
             'name' => $validated['name'],
-            'email' => $validated['email'],
             'program_id' => $validated['program_id'],
             'year_level' => $validated['year_level'],
-            'status' => $validated['status'] ?? $athlete->status,
             'photo' => $photoPath,
             'school_year_id' => $schoolYearId,
         ]);
@@ -145,20 +141,6 @@ class AthleteController extends Controller
         }
 
         return redirect()->route('admin.athletes.index')->with('success', 'Athlete updated successfully.');
-    }
-
-    public function approve(Athlete $athlete): RedirectResponse
-    {
-        $athlete->update(['status' => 'approved']);
-
-        return redirect()->route('admin.athletes.show', $athlete)->with('success', 'Athlete approved.');
-    }
-
-    public function reject(Athlete $athlete): RedirectResponse
-    {
-        $athlete->update(['status' => 'rejected']);
-
-        return redirect()->route('admin.athletes.show', $athlete)->with('success', 'Athlete rejected.');
     }
 
     public function destroy(Athlete $athlete): RedirectResponse

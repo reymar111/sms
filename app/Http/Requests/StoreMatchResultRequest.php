@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreGameResultRequest extends FormRequest
+class StoreMatchResultRequest extends FormRequest
 {
     public function authorize(): bool
     {

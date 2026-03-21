@@ -15,7 +15,7 @@ const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
 
 const props = defineProps<{
-  event: {
+  game: {
     id: number
     name: string
     sport: { name: string }
@@ -27,11 +27,11 @@ const props = defineProps<{
 }>()
 
 const form = useForm({
-  winner_team_id: props.event.winner_team_id || '',
+  winner_team_id: props.game.winner_team_id || '',
 })
 
 const submit = () => {
-  form.post(route('admin.events.winner', props.event.id), {
+  form.post(route('admin.games.winner', props.game.id), {
     onSuccess: () => {
       form.reset()
     },
@@ -48,36 +48,36 @@ const confirmAsWinner = () => {
 const clearWinner = () => {
   if (confirm('Are you sure you want to clear the declared winner?')) {
     const clearForm = useForm({})
-    clearForm.delete(route('admin.events.winner', props.event.id))
+    clearForm.delete(route('admin.games.winner', props.game.id))
   }
 }
 </script>
 
 <template>
-  <Head title="Declare Event Winner" />
+  <Head title="Declare Game Winner" />
 
   <div class="space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-gray-900">Declare Event Winner</h1>
-      <Link :href="route('admin.events.show', event.id)" class="text-blue-600 hover:text-blue-900">
-        ← Back to Event
+      <h1 class="text-3xl font-bold text-gray-900">Declare Game Winner</h1>
+      <Link :href="route('admin.games.show', game.id)" class="text-blue-600 hover:text-blue-900">
+        ← Back to Game
       </Link>
     </div>
 
-    <!-- Event Info -->
+    <!-- Game Info -->
     <div class="bg-white p-6 shadow sm:rounded-lg">
-      <h2 class="mb-4 text-lg font-semibold text-gray-900">Event: {{ event.name }}</h2>
-      <p class="text-gray-600">{{ event.sport.name }}</p>
+      <h2 class="mb-4 text-lg font-semibold text-gray-900">Game: {{ game.name }}</h2>
+      <p class="text-gray-600">{{ game.sport.name }}</p>
     </div>
 
     <!-- Current Winner (if declared) -->
-    <div v-if="event.winner_team_id" class="bg-green-50 border border-green-200 rounded-lg p-6">
+    <div v-if="game.winner_team_id" class="bg-green-50 border border-green-200 rounded-lg p-6">
       <h3 class="mb-2 text-lg font-semibold text-green-900">Current Winner</h3>
       <p class="mb-4 text-green-700">
-        <strong>{{ teams.find((t: any) => t.id === event.winner_team_id)?.name }}</strong>
+        <strong>{{ teams.find((t: any) => t.id === game.winner_team_id)?.name }}</strong>
       </p>
-      <p v-if="event.winner_declared_at" class="text-sm text-green-600">
-        Declared at: {{ new Date(event.winner_declared_at).toLocaleString() }}
+      <p v-if="game.winner_declared_at" class="text-sm text-green-600">
+        Declared at: {{ new Date(game.winner_declared_at).toLocaleString() }}
       </p>
       <button @click="clearWinner" type="button" class="mt-4 rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
         Change Winner
@@ -145,7 +145,7 @@ const clearWinner = () => {
           >
             {{ form.processing ? 'Declaring...' : 'Override & Declare Winner' }}
           </button>
-          <Link :href="route('admin.events.show', event.id)" class="rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-300">
+          <Link :href="route('admin.games.show', game.id)" class="rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-300">
             Cancel
           </Link>
         </div>

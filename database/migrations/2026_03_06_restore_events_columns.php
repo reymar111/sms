@@ -8,15 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('events', function (Blueprint $table) {
-            // Add back the format and status columns if they don't exist
-            if (!Schema::hasColumn('events', 'format')) {
+        Schema::table('games', function (Blueprint $table) {
+            if (!Schema::hasColumn('games', 'format')) {
                 $table->enum('format', ['single_elimination', 'round_robin'])
                     ->default('single_elimination')
                     ->after('sport_id');
             }
-            
-            if (!Schema::hasColumn('events', 'status')) {
+
+            if (!Schema::hasColumn('games', 'status')) {
                 $table->enum('status', ['upcoming', 'ongoing', 'completed'])
                     ->default('upcoming')
                     ->after('venue');
@@ -26,11 +25,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('events', function (Blueprint $table) {
-            if (Schema::hasColumn('events', 'format')) {
+        Schema::table('games', function (Blueprint $table) {
+            if (Schema::hasColumn('games', 'format')) {
                 $table->dropColumn('format');
             }
-            if (Schema::hasColumn('events', 'status')) {
+            if (Schema::hasColumn('games', 'status')) {
                 $table->dropColumn('status');
             }
         });

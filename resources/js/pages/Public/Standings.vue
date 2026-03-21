@@ -9,65 +9,54 @@ export default {
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
 
-
 defineProps<{
-  leaderboardsByProgram: Array<{
-    program: {
+  programLeaderboard: Array<{
+    id: number
+    name: string
+    department: {
       id: number
       name: string
-      department_id: number
-      department: {
-        id: number
-        name: string
-      }
     }
-    standings: Array<{
-      team_id: number
-      total_points: number
-      total_wins: number
-      total_losses: number
-      total_draws: number
-      total_played: number
-      total_goals_for: number
-      total_goals_against: number
-      team: {
-        id: number
-        name: string
-      }
-    }>
+    total_wins: number
+    total_losses: number
+    total_draws: number
+    total_played: number
   }>
 }>()
 </script>
 
 <template>
-  <Head title="Standings" />
+  <Head title="Leaderboard" />
 
   <div class="space-y-6">
     <!-- Header -->
     <div>
       <h1 class="text-3xl font-bold text-gray-900">Leaderboard</h1>
-      <p class="mt-2 text-gray-600">Cumulative rankings across all events</p>
+      <p class="mt-2 text-gray-600">Programs ranked by total tournament wins across all sports</p>
     </div>
 
-    <!-- Program Leaderboards -->
-    <div v-if="leaderboardsByProgram.length > 0" class="space-y-8">
-      <div v-for="leaderboard in leaderboardsByProgram" :key="leaderboard.program.id" class="bg-white shadow sm:rounded-lg overflow-hidden">
-        <!-- Program Header -->
-        <div class="p-6 border-b border-gray-200">
-          <h2 class="text-lg font-semibold text-gray-900">{{ leaderboard.program.department.name }}</h2>
-          <p class="mt-1 text-sm text-gray-600">{{ leaderboard.program.name }}</p>
-        </div>
-
-        <!-- Leaderboard -->
-        <div class="divide-y">
-          <div v-for="(standing, index) in leaderboard.standings" :key="standing.team.id"
-               :class="[
-                 'p-6 flex items-center justify-between hover:bg-gray-50 transition',
-                 index === 0 ? 'bg-yellow-50' : index === 1 ? 'bg-gray-50' : index === 2 ? 'bg-orange-50' : 'bg-white'
-               ]">
-            <!-- Rank & Team Info -->
-            <div class="flex items-center gap-4 flex-1">
-              <div class="flex items-center justify-center w-12 h-12 rounded-full font-bold text-lg"
+    <!-- Leaderboard Table -->
+    <div v-if="programLeaderboard.length > 0" class="bg-white shadow sm:rounded-lg overflow-x-auto">
+      <table class="w-full text-left">
+        <thead class="border-b border-gray-200 bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-sm font-semibold text-gray-900">#</th>
+            <th class="px-6 py-3 text-sm font-semibold text-gray-900">Program</th>
+            <th class="px-6 py-3 text-sm font-semibold text-gray-900">Department</th>
+            <th class="px-6 py-3 text-sm font-semibold text-gray-900">Wins</th>
+            <th class="px-6 py-3 text-sm font-semibold text-gray-900">Losses</th>
+            <th class="px-6 py-3 text-sm font-semibold text-gray-900">Draws</th>
+            <th class="px-6 py-3 text-sm font-semibold text-gray-900">Games Played</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <tr v-for="(program, index) in programLeaderboard" :key="program.id"
+              :class="[
+                'hover:bg-gray-50 transition',
+                index === 0 ? 'bg-yellow-50' : index === 1 ? 'bg-gray-50' : index === 2 ? 'bg-orange-50' : 'bg-white'
+              ]">
+            <td class="px-6 py-4">
+              <div class="flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm"
                    :class="[
                      index === 0 ? 'bg-yellow-400 text-white' :
                      index === 1 ? 'bg-gray-400 text-white' :
@@ -76,20 +65,16 @@ defineProps<{
                    ]">
                 {{ index + 1 }}
               </div>
-              <div class="flex-1">
-                <h3 class="font-semibold text-gray-900">{{ standing.team.name }}</h3>
-                <p class="text-sm text-gray-600">{{ standing.total_played }} games played</p>
-              </div>
-            </div>
-
-            <!-- Stats -->
-            <div class="text-center">
-              <p class="text-xs text-gray-600 uppercase font-semibold">Wins</p>
-              <p class="text-2xl font-bold text-blue-600">{{ standing.total_wins }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
+            </td>
+            <td class="px-6 py-4 font-semibold text-gray-900">{{ program.name }}</td>
+            <td class="px-6 py-4 text-gray-600">{{ program.department.name }}</td>
+            <td class="px-6 py-4 font-bold text-blue-600">{{ program.total_wins }}</td>
+            <td class="px-6 py-4 text-gray-600">{{ program.total_losses }}</td>
+            <td class="px-6 py-4 text-gray-600">{{ program.total_draws }}</td>
+            <td class="px-6 py-4 text-gray-600">{{ program.total_played }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <!-- Empty State -->

@@ -2,25 +2,25 @@
 
 namespace App\Services;
 
-use App\Models\Event;
 use App\Models\Game;
+use App\Models\GameMatch;
 use App\Models\Standing;
 use Illuminate\Support\Facades\DB;
 
 class StandingsService
 {
-    public function recalculate(Event $event): void
+    public function recalculate(Game $game): void
     {
-        DB::transaction(function () use ($event) {
-            // Reset standings for this event
-            Standing::where('event_id', $event->id)->delete();
+        DB::transaction(function () use ($game) {
+            // Reset standings for this game
+            Standing::where('game_id', $game->id)->delete();
 
-            // Get all teams that participated in this event
-            $teamIds = $event->games()
+            // Get all teams that participated in this game
+            $teamIds = $game->matches()
                 ->whereNotNull('team_home_id')
                 ->orWhereNotNull('team_away_id')
                 ->pluck('team_home_id')
-                ->merge($event->games()->pluck('team_away_id'))
+                ->merge($game->matches()->pluck('team_away_id'))
                 ->filter()
                 ->unique()
                 ->values();
@@ -29,7 +29,7 @@ class StandingsService
             $standings = [];
             foreach ($teamIds as $teamId) {
                 $standings[$teamId] = [
-                    'event_id' => $event->id,
+                    'game_id' => $game->id,
                     'team_id' => $teamId,
                     'played' => 0,
                     'wins' => 0,
@@ -41,21 +41,21 @@ class StandingsService
                 ];
             }
 
-            // Get all completed games with results
-            $completedGames = $event->games()
+            // Get all completed matches with results
+            $completedMatches = $game->matches()
                 ->where('status', 'completed')
                 ->with('result')
                 ->get();
 
-            foreach ($completedGames as $game) {
-                if (!$game->result) {
+            foreach ($completedMatches as $match) {
+                if (!$match->result) {
                     continue;
                 }
 
-                $homeTeamId = $game->team_home_id;
-                $awayTeamId = $game->team_away_id;
-                $scoreHome = $game->result->score_home;
-                $scoreAway = $game->result->score_away;
+                $homeTeamId = $match->team_home_id;
+                $awayTeamId = $match->team_away_id;
+                $scoreHome = $match->result->score_home;
+                $scoreAway = $match->result->score_away;
 
                 // Update home team
                 if ($homeTeamId && isset($standings[$homeTeamId])) {
@@ -95,52 +95,48 @@ class StandingsService
             // Upsert all standings
             foreach ($standings as $standing) {
                 Standing::updateOrCreate(
-                    ['event_id' => $standing['event_id'], 'team_id' => $standing['team_id']],
+                    ['game_id' => $standing['game_id'], 'team_id' => $standing['team_id']],
                     $standing
                 );
             }
         });
     }
 
-    public function advanceWinner(Game $game): void
+    public function advanceWinner(GameMatch $match): void
     {
-        // Only for single elimination bracket
-        if ($game->event->format !== 'single_elimination') {
+        // Only advance if match has a winner
+        if (!$match->result || !$match->result->winner_team_id) {
             return;
         }
 
-        if (!$game->result || !$game->result->winner_team_id) {
-            return;
-        }
-
-        DB::transaction(function () use ($game) {
-            // Get all games for this event, sorted by round and id
-            $allGames = $game->event->games()
+        DB::transaction(function () use ($match) {
+            // Get all matches for this game, sorted by round and id
+            $allMatches = $match->game->matches()
                 ->orderBy('round', 'asc')
                 ->orderBy('id', 'asc')
                 ->get();
 
-            // Find current game's index within its round
-            $roundGames = $allGames->filter(fn ($g) => $g->round === $game->round);
-            $gameIndexInRound = $roundGames->search(fn ($g) => $g->id === $game->id);
+            // Find current match's index within its round
+            $roundMatches = $allMatches->filter(fn ($m) => $m->round === $match->round);
+            $matchIndexInRound = $roundMatches->search(fn ($m) => $m->id === $match->id);
 
-            if ($gameIndexInRound === false) {
+            if ($matchIndexInRound === false) {
                 return;
             }
 
             // Calculate target round and position
-            $targetRound = $game->round + 1;
-            $targetPosition = intval($gameIndexInRound / 2);
-            $isAwaySlot = $gameIndexInRound % 2 === 1;
+            $targetRound = $match->round + 1;
+            $targetPosition = intval($matchIndexInRound / 2);
+            $isAwaySlot = $matchIndexInRound % 2 === 1;
 
-            // Find or create the next round game at this position
-            $nextRoundGames = $allGames->filter(fn ($g) => $g->round === $targetRound);
-            $nextGame = $nextRoundGames->get($targetPosition);
+            // Find or create the next round match at this position
+            $nextRoundMatches = $allMatches->filter(fn ($m) => $m->round === $targetRound);
+            $nextMatch = $nextRoundMatches->get($targetPosition);
 
-            if (!$nextGame) {
-                // Create the next round game
-                $nextGame = Game::create([
-                    'event_id' => $game->event_id,
+            if (!$nextMatch) {
+                // Create the next round match
+                $nextMatch = GameMatch::create([
+                    'game_id' => $match->game_id,
                     'team_home_id' => null,
                     'team_away_id' => null,
                     'round' => $targetRound,
@@ -150,14 +146,14 @@ class StandingsService
 
             // Assign winner to the appropriate slot
             if ($isAwaySlot) {
-                $nextGame->update(['team_away_id' => $game->result->winner_team_id]);
+                $nextMatch->update(['team_away_id' => $match->result->winner_team_id]);
             } else {
-                $nextGame->update(['team_home_id' => $game->result->winner_team_id]);
+                $nextMatch->update(['team_home_id' => $match->result->winner_team_id]);
             }
 
             // If both slots are filled, set status to scheduled
-            if ($nextGame->team_home_id && $nextGame->team_away_id) {
-                $nextGame->update(['status' => 'scheduled']);
+            if ($nextMatch->team_home_id && $nextMatch->team_away_id) {
+                $nextMatch->update(['status' => 'scheduled']);
             }
         });
     }

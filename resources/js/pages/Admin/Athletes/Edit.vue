@@ -19,10 +19,8 @@ const props = defineProps<{
   athlete: {
     id: number
     name: string
-    email: string
     program_id: number | null
     year_level: string
-    status: string
     photo: string | null
     program: { id: number; name: string; department: { id: number; name: string } } | null
     sports: Array<{ id: number; name: string }>
@@ -33,11 +31,9 @@ const props = defineProps<{
 
 const form = useForm({
   name: props.athlete.name,
-  email: props.athlete.email,
   program_id: props.athlete.program_id?.toString() || '',
   year_level: props.athlete.year_level,
-  status: props.athlete.status,
-  sport_ids: props.athlete.sports.map(s => s.id),
+  sport_ids: props.athlete.sports.map((s: any) => s.id),
   photo: null as File | null,
 })
 
@@ -66,14 +62,6 @@ const submit = () => {
           <div v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</div>
         </div>
 
-        <!-- Email -->
-        <div>
-          <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-          <input id="email" v-model="form.email" type="email"
-            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none" required />
-          <div v-if="form.errors.email" class="mt-1 text-sm text-red-600">{{ form.errors.email }}</div>
-        </div>
-
         <!-- Program / Course -->
         <div>
           <label for="program_id" class="block text-sm font-medium text-gray-700">Program / Course</label>
@@ -97,20 +85,6 @@ const submit = () => {
             <option value="4th">4th Year</option>
           </select>
           <div v-if="form.errors.year_level" class="mt-1 text-sm text-red-600">{{ form.errors.year_level }}</div>
-        </div>
-
-        <!-- Status -->
-        <div>
-          <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
-          <select id="status" v-model="form.status"
-            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none" required>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-            <option value="inactive">Inactive</option>
-            <option value="disqualified">Disqualified</option>
-          </select>
-          <div v-if="form.errors.status" class="mt-1 text-sm text-red-600">{{ form.errors.status }}</div>
         </div>
 
         <!-- Sports (Multi-select) -->

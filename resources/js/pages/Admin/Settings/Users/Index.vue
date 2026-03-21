@@ -184,7 +184,7 @@ const getStatusBadgeClass = (status: string) => {
     </div>
 
     <!-- Pagination -->
-    <div v-if="props.users.links" class="flex items-center justify-between">
+    <div v-if="props.users.links && props.users.meta" class="flex items-center justify-between">
       <div class="text-sm text-gray-600">
         Showing {{ props.users.meta.from }} to {{ props.users.meta.to }} of {{ props.users.meta.total }} users
       </div>

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Athlete;
 use App\Models\Equipment;
-use App\Models\Event;
 use App\Models\Game;
 use App\Models\Sport;
 use App\Exports\AthletesExport;
@@ -22,14 +21,14 @@ class ReportController extends Controller
     {
         $athletes = Athlete::with(['program.department', 'sports', 'teams'])->paginate(20);
         $sports = Sport::all();
-        $events = Event::all();
+        $games = Game::all();
         $equipment = Equipment::with('sport')->get();
 
         return Inertia::render('Admin/Reports/Index', [
             'activeTab' => 'athletes',
             'athletes' => $athletes,
             'sports' => $sports,
-            'events' => $events,
+            'games' => $games,
             'equipment' => $equipment,
             'filters' => [],
         ]);
@@ -54,16 +53,16 @@ class ReportController extends Controller
 
     public function resultsReport(Request $request)
     {
-        $eventId = $request->integer('event_id');
-        $event = Event::find($eventId);
+        $gameId = $request->integer('game_id');
+        $game = Game::find($gameId);
 
-        if (!$event) {
-            $event = Event::first();
+        if (!$game) {
+            $game = Game::first();
         }
 
-        $games = $event ? $event->games()->with(['homeTeam', 'awayTeam', 'result'])->get() : collect();
+        $matches = $game ? $game->matches()->with(['homeTeam', 'awayTeam', 'result'])->get() : collect();
         $sports = Sport::all();
-        $events = Event::all();
+        $games = Game::all();
         $athletes = Athlete::with(['program.department', 'sports'])->paginate(20);
         $equipment = Equipment::with('sport')->get();
 
@@ -71,22 +70,22 @@ class ReportController extends Controller
             'activeTab' => 'results',
             'athletes' => $athletes,
             'sports' => $sports,
-            'events' => $events,
-            'equipment' => $equipment,
-            'selectedEvent' => $event,
             'games' => $games,
+            'equipment' => $equipment,
+            'selectedGame' => $game,
+            'matches' => $matches,
             'filters' => [
-                'event_id' => $eventId,
+                'game_id' => $gameId,
             ],
         ]);
     }
 
-    public function exportResultsPDF(Request $request, Event $event): Response
+    public function exportResultsPDF(Request $request, Game $game): Response
     {
-        $games = $event->games()->with(['homeTeam', 'awayTeam', 'result'])->get();
+        $matches = $game->matches()->with(['homeTeam', 'awayTeam', 'result'])->get();
         $generatedAt = now()->format('Y-m-d H:i:s');
 
-        $pdf = Pdf::loadView('reports.results', compact('event', 'games', 'generatedAt'));
+        $pdf = Pdf::loadView('reports.results', compact('game', 'matches', 'generatedAt'));
         return $pdf->download('results_report.pdf');
     }
 
@@ -100,14 +99,14 @@ class ReportController extends Controller
 
         $equipment = $query->get();
         $sports = Sport::all();
-        $events = Event::all();
+        $games = Game::all();
         $athletes = Athlete::with(['program.department', 'sports'])->paginate(20);
 
         return Inertia::render('Admin/Reports/Index', [
             'activeTab' => 'equipment',
             'athletes' => $athletes,
             'sports' => $sports,
-            'events' => $events,
+            'games' => $games,
             'equipment' => $equipment,
             'filters' => [
                 'condition' => $request->string('condition'),

@@ -28,20 +28,20 @@
                 <th>Name</th>
                 <th>Email</th>
                 <th>Department</th>
+                <th>Program</th>
                 <th>Year Level</th>
-                <th>Sport</th>
-                <th>Status</th>
+                <th>Sports</th>
             </tr>
         </thead>
         <tbody>
             @forelse($athletes as $athlete)
                 <tr>
-                    <td>{{ $athlete->user->name }}</td>
-                    <td>{{ $athlete->user->email }}</td>
-                    <td>{{ $athlete->department }}</td>
+                    <td>{{ $athlete->name }}</td>
+                    <td>{{ $athlete->email }}</td>
+                    <td>{{ $athlete->program?->department?->name ?? '—' }}</td>
+                    <td>{{ $athlete->program?->name ?? '—' }}</td>
                     <td>{{ $athlete->year_level }}</td>
-                    <td>{{ $athlete->sport?->name ?? '—' }}</td>
-                    <td>{{ ucfirst($athlete->status) }}</td>
+                    <td>{{ $athlete->sports->pluck('name')->join(', ') ?: '—' }}</td>
                 </tr>
             @empty
                 <tr>

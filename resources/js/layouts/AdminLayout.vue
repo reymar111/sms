@@ -12,7 +12,7 @@ const showSettingsDropdown = ref(false)
 
 const navLinks = [
   { label: 'Dashboard', route: 'admin.dashboard' },
-  { label: 'Events', route: 'admin.events.index' },
+  { label: 'Games', route: 'admin.games.index' },
   { label: 'Announcements', route: 'admin.announcements.index' },
   { label: 'Reports', route: 'admin.reports.index' },
   { label: 'Teams', route: 'admin.teams.index' },

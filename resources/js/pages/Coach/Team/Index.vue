@@ -67,9 +67,11 @@ const props = defineProps<{
             <p v-if="team.description" class="mt-1 text-sm text-gray-600">{{ team.description }}</p>
             <p class="mt-2 text-sm text-gray-500">{{ team.athletes_count }} athlete{{ team.athletes_count !== 1 ? 's' : '' }}</p>
           </div>
-          <Link :href="route('coach.team.edit', team.id)" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-            Manage
-          </Link>
+          <div class="flex gap-2">
+            <Link :href="route('coach.team.edit', team.id)" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              Manage
+            </Link>
+          </div>
         </div>
 
         <!-- Roster Preview -->

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->foreignId('program_id')->nullable()->constrained('programs')->onDelete('set null');
             $table->enum('year_level', ['1st', '2nd', '3rd', '4th']);
             $table->foreignId('sport_id')->nullable()->constrained('sports')->onDelete('set null');
-            $table->enum('status', ['pending', 'approved', 'rejected', 'inactive', 'disqualified'])->default('pending');
+
             $table->timestamps();
         });
     }

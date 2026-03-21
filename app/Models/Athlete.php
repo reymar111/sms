@@ -11,11 +11,9 @@ class Athlete extends Model
 {
     protected $fillable = [
         'name',
-        'email',
         'program_id',
         'year_level',
         'photo',
-        'status',
         'school_year_id',
     ];
 

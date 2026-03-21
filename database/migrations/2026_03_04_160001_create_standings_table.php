@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('standings', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('event_id')->constrained('events')->onDelete('cascade');
+            $table->foreignId('game_id')->constrained('games')->onDelete('cascade');
             $table->foreignId('team_id')->constrained('teams')->onDelete('cascade');
             $table->integer('played')->default(0);
             $table->integer('wins')->default(0);
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->integer('goals_against')->default(0);
             $table->timestamps();
 
-            $table->unique(['event_id', 'team_id']);
+            $table->unique(['game_id', 'team_id']);
         });
     }
 

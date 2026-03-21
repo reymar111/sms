@@ -73,7 +73,7 @@ class TeamController extends Controller
     {
         $team->load([
             'athletes' => function ($q) {
-                $q->select('athletes.id', 'athletes.name', 'athletes.photo', 'athletes.year_level', 'athletes.program_id', 'athletes.status')
+                $q->select('athletes.id', 'athletes.name', 'athletes.photo', 'athletes.year_level', 'athletes.program_id')
                     ->with('program:id,name,department_id', 'program.department:id,name');
             },
         ]);
@@ -84,8 +84,7 @@ class TeamController extends Controller
             'sports' => Sport::all(),
             'coaches' => User::where('role', 'coach')->get(),
             'athletes' => $team->athletes,
-            'availableAthletes' => Athlete::where('status', 'approved')
-                ->whereDoesntHave('teams', function ($query) use ($team) {
+            'availableAthletes' => Athlete::whereDoesntHave('teams', function ($query) use ($team) {
                     $query->where('teams.id', $team->id);
                 })
                 ->with('program:id,name')

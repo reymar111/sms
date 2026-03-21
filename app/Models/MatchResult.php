@@ -5,10 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class GameResult extends Model
+class MatchResult extends Model
 {
+    protected $table = 'match_results';
+
     protected $fillable = [
-        'game_id',
+        'match_id',
         'score_home',
         'score_away',
         'winner_team_id',
@@ -16,9 +18,9 @@ class GameResult extends Model
         'notes',
     ];
 
-    public function game(): BelongsTo
+    public function match(): BelongsTo
     {
-        return $this->belongsTo(Game::class);
+        return $this->belongsTo(GameMatch::class, 'match_id');
     }
 
     public function winnerTeam(): BelongsTo

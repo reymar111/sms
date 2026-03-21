@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Event;
 use App\Models\Game;
-use App\Models\GameResult;
+use App\Models\GameMatch;
+use App\Models\MatchResult;
 use App\Models\Standing;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -16,20 +16,20 @@ class GameResultSeeder extends Seeder
         $admin = User::where('role', 'admin')->first();
         if (!$admin) return;
 
-        // Get only completed events
-        $completedEvents = Event::where('status', 'completed')->get();
+        // Get only completed games
+        $completedGames = Game::where('status', 'completed')->get();
 
-        foreach ($completedEvents as $event) {
-            $this->generateResultForEvent($event, $admin->id);
+        foreach ($completedGames as $game) {
+            $this->generateResultForGame($game, $admin->id);
         }
     }
 
-    private function generateResultForEvent(Event $event, int $adminId): void
+    private function generateResultForGame(Game $game, int $adminId): void
     {
-        // Each event has only 1 game
-        $game = Game::where('event_id', $event->id)->first();
-        if (!$game || $game->result) {
-            return; // No game or already has result
+        // Each game has only 1 match
+        $match = GameMatch::where('game_id', $game->id)->first();
+        if (!$match || $match->result) {
+            return; // No match or already has result
         }
 
         // Generate realistic scores (0-4 goals)
@@ -39,27 +39,27 @@ class GameResultSeeder extends Seeder
         // Determine winner
         $winnerTeamId = null;
         if ($scoreHome > $scoreAway) {
-            $winnerTeamId = $game->team_home_id;
+            $winnerTeamId = $match->team_home_id;
         } elseif ($scoreAway > $scoreHome) {
-            $winnerTeamId = $game->team_away_id;
+            $winnerTeamId = $match->team_away_id;
         }
 
-        // Create game result
-        GameResult::create([
-            'game_id' => $game->id,
+        // Create match result
+        MatchResult::create([
+            'match_id' => $match->id,
             'score_home' => $scoreHome,
             'score_away' => $scoreAway,
             'winner_team_id' => $winnerTeamId,
             'recorded_by' => $adminId,
-            'notes' => 'Seeded game result',
+            'notes' => 'Seeded match result',
         ]);
 
-        // Update game status to completed
-        $game->update(['status' => 'completed']);
+        // Update match status to completed
+        $match->update(['status' => 'completed']);
 
         // Create standings for both teams
         Standing::updateOrCreate(
-            ['event_id' => $event->id, 'team_id' => $game->team_home_id],
+            ['game_id' => $game->id, 'team_id' => $match->team_home_id],
             [
                 'played' => 1,
                 'wins' => $scoreHome > $scoreAway ? 1 : 0,
@@ -72,7 +72,7 @@ class GameResultSeeder extends Seeder
         );
 
         Standing::updateOrCreate(
-            ['event_id' => $event->id, 'team_id' => $game->team_away_id],
+            ['game_id' => $game->id, 'team_id' => $match->team_away_id],
             [
                 'played' => 1,
                 'wins' => $scoreAway > $scoreHome ? 1 : 0,
@@ -84,11 +84,11 @@ class GameResultSeeder extends Seeder
             ]
         );
 
-        // Set event winner to the team with more points (or home team if draw)
-        $eventWinnerId = $scoreHome > $scoreAway ? $game->team_home_id : $game->team_away_id;
+        // Set game winner to the team with more points (or home team if draw)
+        $gameWinnerId = $scoreHome > $scoreAway ? $match->team_home_id : $match->team_away_id;
 
-        $event->update([
-            'winner_team_id' => $eventWinnerId,
+        $game->update([
+            'winner_team_id' => $gameWinnerId,
             'winner_declared_at' => now()->subDays(rand(1, 5)),
         ]);
     }

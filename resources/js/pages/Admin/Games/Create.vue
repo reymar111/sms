@@ -19,12 +19,26 @@ const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 const formatDateTime = (dateString: string): string => {
   if (!dateString) return ''
   // Convert "2026-03-06 10:30:00" to "2026-03-06T10:30"
+  // Use a regex to extract and format without timezone conversion issues
+  const match = dateString.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/)
+  if (match) {
+    return `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}`
+  }
+  // Fallback: try parsing as ISO string
   const date = new Date(dateString)
-  return date.toISOString().slice(0, 16)
+  if (!isNaN(date.getTime())) {
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    const hours = String(date.getHours()).padStart(2, '0')
+    const minutes = String(date.getMinutes()).padStart(2, '0')
+    return `${year}-${month}-${day}T${hours}:${minutes}`
+  }
+  return ''
 }
 
 const props = defineProps<{
-  event?: {
+  game?: {
     id: number
     name: string
     sport_id: number
@@ -36,14 +50,14 @@ const props = defineProps<{
   teams?: Array<any>
 }>()
 
-const isEditing = !!props.event
+const isEditing = !!props.game
 
 const form = useForm({
-  name: props.event?.name || '',
-  sport_id: props.event?.sport_id ? Number(props.event.sport_id) : '',
-  start_date: formatDateTime(props.event?.start_date || ''),
-  end_date: formatDateTime(props.event?.end_date || ''),
-  venue: props.event?.venue || '',
+  name: props.game?.name || '',
+  sport_id: props.game?.sport_id ? Number(props.game.sport_id) : '',
+  start_date: formatDateTime(props.game?.start_date || ''),
+  end_date: formatDateTime(props.game?.end_date || ''),
+  venue: props.game?.venue || '',
   teams: [null, null] as (number | null)[],
 })
 
@@ -59,22 +73,22 @@ const isFormValid = computed(() => {
 
 const submit = () => {
   if (isEditing) {
-    form.put(route('admin.events.update', props.event!.id))
+    form.put(route('admin.games.update', props.game!.id))
   } else {
-    form.post(route('admin.events.store'))
+    form.post(route('admin.games.store'))
   }
 }
 </script>
 
 <template>
-  <Head :title="isEditing ? 'Edit Event' : 'Create Event'" />
+  <Head :title="isEditing ? 'Edit Game' : 'Create Game'" />
 
   <div class="space-y-6">
     <div class="flex items-center justify-between">
       <h1 class="text-3xl font-bold text-gray-900">
-        {{ isEditing ? 'Edit Event' : 'Create Event' }}
+        {{ isEditing ? 'Edit Game' : 'Create Game' }}
       </h1>
-      <Link :href="route('admin.events.index')" class="text-blue-600 hover:text-blue-900">
+      <Link :href="route('admin.games.index')" class="text-blue-600 hover:text-blue-900">
         ← Back
       </Link>
     </div>
@@ -82,7 +96,7 @@ const submit = () => {
     <div class="bg-white p-6 shadow sm:rounded-lg">
       <form @submit.prevent="submit" class="space-y-4">
         <div>
-          <label for="name" class="block text-sm font-medium text-gray-700">Event Name</label>
+          <label for="name" class="block text-sm font-medium text-gray-700">Game Name</label>
           <input
             id="name"
             v-model="form.name"
@@ -202,9 +216,9 @@ const submit = () => {
             :disabled="form.processing || (!isEditing && !isFormValid)"
             class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            {{ form.processing ? 'Saving...' : isEditing ? 'Update Event' : 'Create Event' }}
+            {{ form.processing ? 'Saving...' : isEditing ? 'Update Game' : 'Create Game' }}
           </button>
-          <Link :href="route('admin.events.index')" class="rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-300">
+          <Link :href="route('admin.games.index')" class="rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-300">
             Cancel
           </Link>
         </div>

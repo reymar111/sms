@@ -14,9 +14,29 @@ import { ref } from 'vue'
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
+// Format date with timezone support
+const formatDate = (dateString: string | null) => {
+  if (!dateString) return ''
+  try {
+    // Parse ISO string and convert to local timezone
+    const date = new Date(dateString)
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    })
+  } catch (e) {
+    return dateString
+  }
+}
+
 
 const props = defineProps<{
-  event: {
+  game: {
     id: number
     name: string
     start_date: string
@@ -28,29 +48,31 @@ const props = defineProps<{
     }
     winner_team_id: number | null
     winner_declared_at: string | null
+    formatted_start_date: string
+    formatted_end_date: string
     winner_team?: {
       id: number
       name: string
     } | null
   }
-  gamesByRound: Array<any>
+  matchesByRound: Array<any>
 }>()
 
-const hasGames = props.gamesByRound.length > 0
+const hasMatches = props.matchesByRound.length > 0
 const showWinnerModal = ref(false)
 
-// Extract the two competing teams from games
+// Extract the two competing teams from matches
 const competingTeams = ref<Array<any>>([])
-if (hasGames && props.gamesByRound.length > 0) {
-  const firstGame = props.gamesByRound[0]?.games?.[0]
-  if (firstGame) {
-    if (firstGame.homeTeam) competingTeams.value.push(firstGame.homeTeam)
-    if (firstGame.awayTeam) competingTeams.value.push(firstGame.awayTeam)
+if (hasMatches && props.matchesByRound.length > 0) {
+  const firstMatch = props.matchesByRound[0]?.matches?.[0]
+  if (firstMatch) {
+    if (firstMatch.homeTeam) competingTeams.value.push(firstMatch.homeTeam)
+    if (firstMatch.awayTeam) competingTeams.value.push(firstMatch.awayTeam)
   }
 }
 
 const form = useForm({
-  winner_team_id: props.event.winner_team_id || '',
+  winner_team_id: props.game.winner_team_id || '',
 })
 
 const openWinnerModal = () => {
@@ -60,7 +82,7 @@ const openWinnerModal = () => {
 
 const submitWinner = () => {
   if (form.winner_team_id) {
-    form.post(route('admin.events.winner', props.event.id), {
+    form.post(route('admin.games.winner', props.game.id), {
       onSuccess: () => {
         showWinnerModal.value = false
       },
@@ -74,38 +96,38 @@ const closeWinnerModal = () => {
 </script>
 
 <template>
-  <Head :title="event.name" />
+  <Head :title="game.name" />
 
   <div class="space-y-6">
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900">{{ event.name }}</h1>
+        <h1 class="text-3xl font-bold text-gray-900">{{ game.name }}</h1>
       </div>
       <div class="flex gap-2">
-        <Link :href="route('admin.events.edit', event.id)" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+        <Link :href="route('admin.games.edit', game.id)" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
           Edit
         </Link>
-        <Link :href="route('admin.events.index')" class="text-blue-600 hover:text-blue-900">
+        <Link :href="route('admin.games.index')" class="text-blue-600 hover:text-blue-900">
           ← Back
         </Link>
       </div>
     </div>
 
-    <!-- Event Details -->
+    <!-- Game Details -->
     <div class="bg-white p-6 shadow sm:rounded-lg">
-      <h2 class="mb-4 text-lg font-semibold text-gray-900">Event Details</h2>
+      <h2 class="mb-4 text-lg font-semibold text-gray-900">Game Details</h2>
       <dl class="space-y-4">
         <div>
           <dt class="text-sm font-medium text-gray-500">Sport</dt>
-          <dd class="text-base text-gray-900">{{ event.sport.name }}</dd>
+          <dd class="text-base text-gray-900">{{ game.sport.name }}</dd>
         </div>
         <div>
           <dt class="text-sm font-medium text-gray-500">Dates</dt>
-          <dd class="text-base text-gray-900">{{ event.start_date }} to {{ event.end_date }}</dd>
+          <dd class="text-base text-gray-900">{{ game.formatted_start_date }} to {{ game.formatted_end_date }}</dd>
         </div>
         <div>
           <dt class="text-sm font-medium text-gray-500">Venue</dt>
-          <dd class="text-base text-gray-900">{{ event.venue }}</dd>
+          <dd class="text-base text-gray-900">{{ game.venue }}</dd>
         </div>
       </dl>
     </div>
@@ -114,9 +136,9 @@ const closeWinnerModal = () => {
     <div class="bg-white p-6 shadow sm:rounded-lg">
       <h2 class="mb-4 text-lg font-semibold text-gray-900">Match</h2>
 
-      <div v-if="!hasGames" class="space-y-4 py-6 text-center text-gray-600">
+      <div v-if="!hasMatches" class="space-y-4 py-6 text-center text-gray-600">
         <p>No schedule generated yet.</p>
-        <Link :href="route('admin.events.enrollTeams', event.id)" class="inline-block rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+        <Link :href="route('admin.games.enrollTeams', game.id)" class="inline-block rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
           Enroll Teams & Generate Schedule
         </Link>
       </div>
@@ -137,30 +159,30 @@ const closeWinnerModal = () => {
           </div>
         </div>
 
-        <div v-if="gamesByRound.length > 0 && gamesByRound[0].games" class="space-y-3">
-          <div v-for="game in gamesByRound[0].games" :key="game.id" class="space-y-3">
+        <div v-if="matchesByRound.length > 0 && matchesByRound[0].matches" class="space-y-3">
+          <div v-for="match in matchesByRound[0].matches" :key="match.id" class="space-y-3">
             <div class="flex items-center justify-between gap-4">
               <div class="flex-1 text-right">
-                <p class="text-gray-900">{{ game.homeTeam?.name || '-' }}</p>
+                <p class="text-gray-900">{{ match.homeTeam?.name || '-' }}</p>
               </div>
               <div class="flex items-center gap-2">
                 <Link
-                  v-if="game.status === 'scheduled'"
-                  :href="route('admin.games.score', game.id)"
+                  v-if="match.status === 'scheduled'"
+                  :href="route('admin.matches.score', match.id)"
                   class="rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700"
                 >
                   Enter Score
                 </Link>
                 <Link
                   v-else
-                  :href="route('admin.games.score', game.id)"
+                  :href="route('admin.matches.score', match.id)"
                   class="rounded-md bg-gray-200 px-3 py-1 text-sm font-medium text-gray-900 hover:bg-gray-300"
                 >
                   View Score
                 </Link>
               </div>
               <div class="flex-1">
-                <p class="text-gray-900">{{ game.awayTeam?.name || '-' }}</p>
+                <p class="text-gray-900">{{ match.awayTeam?.name || '-' }}</p>
               </div>
             </div>
           </div>
@@ -168,23 +190,23 @@ const closeWinnerModal = () => {
       </div>
     </div>
 
-    <!-- Event Winner -->
-    <div v-if="hasGames" class="bg-white p-6 shadow sm:rounded-lg">
+    <!-- Game Winner -->
+    <div v-if="hasMatches" class="bg-white p-6 shadow sm:rounded-lg">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-semibold text-gray-900">Event Winner</h2>
+        <h2 class="text-lg font-semibold text-gray-900">Game Winner</h2>
         <button
           type="button"
           @click="openWinnerModal"
-          :class="event.winner_team_id ? 'text-sm text-blue-600 hover:text-blue-900' : 'rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'"
+          :class="game.winner_team_id ? 'text-sm text-blue-600 hover:text-blue-900' : 'rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'"
         >
-          {{ event.winner_team_id ? 'Change Winner' : 'Declare Winner' }}
+          {{ game.winner_team_id ? 'Change Winner' : 'Declare Winner' }}
         </button>
       </div>
 
-      <div v-if="event.winner_team_id && event.winner_team" class="mt-4 border-l-4 border-green-500 bg-green-50 p-4">
-        <p class="text-lg font-semibold text-green-900">{{ event.winner_team.name }}</p>
-        <p v-if="event.winner_declared_at" class="mt-1 text-sm text-green-700">
-          Declared at: {{ new Date(event.winner_declared_at).toLocaleString() }}
+      <div v-if="game.winner_team_id && game.winner_team" class="mt-4 border-l-4 border-green-500 bg-green-50 p-4">
+        <p class="text-lg font-semibold text-green-900">{{ game.winner_team.name }}</p>
+        <p v-if="game.winner_declared_at" class="mt-1 text-sm text-green-700">
+          Declared at: {{ game.winner_declared_at }}
         </p>
       </div>
       <div v-else class="mt-4 text-gray-600">
@@ -195,7 +217,7 @@ const closeWinnerModal = () => {
     <!-- Declare Winner Modal -->
     <div v-if="showWinnerModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
-        <h2 class="mb-4 text-lg font-semibold text-gray-900">Declare Event Winner</h2>
+        <h2 class="mb-4 text-lg font-semibold text-gray-900">Declare Game Winner</h2>
 
         <div class="mb-4 space-y-2">
           <label for="winner_team_id" class="block text-sm font-medium text-gray-700">Select Winner</label>

@@ -19,16 +19,16 @@ const props = defineProps<{
   activeTab?: 'athletes' | 'results' | 'equipment'
   athletes: any
   sports: Array<any>
-  events: Array<any>
+  games: Array<any>
   equipment: Array<any>
   filters: {
     sport_id?: string | number
     status?: string
     condition?: string
-    event_id?: string | number
+    game_id?: string | number
   }
-  selectedEvent?: any
-  games?: Array<any>
+  selectedGame?: any
+  matches?: Array<any>
 }>()
 
 let filters = { ...props.filters }
@@ -36,7 +36,7 @@ const currentTab = ref<'athletes' | 'results' | 'equipment'>(props.activeTab || 
 
 const tabs: Array<{ id: 'athletes' | 'results' | 'equipment'; label: string; icon: string }> = [
   { id: 'athletes', label: 'Athletes', icon: '👥' },
-  { id: 'results', label: 'Game Results', icon: '🎮' },
+  { id: 'results', label: 'Match Results', icon: '🎮' },
   { id: 'equipment', label: 'Equipment', icon: '📦' },
 ]
 
@@ -52,7 +52,7 @@ const updateFilter = (section: string) => {
     })
   } else if (section === 'results') {
     router.get(route('admin.reports.results'), {
-      event_id: filters.event_id,
+      game_id: filters.game_id,
     })
   }
 }
@@ -70,7 +70,7 @@ const truncate = (text: string | null, length: number) => {
     <!-- Header -->
     <div>
       <h1 class="text-3xl font-bold text-gray-900">Reports</h1>
-      <p class="mt-2 text-gray-600">View and export reports for athletes, game results, and equipment</p>
+      <p class="mt-2 text-gray-600">View and export reports for athletes, match results, and equipment</p>
     </div>
 
     <!-- Tabs Navigation -->
@@ -142,25 +142,25 @@ const truncate = (text: string | null, length: number) => {
       </div>
       </div>
 
-      <!-- Tab 2: Game Results Report -->
+      <!-- Tab 2: Match Results Report -->
       <div v-if="currentTab === 'results'" class="bg-white p-6 shadow sm:rounded-lg">
-      <h2 class="mb-4 text-lg font-semibold text-gray-900">Game Results Report</h2>
+      <h2 class="mb-4 text-lg font-semibold text-gray-900">Match Results Report</h2>
 
       <div class="mb-4">
-        <label class="block text-sm font-medium text-gray-700">Event</label>
+        <label class="block text-sm font-medium text-gray-700">Game</label>
         <select
-          v-model="filters.event_id"
+          v-model="filters.game_id"
           @change="updateFilter('results')"
           class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
         >
-          <option v-for="event in events" :key="event.id" :value="event.id">
-            {{ event.name }}
+          <option v-for="game in games" :key="game.id" :value="game.id">
+            {{ game.name }}
           </option>
         </select>
       </div>
 
-      <!-- Games Table -->
-      <div v-if="games && games.length > 0" class="overflow-x-auto rounded-lg border border-gray-200">
+      <!-- Matches Table -->
+      <div v-if="matches && matches.length > 0" class="overflow-x-auto rounded-lg border border-gray-200">
         <table class="w-full">
           <thead class="bg-gray-50">
             <tr>
@@ -174,18 +174,18 @@ const truncate = (text: string | null, length: number) => {
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200">
-            <tr v-for="(game, index) in games" :key="game.id" class="hover:bg-gray-50">
+            <tr v-for="(match, index) in matches" :key="match.id" class="hover:bg-gray-50">
               <td class="px-6 py-3 text-sm font-medium text-gray-900">{{ index + 1 }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ game.home_team?.name || '' }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">{{ match.home_team?.name || '' }}</td>
               <td class="px-6 py-3 text-sm text-gray-600">vs</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ game.away_team?.name || '' }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ game.venue || '' }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">{{ match.away_team?.name || '' }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600">{{ match.venue || '' }}</td>
               <td class="px-6 py-3 text-center text-sm font-semibold text-gray-900">
-                {{ game.result ? `${game.result.score_home} - ${game.result.score_away}` : '' }}
+                {{ match.result ? `${match.result.score_home} - ${match.result.score_away}` : '' }}
               </td>
               <td class="px-6 py-3 text-sm">
-                <span v-if="game.result?.winner_team_id" class="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-                  {{ game.result.winner_team_id === game.home_team?.id ? game.home_team?.name : game.away_team?.name }}
+                <span v-if="match.result?.winner_team_id" class="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+                  {{ match.result.winner_team_id === match.home_team?.id ? match.home_team?.name : match.away_team?.name }}
                 </span>
                 <span v-else class="text-gray-400">—</span>
               </td>
@@ -194,14 +194,14 @@ const truncate = (text: string | null, length: number) => {
         </table>
       </div>
       <div v-else class="rounded-lg bg-gray-50 p-4 text-center text-gray-500">
-        No games found for this event.
+        No matches found for this game.
       </div>
 
       <!-- Export Button -->
       <div class="mt-4">
         <a
-          v-if="filters.event_id"
-          :href="route('admin.reports.results.pdf', filters.event_id)"
+          v-if="filters.game_id"
+          :href="route('admin.reports.results.pdf', filters.game_id)"
           class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
         >
           Export PDF
@@ -211,7 +211,7 @@ const truncate = (text: string | null, length: number) => {
           disabled
           class="rounded-md bg-gray-300 px-4 py-2 text-sm font-medium text-gray-500 cursor-not-allowed"
         >
-          Export PDF (Select event first)
+          Export PDF (Select game first)
         </button>
       </div>
       </div>

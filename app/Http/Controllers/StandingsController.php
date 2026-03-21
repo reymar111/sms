@@ -2,39 +2,38 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Event;
+use App\Models\Game;
+use App\Models\GameMatch;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class StandingsController extends Controller
 {
-    public function show(Event $event): Response
+    public function show(Game $game): Response
     {
-        // Load event with standings and games grouped by round
-        $standings = $event->standings()
+        $standings = $game->standings()
             ->with('team')
             ->orderBy('points', 'desc')
             ->orderByRaw('(goals_for - goals_against) desc')
             ->orderBy('goals_for', 'desc')
             ->get();
 
-        // Group games by round for bracket view
-        $gamesByRound = $event->games()
+        $matchesByRound = $game->matches()
             ->with('homeTeam', 'awayTeam', 'result')
             ->orderBy('round', 'asc')
             ->orderBy('id', 'asc')
             ->get()
             ->groupBy('round')
-            ->map(fn ($games) => [
-                'round' => $games->first()->round,
-                'games' => $games->values(),
+            ->map(fn ($matches) => [
+                'round' => $matches->first()->round,
+                'matches' => $matches->values(),
             ])
             ->values();
 
-        return Inertia::render('Events/Standings', [
-            'event' => $event->load('sport'),
+        return Inertia::render('Games/Standings', [
+            'game' => $game->load('sport'),
             'standings' => $standings,
-            'gamesByRound' => $gamesByRound,
+            'matchesByRound' => $matchesByRound,
         ]);
     }
 }
