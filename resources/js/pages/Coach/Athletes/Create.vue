@@ -8,7 +8,7 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3'
-import PhotoUpload from '@/Components/PhotoUpload.vue'
+import PhotoUpload from '@/components/PhotoUpload.vue'
 
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)

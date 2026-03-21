@@ -9,8 +9,8 @@ export default {
 <script setup lang="ts">
 import { Head, Link, useForm, router } from '@inertiajs/vue3'
 import { ref } from 'vue'
-import SportBadge from '@/Components/SportBadge.vue'
-import ConfirmModal from '@/Components/ConfirmModal.vue'
+import SportBadge from '@/components/SportBadge.vue'
+import ConfirmModal from '@/components/ConfirmModal.vue'
 
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)

@@ -8,10 +8,10 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import StatCard from '@/Components/StatCard.vue'
-import BarChart from '@/Components/Charts/BarChart.vue'
-import LineChart from '@/Components/Charts/LineChart.vue'
-import PieChart from '@/Components/Charts/PieChart.vue'
+import StatCard from '@/components/StatCard.vue'
+import BarChart from '@/components/Charts/BarChart.vue'
+import LineChart from '@/components/Charts/LineChart.vue'
+import PieChart from '@/components/Charts/PieChart.vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }

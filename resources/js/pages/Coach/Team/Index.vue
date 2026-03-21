@@ -8,7 +8,7 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import SportBadge from '@/Components/SportBadge.vue'
+import SportBadge from '@/components/SportBadge.vue'
 
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)

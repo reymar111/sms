@@ -8,8 +8,8 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import RosterCard from '@/Components/RosterCard.vue'
-import SportBadge from '@/Components/SportBadge.vue'
+import RosterCard from '@/components/RosterCard.vue'
+import SportBadge from '@/components/SportBadge.vue'
 
 
 const props = defineProps<{
