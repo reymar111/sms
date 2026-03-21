@@ -9,7 +9,7 @@ export default {
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
-import SportBadge from '@/components/SportBadge.vue'
+import SportBadge from '@/Components/SportBadge.vue'
 
 
 interface Sport {

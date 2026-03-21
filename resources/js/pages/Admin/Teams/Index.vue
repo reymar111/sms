@@ -8,8 +8,8 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3'
-import SportBadge from '@/components/SportBadge.vue'
-import ConfirmModal from '@/components/ConfirmModal.vue'
+import SportBadge from '@/Components/SportBadge.vue'
+import ConfirmModal from '@/Components/ConfirmModal.vue'
 import { ref } from 'vue'
 
 // Access Ziggy route helper

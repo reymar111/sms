@@ -8,9 +8,9 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import GameCard from '@/components/Games/GameCard.vue'
-import AnnouncementCard from '@/components/AnnouncementCard.vue'
-import PublicStatsBar from '@/components/PublicStatsBar.vue'
+import GameCard from '@/Components/Games/GameCard.vue'
+import AnnouncementCard from '@/Components/AnnouncementCard.vue'
+import PublicStatsBar from '@/Components/PublicStatsBar.vue'
 
 
 // Access Ziggy route helper

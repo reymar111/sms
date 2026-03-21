@@ -8,7 +8,7 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3'
-import ConfirmModal from '@/components/ConfirmModal.vue'
+import ConfirmModal from '@/Components/ConfirmModal.vue'
 import { ref } from 'vue'
 
 // Access Ziggy route helper

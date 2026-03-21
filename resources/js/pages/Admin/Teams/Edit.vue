@@ -8,8 +8,8 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
-import RosterCard from '@/components/RosterCard.vue'
-import ConfirmModal from '@/components/ConfirmModal.vue'
+import RosterCard from '@/Components/RosterCard.vue'
+import ConfirmModal from '@/Components/ConfirmModal.vue'
 import { ref } from 'vue'
 
 // Access Ziggy route helper

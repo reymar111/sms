@@ -8,7 +8,7 @@ export default {
 
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3'
-import PhotoUpload from '@/components/PhotoUpload.vue'
+import PhotoUpload from '@/Components/PhotoUpload.vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }

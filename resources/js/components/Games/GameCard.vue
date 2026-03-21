@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SportBadge from '@/components/SportBadge.vue'
+import SportBadge from '@/Components/SportBadge.vue'
 
 defineProps<{
   game: {
