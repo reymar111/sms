@@ -24,6 +24,7 @@ const settingsDropdown = [
   { label: 'Athletes', route: 'admin.athletes.index' },
   { label: 'Departments', route: 'admin.departments.index' },
   { label: 'Programs', route: 'admin.programs.index' },
+  { label: 'Sports', route: 'admin.sports.index' },
   { label: 'Users', route: 'admin.users.index' },
 ]
 </script>

@@ -119,15 +119,15 @@ class UserSeeder extends Seeder
             );
 
             // Assign sport to this program's team (rotate through available sports)
-            $sport = $sports[($coachCounter - 1) % count($sports)];
+            // $sport = $sports[($coachCounter - 1) % count($sports)];
 
             // Create team for this program with the coach
-            Team::create([
-                'name' => "{$program->name} Team",
-                'sport_id' => $sport->id,
-                'coach_id' => $coach->id,
-                'description' => "Team for {$program->name} program",
-            ]);
+            // Team::create([
+            //     'name' => "{$program->name} Team",
+            //     'sport_id' => $sport->id,
+            //     'coach_id' => $coach->id,
+            //     'description' => "Team for {$program->name} program",
+            // ]);
         }
 
         // Get the active school year for athletes
@@ -158,38 +158,38 @@ class UserSeeder extends Seeder
         $yearLevels = ['1st', '2nd', '3rd', '4th'];
         $athleteCounter = 0;
 
-        foreach ($programs as $index => $program) {
-            // Get the team for this program
-            $team = Team::where('name', "{$program->name} Team")->first();
-            if (!$team) continue;
+        // foreach ($programs as $index => $program) {
+        //     // Get the team for this program
+        //     $team = Team::where('name', "{$program->name} Team")->first();
+        //     if (!$team) continue;
 
-            // Create 5 athletes per program
-            for ($i = 1; $i <= 5; $i++) {
-                $athleteCounter++;
-                $firstName = $firstNames[array_rand($firstNames)];
-                $lastName = $lastNames[array_rand($lastNames)];
-                $athleteName = "{$firstName} {$lastName}";
+        //     // Create 5 athletes per program
+        //     for ($i = 1; $i <= 5; $i++) {
+        //         $athleteCounter++;
+        //         $firstName = $firstNames[array_rand($firstNames)];
+        //         $lastName = $lastNames[array_rand($lastNames)];
+        //         $athleteName = "{$firstName} {$lastName}";
 
-                $athlete = Athlete::create([
-                    'name'           => $athleteName,
-                    'program_id'     => $program->id,
-                    'year_level'     => $yearLevels[($athleteCounter - 1) % count($yearLevels)],
-                    'school_year_id' => $activeSchoolYear->id,
-                ]);
+        //         $athlete = Athlete::create([
+        //             'name'           => $athleteName,
+        //             'program_id'     => $program->id,
+        //             'year_level'     => $yearLevels[($athleteCounter - 1) % count($yearLevels)],
+        //             'school_year_id' => $activeSchoolYear->id,
+        //         ]);
 
-                // Assign to team's sport + randomly 1 additional sport (50% chance)
-                $athleteSports = [$team->sport_id];
-                if (rand(0, 1) === 1) {
-                    $randomSport = $sports[array_rand($sports)];
-                    if ($randomSport->id !== $team->sport_id) {
-                        $athleteSports[] = $randomSport->id;
-                    }
-                }
-                $athlete->sports()->attach($athleteSports);
+        //         // Assign to team's sport + randomly 1 additional sport (50% chance)
+        //         $athleteSports = [$team->sport_id];
+        //         if (rand(0, 1) === 1) {
+        //             $randomSport = $sports[array_rand($sports)];
+        //             if ($randomSport->id !== $team->sport_id) {
+        //                 $athleteSports[] = $randomSport->id;
+        //             }
+        //         }
+        //         $athlete->sports()->attach($athleteSports);
 
-                // Assign to team
-                $team->athletes()->attach($athlete->id);
-            }
-        }
+        //         // Assign to team
+        //         $team->athletes()->attach($athlete->id);
+        //     }
+        // }
     }
 }

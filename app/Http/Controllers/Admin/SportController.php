@@ -14,7 +14,7 @@ class SportController extends Controller
     public function index(): Response
     {
         $sports = Sport::withCount('teams')->get();
-        return Inertia::render('Admin/Sports/Index', [
+        return Inertia::render('Admin/Settings/Sports/Index', [
             'sports' => $sports,
         ]);
     }
