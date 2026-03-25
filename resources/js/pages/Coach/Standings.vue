@@ -102,6 +102,7 @@ const filteredMatches = computed(() => {
                 {{ match.away_team?.name || 'TBD' }}
               </span>
             </td>
+
             <td class="px-4 py-3 text-sm font-medium text-gray-900">
               <template v-if="match.result">
                 <span class="rounded bg-gray-100 px-2 py-1 font-bold">
