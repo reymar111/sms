@@ -145,8 +145,15 @@ class AthleteController extends Controller
 
     public function destroy(Athlete $athlete): RedirectResponse
     {
+        $teamCount = $athlete->teams()->count();
+
+        if ($teamCount > 0) {
+            return redirect()->route('admin.athletes.index')
+                ->with('error', "Cannot delete \"{$athlete->name}\" — they are currently assigned to {$teamCount} team(s). Remove them from all teams first.");
+        }
+
         $athlete->delete();
 
-        return redirect()->route('admin.athletes.index')->with('success', 'Athlete deleted.');
+        return redirect()->route('admin.athletes.index')->with('success', 'Athlete deleted successfully.');
     }
 }

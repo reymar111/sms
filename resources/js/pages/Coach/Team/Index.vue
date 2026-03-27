@@ -7,11 +7,16 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { ref, computed } from 'vue'
 import SportBadge from '@/Components/SportBadge.vue'
+import ConfirmModal from '@/Components/ConfirmModal.vue'
 
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
+
+const page = usePage()
+const flash = computed(() => (page.props as any).flash ?? {})
 
 const props = defineProps<{
   teams: {
@@ -31,10 +36,36 @@ const props = defineProps<{
     links: Array<any>
   }
 }>()
+
+const confirmModal = ref<InstanceType<typeof ConfirmModal> | null>(null)
+const teamToDelete = ref<{ id: number; name: string } | null>(null)
+
+const openDeleteModal = (team: { id: number; name: string }) => {
+  teamToDelete.value = team
+  confirmModal.value?.openModal()
+}
+
+const confirmDelete = () => {
+  if (!teamToDelete.value) return
+  router.delete(route('coach.team.destroy', teamToDelete.value.id), {
+    preserveScroll: true,
+    onFinish: () => { teamToDelete.value = null },
+  })
+}
 </script>
 
 <template>
   <Head title="My Teams" />
+
+  <ConfirmModal
+    ref="confirmModal"
+    title="Delete Team"
+    :message="`Are you sure you want to delete &quot;${teamToDelete?.name}&quot;? This action cannot be undone.`"
+    confirm-label="Delete"
+    confirm-button-class="bg-red-600 hover:bg-red-700"
+    @confirmed="confirmDelete"
+    @cancelled="teamToDelete = null"
+  />
 
   <div class="space-y-6">
     <div class="flex items-center justify-between">
@@ -42,6 +73,14 @@ const props = defineProps<{
       <Link :href="route('coach.team.create')" class="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
         + Create Team
       </Link>
+    </div>
+
+    <!-- Flash Messages -->
+    <div v-if="flash.success" class="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800">
+      {{ flash.success }}
+    </div>
+    <div v-if="flash.error" class="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
+      {{ flash.error }}
     </div>
 
     <!-- No teams -->
@@ -71,6 +110,13 @@ const props = defineProps<{
             <Link :href="route('coach.team.edit', team.id)" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
               Manage
             </Link>
+            <button
+              type="button"
+              @click="openDeleteModal(team)"
+              class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+            >
+              Delete
+            </button>
           </div>
         </div>
 

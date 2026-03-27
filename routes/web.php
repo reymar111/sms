@@ -114,6 +114,7 @@ Route::middleware(['auth', 'verified', 'role.coach'])->prefix('coach')->name('co
     Route::post('/team', [CoachTeamController::class, 'store'])->name('team.store');
     Route::get('/team/{team}/edit', [CoachTeamController::class, 'edit'])->name('team.edit');
     Route::put('/team/{team}', [CoachTeamController::class, 'update'])->name('team.update');
+    Route::delete('/team/{team}', [CoachTeamController::class, 'destroy'])->name('team.destroy');
     Route::post('/team/{team}/athletes', [CoachTeamController::class, 'addAthlete'])->name('team.addAthlete');
     Route::delete('/team/{team}/athletes/{athlete}', [CoachTeamController::class, 'removeAthlete'])->name('team.removeAthlete');
 

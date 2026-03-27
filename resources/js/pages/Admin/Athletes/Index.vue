@@ -7,13 +7,16 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3'
-import { ref } from 'vue'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { ref, computed } from 'vue'
+import ConfirmModal from '@/Components/ConfirmModal.vue'
 
 // Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
+const page = usePage()
+const flash = computed(() => (page.props as any).flash ?? {})
 
 const props = defineProps<{
   athletes: {
@@ -44,10 +47,37 @@ const submitFilters = () => {
   )
   router.get(route('admin.athletes.index'), cleanedFilters)
 }
+
+// Delete handling
+const confirmModal = ref<InstanceType<typeof ConfirmModal> | null>(null)
+const athleteToDelete = ref<any>(null)
+
+const openDeleteModal = (athlete: any) => {
+  athleteToDelete.value = athlete
+  confirmModal.value?.openModal()
+}
+
+const confirmDelete = () => {
+  if (!athleteToDelete.value) return
+  router.delete(route('admin.athletes.destroy', athleteToDelete.value.id), {
+    preserveScroll: true,
+    onFinish: () => { athleteToDelete.value = null },
+  })
+}
 </script>
 
 <template>
   <Head title="Athletes" />
+
+  <ConfirmModal
+    ref="confirmModal"
+    title="Delete Athlete"
+    :message="`Are you sure you want to delete &quot;${athleteToDelete?.name}&quot;? This action cannot be undone.`"
+    confirm-label="Delete"
+    confirm-button-class="bg-red-600 hover:bg-red-700"
+    @confirmed="confirmDelete"
+    @cancelled="athleteToDelete = null"
+  />
 
   <div class="space-y-6">
     <div class="flex items-center justify-between">
@@ -58,6 +88,14 @@ const submitFilters = () => {
       >
         + Create Athlete
       </Link>
+    </div>
+
+    <!-- Flash Messages -->
+    <div v-if="flash.success" class="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800">
+      {{ flash.success }}
+    </div>
+    <div v-if="flash.error" class="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
+      {{ flash.error }}
     </div>
 
     <!-- Filters -->
@@ -117,10 +155,17 @@ const submitFilters = () => {
             <td class="px-6 py-4 text-sm text-gray-600">{{ athlete.year_level ?? '—' }}</td>
             <td class="px-6 py-4 text-sm text-gray-600">{{ sportNames(athlete.sports) }}</td>
             <td class="px-6 py-4 text-sm">
-              <div class="flex gap-2">
+              <div class="flex gap-3">
                 <Link :href="route('admin.athletes.show', athlete.id)" class="text-blue-600 hover:text-blue-900">
                   View
                 </Link>
+                <button
+                  type="button"
+                  @click="openDeleteModal(athlete)"
+                  class="text-red-600 hover:text-red-900"
+                >
+                  Delete
+                </button>
               </div>
             </td>
           </tr>

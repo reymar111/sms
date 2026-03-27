@@ -115,6 +115,24 @@ class TeamController extends Controller
         return redirect()->route('coach.team.index')->with('success', 'Team updated successfully.');
     }
 
+    public function destroy(Team $team): RedirectResponse
+    {
+        $coach = auth()->user();
+
+        if ($team->coach_id !== $coach->id) {
+            abort(403, 'You can only delete your own teams.');
+        }
+
+        if ($team->isUsedInSystem()) {
+            return redirect()->route('coach.team.index')
+                ->with('error', "Cannot delete \"{$team->name}\" — this team is enrolled in one or more games. Remove the team from all games first.");
+        }
+
+        $team->delete();
+
+        return redirect()->route('coach.team.index')->with('success', 'Team deleted successfully.');
+    }
+
     public function addAthlete(Request $request, Team $team): RedirectResponse
     {
         $coach = $request->user();
