@@ -7,8 +7,10 @@ use App\Models\Announcement;
 use App\Models\Athlete;
 use App\Models\Game;
 use App\Models\Program;
+use App\Models\SchoolYear;
 use App\Models\Standing;
 use App\Models\Team;
+use App\Services\LeaderboardService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Response;
@@ -18,6 +20,8 @@ class PublicController extends Controller
     public function home(): Response
     {
         $today = now()->toDateString();
+        $activeSchoolYear = SchoolYear::getActive();
+        $leaderboard = (new LeaderboardService())->getLeaderboard($activeSchoolYear?->id);
 
         return inertia('Public/Home', [
             'latestAnnouncements' => Announcement::latest('published_at')
@@ -39,6 +43,8 @@ class PublicController extends Controller
                 'totalTeams' => Team::count(),
                 'activeGames' => Game::whereIn('status', ['upcoming', 'ongoing'])->count(),
             ],
+            'leaderboard' => $leaderboard->take(4)->values(),
+            'overallChampion' => $leaderboard->first(),
         ]);
     }
 
@@ -61,53 +67,29 @@ class PublicController extends Controller
         ]);
     }
 
-    public function standings(): Response
+    public function standings(Request $request): Response
     {
-        $programs = Program::with('department')
-            ->get();
+        $activeSchoolYear = SchoolYear::getActive();
+        $schoolYearId = $request->school_year_id ?? $activeSchoolYear?->id;
+        $eventType = $request->event_type;
 
-        $programLeaderboard = [];
-
-        foreach ($programs as $program) {
-            $athleteIds = Athlete::where('program_id', $program->id)
-                ->pluck('id');
-
-            if ($athleteIds->isEmpty()) {
-                continue;
-            }
-
-            $teamIds = DB::table('team_athletes')
-                ->whereIn('athlete_id', $athleteIds)
-                ->distinct()
-                ->pluck('team_id');
-
-            if ($teamIds->isEmpty()) {
-                continue;
-            }
-
-            $stats = Standing::whereIn('team_id', $teamIds)
-                ->selectRaw('SUM(wins) as total_wins, SUM(losses) as total_losses, SUM(draws) as total_draws, SUM(played) as total_played')
-                ->first();
-
-            $programLeaderboard[] = [
-                'id' => $program->id,
-                'name' => $program->name,
-                'department' => $program->department,
-                'total_wins' => $stats->total_wins ?? 0,
-                'total_losses' => $stats->total_losses ?? 0,
-                'total_draws' => $stats->total_draws ?? 0,
-                'total_played' => $stats->total_played ?? 0,
-            ];
-        }
-
-        // Sort by total_wins descending
-        usort($programLeaderboard, function ($a, $b) {
-            return $b['total_wins'] <=> $a['total_wins'];
-        });
+        $leaderboard = (new LeaderboardService())->getLeaderboard($schoolYearId, $eventType ?: null);
+        $overallChampion = $leaderboard->first();
 
         return inertia('Public/Standings', [
-            'programLeaderboard' => $programLeaderboard,
+            'leaderboard' => $leaderboard,
+            'overallChampion' => $overallChampion,
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'filters' => [
+                'school_year_id' => $schoolYearId,
+                'event_type' => $eventType,
+            ],
         ]);
+    }
+
+    public function leaderboard(Request $request): Response
+    {
+        return $this->standings($request);
     }
 
     public function teams(): Response

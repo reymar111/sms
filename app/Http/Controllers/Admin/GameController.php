@@ -4,14 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DeclareWinnerRequest;
-use App\Http\Requests\EnrollTeamsRequest;
 use App\Http\Requests\StoreGameRequest;
 use App\Http\Requests\UpdateGameRequest;
+use App\Models\Department;
 use App\Models\Game;
 use App\Models\SchoolYear;
 use App\Models\Sport;
 use App\Models\Team;
-use App\Services\BracketService;
+use App\Services\DoubleEliminationService;
+use App\Services\LeaderboardService;
 use App\Services\StandingsService;
 use App\Notifications\GameScheduledNotification;
 use Illuminate\Http\RedirectResponse;
@@ -32,6 +33,9 @@ class GameController extends Controller
             ->when($request->sport_id, function ($query, $sportId) {
                 $query->where('sport_id', $sportId);
             })
+            ->when($request->event_type, function ($query, $eventType) {
+                $query->where('event_type', $eventType);
+            })
             ->when($request->school_year_id, function ($query, $schoolYearId) {
                 $query->where('school_year_id', $schoolYearId);
             }, function ($query) use ($defaultSchoolYearId) {
@@ -46,7 +50,7 @@ class GameController extends Controller
             'sports' => Sport::all(),
             'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
             'activeSchoolYear' => $activeSchoolYear,
-            'filters' => $request->only(['sport_id', 'school_year_id']),
+            'filters' => $request->only(['sport_id', 'school_year_id', 'event_type']),
         ]);
     }
 
@@ -56,7 +60,8 @@ class GameController extends Controller
 
         return Inertia::render('Admin/Games/Create', [
             'sports' => Sport::all(),
-            'teams' => Team::with('coach')->get(),
+            'teams' => Team::with('coach', 'department')->get(),
+            'departments' => Department::all(),
             'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
             'activeSchoolYear' => $activeSchoolYear,
         ]);
@@ -65,7 +70,7 @@ class GameController extends Controller
     public function store(StoreGameRequest $request): RedirectResponse
     {
         $validated = $request->validate([
-            'teams' => 'required|array|size:2',
+            'teams' => 'required|array|size:4',
             'teams.*' => 'exists:teams,id',
         ]);
 
@@ -91,7 +96,7 @@ class GameController extends Controller
 
         $teamIds = $teams->pluck('id')->toArray();
 
-        (new BracketService())->generate($game, $teamIds);
+        (new DoubleEliminationService())->generate($game, $teamIds);
 
         $coachIds = $teams->pluck('coach_id')->filter()->unique();
         $coaches = \App\Models\User::whereIn('id', $coachIds)->get();
@@ -99,46 +104,74 @@ class GameController extends Controller
             Notification::send($coaches, new GameScheduledNotification($game));
         }
 
-        return redirect()->route('admin.games.show', $game)->with('success', 'Game created and schedule generated successfully.');
+        return redirect()->route('admin.games.show', $game)->with('success', 'Game created and double elimination bracket generated successfully.');
     }
 
     public function show(Game $game): Response
     {
-        $game->load('sport', 'matches.homeTeam', 'matches.awayTeam', 'matches.result', 'winnerTeam');
+        $game->load('sport', 'matches.homeTeam', 'matches.awayTeam', 'matches.result', 'winnerTeam', 'placements.department');
 
-        $matchesByRound = $game->matches->groupBy('round')->map(function ($matches, $round) {
-            return [
-                'round' => $round,
-                'matches' => $matches->map(function ($match) {
-                    return [
-                        'id' => $match->id,
-                        'game_id' => $match->game_id,
-                        'team_home_id' => $match->team_home_id,
-                        'team_away_id' => $match->team_away_id,
-                        'round' => $match->round,
-                        'scheduled_at' => $match->scheduled_at,
-                        'venue' => $match->venue,
-                        'status' => $match->status,
-                        'homeTeam' => $match->homeTeam ? [
-                            'id' => $match->homeTeam->id,
-                            'name' => $match->homeTeam->name,
-                        ] : null,
-                        'awayTeam' => $match->awayTeam ? [
-                            'id' => $match->awayTeam->id,
-                            'name' => $match->awayTeam->name,
-                        ] : null,
-                        'result' => $match->result,
-                    ];
-                })->all(),
+        // Group matches by bracket type, then by round
+        $matchesByBracket = [
+            'winners' => [],
+            'losers' => [],
+            'grand_final' => [],
+        ];
+
+        foreach ($game->matches->sortBy('match_number') as $match) {
+            $bracket = $match->bracket ?? 'winners';
+            $matchData = [
+                'id' => $match->id,
+                'game_id' => $match->game_id,
+                'team_home_id' => $match->team_home_id,
+                'team_away_id' => $match->team_away_id,
+                'round' => $match->round,
+                'bracket' => $bracket,
+                'match_number' => $match->match_number,
+                'scheduled_at' => $match->scheduled_at,
+                'venue' => $match->venue,
+                'status' => $match->status,
+                'homeTeam' => $match->homeTeam ? [
+                    'id' => $match->homeTeam->id,
+                    'name' => $match->homeTeam->name,
+                ] : null,
+                'awayTeam' => $match->awayTeam ? [
+                    'id' => $match->awayTeam->id,
+                    'name' => $match->awayTeam->name,
+                ] : null,
+                'result' => $match->result,
             ];
-        })->values();
+
+            $matchesByBracket[$bracket][] = $matchData;
+        }
 
         return Inertia::render('Admin/Games/Show', [
             'game' => [
                 ...$game->toArray(),
                 'winner_team' => $game->winnerTeam,
             ],
-            'matchesByRound' => $matchesByRound,
+            'matchesByBracket' => $matchesByBracket,
+            // Keep legacy field for backwards compat
+            'matchesByRound' => $game->matches->sortBy('match_number')->groupBy('round')->map(function ($matches, $round) {
+                return [
+                    'round' => $round,
+                    'matches' => $matches->map(fn($m) => [
+                        'id' => $m->id,
+                        'game_id' => $m->game_id,
+                        'team_home_id' => $m->team_home_id,
+                        'team_away_id' => $m->team_away_id,
+                        'round' => $m->round,
+                        'bracket' => $m->bracket,
+                        'match_number' => $m->match_number,
+                        'scheduled_at' => $m->scheduled_at,
+                        'venue' => $m->venue,
+                        'status' => $m->status,
+                        'homeTeam' => $m->homeTeam ? ['id' => $m->homeTeam->id, 'name' => $m->homeTeam->name] : null,
+                        'awayTeam' => $m->awayTeam ? ['id' => $m->awayTeam->id, 'name' => $m->awayTeam->name] : null,
+                        'result' => $m->result,
+                    ])->values()->all(),
+                ];
+            })->values(),
         ]);
     }
 
@@ -149,7 +182,8 @@ class GameController extends Controller
         return Inertia::render('Admin/Games/Create', [
             'game' => $game,
             'sports' => Sport::all(),
-            'teams' => Team::with('coach')->get(),
+            'teams' => Team::with('coach', 'department')->get(),
+            'departments' => Department::all(),
             'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
             'activeSchoolYear' => $activeSchoolYear,
         ]);
@@ -167,13 +201,11 @@ class GameController extends Controller
             $gameData['school_year_id'] = $activeSchoolYear?->id;
         }
 
-        // Check if start_date or venue is being changed
         $startDateChanged = isset($gameData['start_date']) && $game->start_date != $gameData['start_date'];
         $venueChanged = isset($gameData['venue']) && $game->venue != $gameData['venue'];
 
         $game->update($gameData);
 
-        // If start_date or venue changed, update all match schedules and venues
         if ($startDateChanged || $venueChanged) {
             $game->updateMatchSchedules();
         }
@@ -195,7 +227,7 @@ class GameController extends Controller
     public function enrollTeams(Game $game): Response
     {
         $teams = Team::where('sport_id', $game->sport_id)
-            ->with('coach')
+            ->with('coach', 'department')
             ->get();
 
         return Inertia::render('Admin/Games/EnrollTeams', [
@@ -212,7 +244,7 @@ class GameController extends Controller
         }
 
         $validated = $request->validate([
-            'teams' => 'required|array|size:2',
+            'teams' => 'required|array|size:4',
             'teams.*' => 'exists:teams,id',
         ]);
 
@@ -227,7 +259,7 @@ class GameController extends Controller
 
         $teamIds = $teams->pluck('id')->toArray();
 
-        (new BracketService())->generate($game, $teamIds);
+        (new DoubleEliminationService())->generate($game, $teamIds);
 
         $coachIds = $teams->pluck('coach_id')->filter()->unique();
         $coaches = \App\Models\User::whereIn('id', $coachIds)->get();
@@ -235,7 +267,7 @@ class GameController extends Controller
             Notification::send($coaches, new GameScheduledNotification($game));
         }
 
-        return redirect()->route('admin.games.show', $game)->with('success', 'Schedule generated successfully.');
+        return redirect()->route('admin.games.show', $game)->with('success', 'Double elimination schedule generated successfully.');
     }
 
     public function declareWinner(Game $game): Response
@@ -282,8 +314,8 @@ class GameController extends Controller
             'winner_declared_at' => now(),
         ]);
 
-        // Recalculate standings to reflect the winner declaration
         (new StandingsService())->recalculate($game);
+        (new LeaderboardService())->recordPlacements($game);
 
         $winnerTeam = Team::find($validated['winner_team_id']);
 
@@ -298,7 +330,6 @@ class GameController extends Controller
             'winner_declared_at' => null,
         ]);
 
-        // Recalculate standings when winner is cleared
         (new StandingsService())->recalculate($game);
 
         return redirect()->route('admin.games.show', $game)

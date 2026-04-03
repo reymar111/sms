@@ -13,4 +13,14 @@ class Department extends Model
     {
         return $this->hasMany(Program::class);
     }
+
+    public function teams(): HasMany
+    {
+        return $this->hasMany(Team::class);
+    }
+
+    public function placements(): HasMany
+    {
+        return $this->hasMany(DepartmentPlacement::class);
+    }
 }

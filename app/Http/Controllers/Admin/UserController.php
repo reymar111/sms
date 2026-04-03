@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
-use App\Models\Program;
+use App\Models\Sport;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,7 +28,7 @@ class UserController extends Controller
             ->when($request->status, function ($query, $status) {
                 $query->where('status', $status);
             })
-            ->with('program')
+            ->with('sports')
             ->paginate(15);
 
         return Inertia::render('Admin/Settings/Users/Index', [
@@ -44,7 +44,7 @@ class UserController extends Controller
     public function create(): Response
     {
         return Inertia::render('Admin/Settings/Users/Create', [
-            'programs' => Program::with('department')->get(),
+            'sports' => Sport::orderBy('name')->get(),
         ]);
     }
 
@@ -52,15 +52,18 @@ class UserController extends Controller
     {
         $validated = $request->validated();
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
             'status' => $validated['status'],
-            'program_id' => $validated['role'] === 'coach' ? ($validated['program_id'] ?? null) : null,
             'email_verified_at' => now(),
         ]);
+
+        if ($validated['role'] === 'coach' && !empty($validated['sport_ids'])) {
+            $user->sports()->sync($validated['sport_ids']);
+        }
 
         return redirect()->route('admin.users.index')->with('success', 'User created successfully.');
     }
@@ -68,8 +71,8 @@ class UserController extends Controller
     public function edit(User $user): Response
     {
         return Inertia::render('Admin/Settings/Users/Edit', [
-            'user' => $user->load('program'),
-            'programs' => Program::with('department')->get(),
+            'user' => $user->load('sports'),
+            'sports' => Sport::orderBy('name')->get(),
         ]);
     }
 
@@ -82,7 +85,6 @@ class UserController extends Controller
             'email' => $validated['email'],
             'role' => $validated['role'],
             'status' => $validated['status'],
-            'program_id' => $validated['role'] === 'coach' ? ($validated['program_id'] ?? null) : null,
         ];
 
         if (!empty($validated['password'])) {
@@ -90,6 +92,12 @@ class UserController extends Controller
         }
 
         $user->update($updateData);
+
+        if ($validated['role'] === 'coach') {
+            $user->sports()->sync($validated['sport_ids'] ?? []);
+        } else {
+            $user->sports()->detach();
+        }
 
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');
     }
@@ -104,6 +112,12 @@ class UserController extends Controller
         // Prevent deleting the last admin
         if ($user->role === 'admin' && User::where('role', 'admin')->count() === 1) {
             return redirect()->route('admin.users.index')->with('error', 'Cannot delete the last admin account.');
+        }
+
+        // Prevent deleting a coach who is still assigned to teams
+        if ($user->role === 'coach' && $user->coachedTeams()->exists()) {
+            $teamNames = $user->coachedTeams()->pluck('name')->join(', ');
+            return redirect()->route('admin.users.index')->with('error', "Cannot delete this coach. They are still assigned to the following team(s): {$teamNames}. Please reassign or remove the coach from those teams first.");
         }
 
         $user->delete();

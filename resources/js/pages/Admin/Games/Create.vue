@@ -10,21 +10,15 @@ export default {
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
-// Access Ziggy route helper
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
-
-// Helper to format datetime for datetime-local input
 const formatDateTime = (dateString: string): string => {
   if (!dateString) return ''
-  // Convert "2026-03-06 10:30:00" to "2026-03-06T10:30"
-  // Use a regex to extract and format without timezone conversion issues
   const match = dateString.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/)
   if (match) {
     return `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}`
   }
-  // Fallback: try parsing as ISO string
   const date = new Date(dateString)
   if (!isNaN(date.getTime())) {
     const year = date.getFullYear()
@@ -42,12 +36,14 @@ const props = defineProps<{
     id: number
     name: string
     sport_id: number
+    event_type: string
     start_date: string
     end_date: string
     venue: string
   }
   sports: Array<any>
   teams?: Array<any>
+  departments?: Array<any>
 }>()
 
 const isEditing = !!props.game
@@ -55,20 +51,32 @@ const isEditing = !!props.game
 const form = useForm({
   name: props.game?.name || '',
   sport_id: props.game?.sport_id ? Number(props.game.sport_id) : '',
+  event_type: props.game?.event_type || 'intrams',
   start_date: formatDateTime(props.game?.start_date || ''),
   end_date: formatDateTime(props.game?.end_date || ''),
   venue: props.game?.venue || '',
-  teams: [null, null] as (number | null)[],
+  teams: [null, null, null, null] as (number | null)[],
 })
 
-// Filter teams by selected sport
+// Filter teams by selected sport, grouped by department
 const teamsForSport = computed(() => {
   if (!form.sport_id || !props.teams) return []
   return props.teams.filter((team: any) => team.sport_id === form.sport_id)
 })
 
+// Group teams by department for display
+const teamsByDepartment = computed(() => {
+  if (!props.departments) return []
+  return props.departments.map((dept: any) => ({
+    ...dept,
+    teams: teamsForSport.value.filter((t: any) => t.department_id === dept.id),
+  })).filter((d: any) => d.teams.length > 0)
+})
+
 const isFormValid = computed(() => {
-  return form.teams[0] && form.teams[1] && form.teams[0] !== form.teams[1]
+  const selected = form.teams.filter((t: number | null) => t !== null)
+  const unique = new Set(selected)
+  return selected.length === 4 && unique.size === 4
 })
 
 const submit = () => {
@@ -104,9 +112,23 @@ const submit = () => {
             class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
             required
           />
-          <div v-if="form.errors.name" class="mt-1 text-sm text-red-600">
-            {{ form.errors.name }}
+          <div v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</div>
+        </div>
+
+        <!-- Event Type -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Event Type</label>
+          <div class="mt-2 flex gap-6">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" v-model="form.event_type" value="intrams" class="text-blue-600" />
+              <span class="text-sm text-gray-700">Intrams</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" v-model="form.event_type" value="sportsfest" class="text-blue-600" />
+              <span class="text-sm text-gray-700">Sportsfest</span>
+            </label>
           </div>
+          <div v-if="form.errors.event_type" class="mt-1 text-sm text-red-600">{{ form.errors.event_type }}</div>
         </div>
 
         <div>
@@ -122,48 +144,53 @@ const submit = () => {
               {{ sport.name }}
             </option>
           </select>
-          <div v-if="form.errors.sport_id" class="mt-1 text-sm text-red-600">
-            {{ form.errors.sport_id }}
-          </div>
+          <div v-if="form.errors.sport_id" class="mt-1 text-sm text-red-600">{{ form.errors.sport_id }}</div>
         </div>
 
-        <!-- Teams Selection (Creation only) -->
+        <!-- Teams Selection (4 teams, one per slot, grouped by department) -->
         <div v-if="!isEditing && form.sport_id" class="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
-          <h3 class="text-sm font-semibold text-gray-900">Select 2 Teams</h3>
+          <h3 class="text-sm font-semibold text-gray-900">Select 4 Teams (Double Elimination)</h3>
+          <p class="text-xs text-gray-500">Select one team per slot. Ideally one team per department.</p>
 
-          <div>
-            <label for="team1" class="block text-sm font-medium text-gray-700">Team 1</label>
-            <select
-              id="team1"
-              v-model.number="form.teams[0]"
-              class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
-            >
-              <option value="">Select a team</option>
-              <option v-for="team in teamsForSport" :key="team.id" :value="team.id">
-                {{ team.name }}
-                <span v-if="team.coach">(Coach: {{ team.coach.name }})</span>
-              </option>
-            </select>
+          <div v-if="teamsForSport.length === 0" class="text-sm text-red-600">
+            No teams found for the selected sport. Create teams first.
           </div>
 
-          <div>
-            <label for="team2" class="block text-sm font-medium text-gray-700">Team 2</label>
-            <select
-              id="team2"
-              v-model.number="form.teams[1]"
-              class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
-            >
-              <option value="">Select a team</option>
-              <option v-for="team in teamsForSport" :key="team.id" :value="team.id">
-                {{ team.name }}
-                <span v-if="team.coach">(Coach: {{ team.coach.name }})</span>
-              </option>
-            </select>
+          <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div v-for="(_, index) in 4" :key="index">
+              <label class="block text-sm font-medium text-gray-700">
+                Team {{ index + 1 }}
+                <span v-if="teamsByDepartment[index]" class="ml-1 text-xs text-gray-500">
+                  ({{ teamsByDepartment[index]?.name }})
+                </span>
+              </label>
+              <select
+                v-model.number="form.teams[index]"
+                class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+              >
+                <option :value="null">Select a team</option>
+                <optgroup
+                  v-for="dept in teamsByDepartment"
+                  :key="dept.id"
+                  :label="dept.name"
+                >
+                  <option
+                    v-for="team in dept.teams"
+                    :key="team.id"
+                    :value="team.id"
+                    :disabled="form.teams.includes(team.id) && form.teams[index] !== team.id"
+                  >
+                    {{ team.name }}
+                  </option>
+                </optgroup>
+              </select>
+            </div>
           </div>
 
-          <p v-if="!isFormValid && (form.teams[0] || form.teams[1])" class="text-sm text-red-600">
-            Select 2 different teams.
+          <p v-if="!isFormValid && form.teams.some(t => t !== null)" class="text-sm text-red-600">
+            Please select 4 different teams.
           </p>
+          <div v-if="form.errors.teams" class="mt-1 text-sm text-red-600">{{ form.errors.teams }}</div>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -176,11 +203,8 @@ const submit = () => {
               class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
               required
             />
-            <div v-if="form.errors.start_date" class="mt-1 text-sm text-red-600">
-              {{ form.errors.start_date }}
-            </div>
+            <div v-if="form.errors.start_date" class="mt-1 text-sm text-red-600">{{ form.errors.start_date }}</div>
           </div>
-
           <div>
             <label for="end_date" class="block text-sm font-medium text-gray-700">End Date & Time</label>
             <input
@@ -190,9 +214,7 @@ const submit = () => {
               class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
               required
             />
-            <div v-if="form.errors.end_date" class="mt-1 text-sm text-red-600">
-              {{ form.errors.end_date }}
-            </div>
+            <div v-if="form.errors.end_date" class="mt-1 text-sm text-red-600">{{ form.errors.end_date }}</div>
           </div>
         </div>
 
@@ -205,9 +227,7 @@ const submit = () => {
             class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
             required
           />
-          <div v-if="form.errors.venue" class="mt-1 text-sm text-red-600">
-            {{ form.errors.venue }}
-          </div>
+          <div v-if="form.errors.venue" class="mt-1 text-sm text-red-600">{{ form.errors.venue }}</div>
         </div>
 
         <div class="flex gap-3 pt-4">

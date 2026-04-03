@@ -16,6 +16,7 @@ use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\TeamController as CoachTeamController;
 use App\Http\Controllers\Coach\AthleteController as CoachAthleteController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\LeaderboardController as AdminLeaderboardController;
 use App\Http\Controllers\Admin\SchoolYearController as AdminSchoolYearController;
 use App\Http\Controllers\Public\PublicController;
 use App\Http\Controllers\NotificationController;
@@ -27,6 +28,7 @@ Route::group([], function () {
     Route::get('/', [PublicController::class, 'home'])->name('public.home');
     Route::get('/schedule', [PublicController::class, 'schedule'])->name('public.schedule');
     Route::get('/standings', [PublicController::class, 'standings'])->name('public.standings');
+    Route::get('/leaderboard', [PublicController::class, 'leaderboard'])->name('public.leaderboard');
     Route::get('/teams', [PublicController::class, 'teams'])->name('public.teams');
     Route::get('/teams/{team}', [PublicController::class, 'teamShow'])->name('public.teams.show');
 });
@@ -92,6 +94,9 @@ Route::middleware(['auth', 'verified', 'role.admin'])->prefix('admin')->name('ad
 
     // Users management (settings)
     Route::resource('users', AdminUserController::class)->except(['show']);
+
+    // Leaderboard
+    Route::get('/leaderboard', [AdminLeaderboardController::class, 'index'])->name('leaderboard.index');
 
     // Reports and analytics
     Route::get('/reports', [AdminReportController::class, 'athleteReport'])->name('reports.index');

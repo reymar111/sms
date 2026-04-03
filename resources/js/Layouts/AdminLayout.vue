@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 
 // Access Ziggy route helper
@@ -10,9 +10,13 @@ const page = usePage()
 const showingNavigationDropdown = ref(false)
 const showSettingsDropdown = ref(false)
 
+const flashSuccess = computed(() => (page.props.flash as any)?.success)
+const flashError = computed(() => (page.props.flash as any)?.error)
+
 const navLinks = [
   { label: 'Dashboard', route: 'admin.dashboard' },
   { label: 'Games', route: 'admin.games.index' },
+  { label: 'Leaderboard', route: 'admin.leaderboard.index' },
   { label: 'Announcements', route: 'admin.announcements.index' },
   { label: 'Reports', route: 'admin.reports.index' },
   { label: 'Teams', route: 'admin.teams.index' },
@@ -201,6 +205,16 @@ const settingsDropdown = [
         </div>
       </div>
     </nav>
+
+    <!-- Flash Messages -->
+    <div v-if="flashSuccess || flashError" class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+      <div v-if="flashSuccess" class="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800">
+        {{ flashSuccess }}
+      </div>
+      <div v-if="flashError" class="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
+        {{ flashError }}
+      </div>
+    </div>
 
     <!-- Page Content -->
     <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

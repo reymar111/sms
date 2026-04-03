@@ -15,6 +15,8 @@ class GameMatch extends Model
         'team_home_id',
         'team_away_id',
         'round',
+        'bracket',
+        'match_number',
         'scheduled_at',
         'venue',
         'status',

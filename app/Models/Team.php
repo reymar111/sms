@@ -15,7 +15,13 @@ class Team extends Model
         'coach_id',
         'description',
         'school_year_id',
+        'department_id',
     ];
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
 
     public function sport(): BelongsTo
     {

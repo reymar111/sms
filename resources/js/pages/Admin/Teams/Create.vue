@@ -17,12 +17,14 @@ const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 const props = defineProps<{
   sports: Array<any>
   coaches: Array<any>
+  departments: Array<any>
 }>()
 
 const form = useForm({
   name: '',
   sport_id: '',
   coach_id: '',
+  department_id: '',
   description: '',
 })
 
@@ -73,6 +75,24 @@ const submit = () => {
           </select>
           <div v-if="form.errors.sport_id" class="mt-1 text-sm text-red-600">
             {{ form.errors.sport_id }}
+          </div>
+        </div>
+
+        <div>
+          <label for="department_id" class="block text-sm font-medium text-gray-700">Department</label>
+          <select
+            id="department_id"
+            v-model="form.department_id"
+            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+            required
+          >
+            <option value="">Select a department</option>
+            <option v-for="dept in departments" :key="dept.id" :value="dept.id">
+              {{ dept.name }}
+            </option>
+          </select>
+          <div v-if="form.errors.department_id" class="mt-1 text-sm text-red-600">
+            {{ form.errors.department_id }}
           </div>
         </div>
 

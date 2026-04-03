@@ -12,6 +12,7 @@ class Game extends Model
     protected $fillable = [
         'name',
         'sport_id',
+        'event_type',
         'status',
         'start_date',
         'end_date',
@@ -62,6 +63,11 @@ class Game extends Model
     public function standings(): HasMany
     {
         return $this->hasMany(Standing::class, 'game_id');
+    }
+
+    public function placements(): HasMany
+    {
+        return $this->hasMany(DepartmentPlacement::class, 'game_id');
     }
 
     protected function winnerDeclaredAt(): Attribute

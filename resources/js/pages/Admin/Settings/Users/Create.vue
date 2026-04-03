@@ -16,7 +16,7 @@ const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
 
 const props = defineProps<{
-  programs: Array<{ id: number; name: string; department: { id: number; name: string } | null }>
+  sports: Array<{ id: number; name: string }>
 }>()
 
 const form = useForm({
@@ -26,7 +26,7 @@ const form = useForm({
   password_confirmation: '',
   role: 'coach',
   status: 'active',
-  program_id: '' as string | number,
+  sport_ids: [] as number[],
 })
 
 const submit = () => {
@@ -122,21 +122,22 @@ const submit = () => {
         </div>
       </fieldset>
 
-      <!-- Program (for coaches) -->
+      <!-- Sports (for coaches) -->
       <div v-if="form.role === 'coach'">
-        <label for="program_id" class="block text-sm font-medium text-gray-700">Program</label>
-        <select
-          id="program_id"
-          v-model="form.program_id"
-          required
-          class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
-        >
-          <option value="">Select a program</option>
-          <option v-for="program in programs" :key="program.id" :value="program.id">
-            {{ program.name }} {{ program.department ? `(${program.department.name})` : '' }}
-          </option>
-        </select>
-        <p v-if="form.errors.program_id" class="mt-1 text-sm text-red-600">{{ form.errors.program_id }}</p>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Sports</label>
+        <div class="space-y-2 border border-gray-300 rounded-md p-3 bg-gray-50">
+          <div v-for="sport in sports" :key="sport.id" class="flex items-center">
+            <input
+              :id="`sport_${sport.id}`"
+              type="checkbox"
+              :value="sport.id"
+              v-model.number="form.sport_ids"
+              class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            <label :for="`sport_${sport.id}`" class="ml-2 text-sm text-gray-700">{{ sport.name }}</label>
+          </div>
+        </div>
+        <p v-if="form.errors.sport_ids" class="mt-1 text-sm text-red-600">{{ form.errors.sport_ids }}</p>
       </div>
 
       <!-- Status -->

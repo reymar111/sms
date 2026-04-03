@@ -8,7 +8,8 @@ use App\Models\Game;
 use App\Models\GameMatch;
 use App\Models\MatchResult;
 use App\Models\User;
-use App\Services\BracketService;
+use App\Services\DoubleEliminationService;
+use App\Services\LeaderboardService;
 use App\Services\StandingsService;
 use App\Notifications\ScorePostedNotification;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +28,8 @@ class MatchController extends Controller
             'match' => [
                 'id' => $match->id,
                 'round' => $match->round,
+                'bracket' => $match->bracket,
+                'match_number' => $match->match_number,
                 'status' => $match->status,
                 'home_team' => $match->homeTeam ? [
                     'id' => $match->homeTeam->id,
@@ -54,7 +57,7 @@ class MatchController extends Controller
         $scoreHome = $request->score_home;
         $scoreAway = $request->score_away;
 
-        // Auto-compute winner_team_id
+        // Auto-compute winner_team_id (no draws in elimination)
         $winnerTeamId = null;
         if ($scoreHome > $scoreAway) {
             $winnerTeamId = $match->team_home_id;
@@ -77,35 +80,34 @@ class MatchController extends Controller
         // Update match status to completed
         $match->update(['status' => 'completed']);
 
+        // Reload result relationship
+        $match->load('result');
+
         // Recalculate standings
         (new StandingsService())->recalculate($match->game);
 
-        // Advance winner to next round (for single elimination)
-        (new BracketService())->advanceWinner($match);
+        // Advance winner through double elimination bracket
+        (new DoubleEliminationService())->advanceWinner($match);
 
-        // Auto-declare game winner when match has a winner
-        if ($winnerTeamId) {
-            $this->declareWinner($match->game, $winnerTeamId);
+        // Reload game to check if tournament is complete
+        $match->game->refresh();
+
+        // Record leaderboard placements if tournament is complete
+        $doubleElim = new DoubleEliminationService();
+        if ($doubleElim->isTournamentComplete($match->game)) {
+            (new LeaderboardService())->recordPlacements($match->game);
+        }
+
+        // Notify coaches of score
+        $coachIds = collect([$match->homeTeam?->coach_id, $match->awayTeam?->coach_id])
+            ->filter()
+            ->unique();
+        $coaches = \App\Models\User::whereIn('id', $coachIds)->get();
+        if ($coaches->count() > 0) {
+            Notification::send($coaches, new ScorePostedNotification($match));
         }
 
         return redirect()->route('admin.games.show', $match->game_id)
             ->with('success', 'Match score recorded successfully.');
-    }
-
-    private function declareWinner(Game $game, int $teamId): void
-    {
-        $teamExists = $game->matches()
-            ->where(function ($query) use ($teamId) {
-                $query->where('team_home_id', $teamId)
-                    ->orWhere('team_away_id', $teamId);
-            })
-            ->exists();
-
-        if ($teamExists) {
-            $game->update([
-                'winner_team_id' => $teamId,
-                'winner_declared_at' => now(),
-            ]);
-        }
     }
 }

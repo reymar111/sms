@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\User;
 
 class Sport extends Model
 {
     protected $fillable = [
         'name',
         'description',
+        'max_athletes',
     ];
 
     public function athletes(): BelongsToMany
@@ -26,5 +28,10 @@ class Sport extends Model
     public function teams(): HasMany
     {
         return $this->hasMany(Team::class);
+    }
+
+    public function coaches(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'coach_sport', 'sport_id', 'coach_id')->withTimestamps();
     }
 }

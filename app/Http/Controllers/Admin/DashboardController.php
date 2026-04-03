@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Athlete;
-use App\Models\Team;
 use App\Models\Game;
 use App\Models\GameMatch;
+use App\Models\SchoolYear;
 use App\Models\Sport;
+use App\Models\Team;
+use App\Services\LeaderboardService;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
@@ -53,6 +55,11 @@ class DashboardController extends Controller
             'data' => array_values($matchesByStatus),
         ];
 
+        // Department leaderboard for dashboard summary
+        $activeSchoolYear = SchoolYear::getActive();
+        $leaderboard = (new LeaderboardService())->getLeaderboard($activeSchoolYear?->id);
+        $overallChampion = $leaderboard->first();
+
         return Inertia::render('Admin/Dashboard', [
             'totalAthletes' => $totalAthletes,
             'totalTeams' => $totalTeams,
@@ -61,6 +68,8 @@ class DashboardController extends Controller
             'athletesPerSport' => $athletesPerSportData,
             'eventsPerMonth' => $gamesPerMonthData,
             'gamesByStatus' => $matchesByStatusData,
+            'leaderboard' => $leaderboard->take(4)->values(),
+            'overallChampion' => $overallChampion,
         ]);
     }
 }

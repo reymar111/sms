@@ -35,6 +35,16 @@ const props = defineProps<{
     labels: string[]
     data: number[]
   }
+  leaderboard: Array<{
+    department_id: number
+    department: { id: number; name: string }
+    total_points: number
+    placements: Array<{ sport: string; placement: number; points: number }>
+  }>
+  overallChampion: {
+    department: { id: number; name: string }
+    total_points: number
+  } | null
 }>()
 </script>
 
@@ -73,6 +83,41 @@ const props = defineProps<{
         :data="props.gamesByStatus.data"
         title="Games by Status"
       />
+    </div>
+
+    <!-- Overall Champion Banner -->
+    <div v-if="overallChampion" class="rounded-lg border-2 border-yellow-400 bg-yellow-50 p-6 text-center shadow">
+      <p class="text-sm font-medium uppercase tracking-wider text-yellow-600">Overall Champion</p>
+      <p class="mt-1 text-3xl font-extrabold text-yellow-800">🏆 {{ overallChampion.department.name }}</p>
+      <p class="mt-1 text-base font-semibold text-yellow-700">{{ overallChampion.total_points }} points</p>
+    </div>
+
+    <!-- Department Leaderboard Summary -->
+    <div v-if="leaderboard.length > 0" class="bg-white p-6 shadow sm:rounded-lg">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-gray-900">Department Leaderboard</h2>
+        <Link :href="route('admin.leaderboard.index')" class="text-sm text-blue-600 hover:text-blue-900">View Full Leaderboard →</Link>
+      </div>
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Rank</th>
+            <th class="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Department</th>
+            <th class="px-4 py-2 text-center text-xs font-semibold uppercase tracking-wider text-gray-500">Total Points</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <tr
+            v-for="(entry, index) in leaderboard.slice(0, 5)"
+            :key="entry.department_id"
+            :class="index === 0 ? 'bg-yellow-50' : ''"
+          >
+            <td class="px-4 py-2 text-sm font-bold text-gray-900">{{ index + 1 }}</td>
+            <td class="px-4 py-2 text-sm font-semibold text-gray-900">{{ entry.department.name }}</td>
+            <td class="px-4 py-2 text-center text-sm font-bold text-blue-700">{{ entry.total_points }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <!-- Quick Links -->

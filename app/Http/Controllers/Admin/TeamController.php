@@ -7,6 +7,7 @@ use App\Http\Requests\AddAthleteToTeamRequest;
 use App\Http\Requests\StoreTeamRequest;
 use App\Http\Requests\UpdateTeamRequest;
 use App\Models\Athlete;
+use App\Models\Department;
 use App\Models\SchoolYear;
 use App\Models\Sport;
 use App\Models\Team;
@@ -51,6 +52,7 @@ class TeamController extends Controller
         return Inertia::render('Admin/Teams/Create', [
             'sports' => Sport::all(),
             'coaches' => User::where('role', 'coach')->get(),
+            'departments' => Department::all(),
             'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
             'activeSchoolYear' => $activeSchoolYear,
         ]);
@@ -80,9 +82,10 @@ class TeamController extends Controller
         $activeSchoolYear = SchoolYear::getActive();
 
         return Inertia::render('Admin/Teams/Edit', [
-            'team' => $team->load('sport', 'coach'),
+            'team' => $team->load('sport', 'coach', 'department'),
             'sports' => Sport::all(),
             'coaches' => User::where('role', 'coach')->get(),
+            'departments' => Department::all(),
             'athletes' => $team->athletes,
             'availableAthletes' => Athlete::whereDoesntHave('teams', function ($query) use ($team) {
                     $query->where('teams.id', $team->id);
@@ -109,6 +112,11 @@ class TeamController extends Controller
 
     public function destroy(Team $team): RedirectResponse
     {
+        if ($team->athletes()->exists()) {
+            $count = $team->athletes()->count();
+            return redirect()->route('admin.teams.index')->with('error', "Cannot delete this team. It still has {$count} athlete(s) assigned. Please remove all athletes from the team first.");
+        }
+
         $team->delete();
         return redirect()->route('admin.teams.index')->with('success', 'Team deleted successfully.');
     }

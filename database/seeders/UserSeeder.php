@@ -16,44 +16,65 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Create departments
+        // Create the 4 competing departments
         $departments = [
             'cics' => Department::firstOrCreate(['name' => 'College of Information and Computing Sciences']),
+            'coed'  => Department::firstOrCreate(['name' => 'College of Education']),
+            'ccje'  => Department::firstOrCreate(['name' => 'College of Criminal Justice Education']),
             'cas'  => Department::firstOrCreate(['name' => 'College of Arts and Sciences']),
-            'coed' => Department::firstOrCreate(['name' => 'College of Education']),
-            'ccje' => Department::firstOrCreate(['name' => 'College of Criminal Justice Education']),
-            'gs'   => Department::firstOrCreate(['name' => 'Graduate School']),
+            'gsp'  => Department::firstOrCreate(['name' => 'Graduate School Programs']),
         ];
 
-        // Create programs (only extract variables for those used in athlete creation)
-        $bsit = Program::firstOrCreate(
+        // Create programs
+        Program::firstOrCreate(
             ['name' => 'BSIT - Bachelor of Science in Information Technology'],
             ['department_id' => $departments['cics']->id]
         );
-        $bsba = Program::firstOrCreate(
-            ['name' => 'AB-POLSCI - Bachelor of Arts in Political Science'],
-            ['department_id' => $departments['cas']->id]
-        );
-        $bsn = Program::firstOrCreate(
+        Program::firstOrCreate(
             ['name' => 'BSED - Bachelor of Secondary Education'],
             ['department_id' => $departments['coed']->id]
         );
+        Program::firstOrCreate(
+            ['name' => 'BEED - Bachelor Elementary Education'],
+            ['department_id' => $departments['coed']->id]
+        );
+        Program::firstOrCreate(
+            ['name' => 'UE - Unit Earners'],
+            ['department_id' => $departments['coed']->id]
+        );
+        Program::firstOrCreate(
+            ['name' => 'BSN - Bachelor of Science in Criminology'],
+            ['department_id' => $departments['ccje']->id]
+        );
+        Program::firstOrCreate(
+            ['name' => 'AB-ENG - Bachelor of Arts Major in English'],
+            ['department_id' => $departments['cas']->id]
+        );
+        Program::firstOrCreate(
+            ['name' => 'AB-POLSCI - Bachelor of Arts Major in Political Science'],
+            ['department_id' => $departments['cas']->id]
+        );
+        Program::firstOrCreate(
+            ['name' => 'MAED - Master of Arts in Education'],
+            ['department_id' => $departments['gsp']->id]
+        );
+        Program::firstOrCreate(
+            ['name' => 'MAED - Master of in Public Administration'],
+            ['department_id' => $departments['gsp']->id]
+        );
 
-        // Batch create remaining programs
-        foreach ([
-            ['name' => 'AB-ENG - Bachelor of Arts in English', 'dept' => 'cas'],
-            ['name' => 'UE - Unit Earners', 'dept' => 'coed'],
-            ['name' => 'BSCRIM - Bachelor of Science in Criminology', 'dept' => 'ccje'],
-            ['name' => 'MAED - Master of Arts in Education', 'dept' => 'gs'],
-            ['name' => 'MPA - Master in Public Administration', 'dept' => 'gs'],
-        ] as $prog) {
-            Program::firstOrCreate(['name' => $prog['name']], ['department_id' => $departments[$prog['dept']]->id]);
-        }
+        // Create sports with max_athletes
+        $mobileLegends = Sport::firstOrCreate(['name' => 'Mobile Legends'], ['description' => null, 'max_athletes' => 5]);
+        $volleyball    = Sport::firstOrCreate(['name' => 'Volleyball'],     ['description' => null, 'max_athletes' => 5]);
+        $runner        = Sport::firstOrCreate(['name' => 'Runner'],         ['description' => null, 'max_athletes' => 5]);
+        $highJump      = Sport::firstOrCreate(['name' => 'High Jump'],      ['description' => null, 'max_athletes' => 5]);
 
-        // Create sample sports (only if none exist)
-        $basketball = Sport::firstOrCreate(['name' => 'Basketball'], ['description' => null]);
-        $volleyball = Sport::firstOrCreate(['name' => 'Volleyball'], ['description' => null]);
-        $badminton   = Sport::firstOrCreate(['name' => 'Badminton'],   ['description' => null]);
+        // Ensure max_athletes is set on existing records
+        Sport::whereIn('name', ['Mobile Legends', 'Volleyball', 'Runner', 'High Jump'])
+            ->where(function ($q) { $q->whereNull('max_athletes')->orWhere('max_athletes', 0); })
+            ->update(['max_athletes' => 5]);
+
+        $sports = [$mobileLegends, $volleyball, $runner, $highJump];
 
         // Create school years
         SchoolYear::firstOrCreate(
@@ -61,7 +82,7 @@ class UserSeeder extends Seeder
             ['start_year' => 2024, 'end_year' => 2025, 'is_active' => false]
         );
 
-        SchoolYear::firstOrCreate(
+        $activeSchoolYear = SchoolYear::firstOrCreate(
             ['name' => '2025-2026'],
             ['start_year' => 2025, 'end_year' => 2026, 'is_active' => true]
         );
@@ -89,107 +110,53 @@ class UserSeeder extends Seeder
             'Lopez', 'Gonzalez', 'Perez', 'Fernandez', 'Cruz', 'Moreno', 'Soto', 'Dominguez',
         ];
 
-        // Create 1 coach per program
-        $sports = [$basketball, $volleyball, $badminton];
-        $programs = Program::all();
+        // Create 1 coach per department
+        $deptKeys = array_keys($departments);
         $coachCounter = 0;
 
-        foreach ($programs as $program) {
+        $deptCoaches = [];
+        foreach ($deptKeys as $deptKey) {
             $coachCounter++;
             $firstName = $coachFirstNames[($coachCounter - 1) % count($coachFirstNames)];
-            $lastName = $coachLastNames[($coachCounter - 1) % count($coachLastNames)];
-            $coachName = "{$firstName} {$lastName}";
+            $lastName  = $coachLastNames[($coachCounter - 1) % count($coachLastNames)];
+            $coachEmail = "{$deptKey}_coach@slcb.edu.ph";
 
-            // Extract program code from program name (part before " - ") and generate coach email
-            $programCode = explode(' - ', $program->name)[0];
-            $programCodeSlug = strtolower(str_replace('-', '_', $programCode));
-            $coachEmail = "{$programCodeSlug}_coach@slcb.edu.ph";
-
-            // Create coach for this program
             $coach = User::firstOrCreate(
                 ['email' => $coachEmail],
                 [
-                    'name'              => $coachName,
+                    'name'              => "{$firstName} {$lastName}",
                     'password'          => Hash::make('password'),
                     'role'              => 'coach',
                     'status'            => 'active',
-                    'program_id'        => $program->id,
                     'email_verified_at' => now(),
                 ]
             );
 
-            // Assign sport to this program's team (rotate through available sports)
-            // $sport = $sports[($coachCounter - 1) % count($sports)];
+            // Assign all sports to each coach
+            $coach->sports()->sync(collect($sports)->pluck('id')->toArray());
 
-            // Create team for this program with the coach
-            // Team::create([
-            //     'name' => "{$program->name} Team",
-            //     'sport_id' => $sport->id,
-            //     'coach_id' => $coach->id,
-            //     'description' => "Team for {$program->name} program",
-            // ]);
+            $deptCoaches[$deptKey] = $coach;
         }
 
-        // Get the active school year for athletes
-        $activeSchoolYear = SchoolYear::where('is_active', true)->first();
+        // Create 1 team per sport per department
+        foreach ($sports as $sport) {
+            foreach ($deptKeys as $deptKey) {
+                $dept  = $departments[$deptKey];
+                $coach = $deptCoaches[$deptKey];
+                $teamName = "{$dept->name} {$sport->name} Team";
 
-        // Realistic Filipino names
-        $firstNames = [
-            'Maria', 'Juan', 'Francisco', 'Rosa', 'Antonio', 'Angelina', 'Miguel', 'Carmen',
-            'Fernando', 'Lucia', 'Manuel', 'Elena', 'Carlos', 'Josephine', 'Ramon', 'Victoria',
-            'Luis', 'Margarita', 'Pedro', 'Francisca', 'Diego', 'Rosario', 'Angel', 'Lourdes',
-            'Eduardo', 'Soledad', 'Roberto', 'Pilar', 'Ricardo', 'Consuelo', 'Salvador', 'Amparo',
-            'Ruben', 'Dolores', 'Hector', 'Concepcion', 'Arturo', 'Juana', 'Gilberto', 'Matilda',
-            'Julio', 'Antonia', 'Benito', 'Francisca', 'Enrique', 'Magdalena', 'Emilio', 'Estela',
-            'Vicente', 'Aurelia', 'Alejandro', 'Esperanza', 'Leonardo', 'Perpetua', 'Moises', 'Salvadora',
-            'Pablo', 'Remedios', 'Sergio', 'Merced', 'Andres', 'Mariana', 'Oscar', 'Trinidad',
-        ];
+                Team::firstOrCreate(
+                    ['name' => $teamName],
+                    [
+                        'sport_id'       => $sport->id,
+                        'coach_id'       => $coach->id,
+                        'department_id'  => $dept->id,
+                        'school_year_id' => $activeSchoolYear->id,
+                        'description'    => "{$dept->name} team for {$sport->name}",
+                    ]
+                );
+            }
+        }
 
-        $lastNames = [
-            'Santos', 'Garcia', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Perez',
-            'Fernandez', 'Cruz', 'Moreno', 'Gutierrez', 'Soto', 'Dominguez', 'Medina', 'Flores',
-            'Jimenez', 'Ramos', 'Castillo', 'Ramirez', 'Vargas', 'Reyes', 'Cortes', 'Suarez',
-            'Vega', 'Cabrera', 'Molina', 'Rojas', 'Quintero', 'Pena', 'Navarro', 'Salazar',
-            'Delgado', 'Herrera', 'Acosta', 'Sanchez', 'Deleon', 'Guerrero', 'Campos', 'Ochoa',
-            'Pacheco', 'Guzman', 'Salinas', 'Velasco', 'Ibarra', 'Murillo', 'Aguilar', 'Otero',
-        ];
-
-        // Create 5 athletes per program and assign to teams
-        $yearLevels = ['1st', '2nd', '3rd', '4th'];
-        $athleteCounter = 0;
-
-        // foreach ($programs as $index => $program) {
-        //     // Get the team for this program
-        //     $team = Team::where('name', "{$program->name} Team")->first();
-        //     if (!$team) continue;
-
-        //     // Create 5 athletes per program
-        //     for ($i = 1; $i <= 5; $i++) {
-        //         $athleteCounter++;
-        //         $firstName = $firstNames[array_rand($firstNames)];
-        //         $lastName = $lastNames[array_rand($lastNames)];
-        //         $athleteName = "{$firstName} {$lastName}";
-
-        //         $athlete = Athlete::create([
-        //             'name'           => $athleteName,
-        //             'program_id'     => $program->id,
-        //             'year_level'     => $yearLevels[($athleteCounter - 1) % count($yearLevels)],
-        //             'school_year_id' => $activeSchoolYear->id,
-        //         ]);
-
-        //         // Assign to team's sport + randomly 1 additional sport (50% chance)
-        //         $athleteSports = [$team->sport_id];
-        //         if (rand(0, 1) === 1) {
-        //             $randomSport = $sports[array_rand($sports)];
-        //             if ($randomSport->id !== $team->sport_id) {
-        //                 $athleteSports[] = $randomSport->id;
-        //             }
-        //         }
-        //         $athlete->sports()->attach($athleteSports);
-
-        //         // Assign to team
-        //         $team->athletes()->attach($athlete->id);
-        //     }
-        // }
     }
 }

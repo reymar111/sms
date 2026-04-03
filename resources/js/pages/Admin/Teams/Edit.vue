@@ -23,12 +23,15 @@ const props = defineProps<{
     name: string
     sport_id: number
     coach_id: number | null
+    department_id: number | null
     description: string | null
     sport: { id: number; name: string }
     coach: { id: number; name: string } | null
+    department: { id: number; name: string } | null
   }
   sports: Array<any>
   coaches: Array<any>
+  departments: Array<any>
   athletes: Array<any>
   availableAthletes: Array<any>
 }>()
@@ -37,6 +40,7 @@ const form = useForm({
   name: props.team.name,
   sport_id: props.team.sport_id,
   coach_id: props.team.coach_id,
+  department_id: props.team.department_id || '',
   description: props.team.description || '',
 })
 
@@ -121,6 +125,24 @@ const confirmRemoveAthlete = () => {
           </select>
           <div v-if="form.errors.sport_id" class="mt-1 text-sm text-red-600">
             {{ form.errors.sport_id }}
+          </div>
+        </div>
+
+        <div>
+          <label for="department_id" class="block text-sm font-medium text-gray-700">Department</label>
+          <select
+            id="department_id"
+            v-model="form.department_id"
+            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+            required
+          >
+            <option value="">Select a department</option>
+            <option v-for="dept in departments" :key="dept.id" :value="dept.id">
+              {{ dept.name }}
+            </option>
+          </select>
+          <div v-if="form.errors.department_id" class="mt-1 text-sm text-red-600">
+            {{ form.errors.department_id }}
           </div>
         </div>
 

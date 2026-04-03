@@ -17,6 +17,7 @@ class StoreTeamRequest extends FormRequest
             'name' => 'required|string|max:100|unique:teams,name',
             'sport_id' => 'required|exists:sports,id',
             'coach_id' => 'required|exists:users,id',
+            'department_id' => 'required|exists:departments,id',
             'description' => 'nullable|string|max:500',
             'school_year_id' => 'nullable|exists:school_years,id',
         ];
