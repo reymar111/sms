@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Coach;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CoachStoreAthleteRequest;
 use App\Models\Athlete;
-use App\Models\Program;
 use App\Models\SchoolYear;
 use App\Models\Sport;
 use Illuminate\Http\RedirectResponse;
@@ -21,10 +20,9 @@ class AthleteController extends Controller
 
         return Inertia::render('Coach/Athletes/Create', [
             'sports' => Sport::all(),
-            'programs' => Program::orderBy('name')->get(),
             'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
             'activeSchoolYear' => $activeSchoolYear,
-            'coachProgram' => $coach->program ? $coach->program->load('department') : null,
+            'coachPrograms' => $coach->programs()->with('department')->orderBy('name')->get(),
         ]);
     }
 

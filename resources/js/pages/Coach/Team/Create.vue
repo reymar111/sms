@@ -14,7 +14,7 @@ const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
 const props = defineProps<{
   sports: Array<{ id: number; name: string }>
-  coachProgram: { id: number; name: string; department: { id: number; name: string } | null } | null
+  coachPrograms: Array<{ id: number; name: string; department: { id: number; name: string } | null }>
 }>()
 
 const form = useForm({
@@ -40,11 +40,10 @@ const submit = () => {
     </div>
 
     <!-- Coach Program Info -->
-    <div v-if="coachProgram" class="rounded-lg border border-blue-200 bg-blue-50 p-4">
+    <div v-if="coachPrograms.length > 0" class="rounded-lg border border-blue-200 bg-blue-50 p-4">
       <p class="text-sm text-blue-800">
-        You are creating a team under <strong>{{ coachProgram.name }}</strong>
-        <span v-if="coachProgram.department"> ({{ coachProgram.department.name }})</span>.
-        Only athletes from this program can be assigned to your teams.
+        Only athletes from your assigned program{{ coachPrograms.length !== 1 ? 's' : '' }} can be added to your teams:
+        <strong>{{ coachPrograms.map(p => p.name).join(', ') }}</strong>.
       </p>
     </div>
 

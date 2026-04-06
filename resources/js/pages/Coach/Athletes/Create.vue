@@ -13,17 +13,22 @@ import PhotoUpload from '@/Components/PhotoUpload.vue'
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
+interface CoachProgram {
+  id: number
+  name: string
+  department: { id: number; name: string }
+}
+
 const props = defineProps<{
   sports: Array<{ id: number; name: string }>
-  programs: Array<{ id: number; name: string; department_id: number }>
   schoolYears: Array<{ id: number; name: string }>
   activeSchoolYear: { id: number; name: string } | null
-  coachProgram: { id: number; name: string } | null
+  coachPrograms: CoachProgram[]
 }>()
 
 const form = useForm({
   name: '',
-  program_id: props.coachProgram?.id?.toString() || '',
+  program_id: props.coachPrograms.length === 1 ? props.coachPrograms[0].id.toString() : '',
   year_level: '',
   sport_ids: [] as number[],
   photo: null as File | null,
@@ -61,10 +66,22 @@ const submit = () => {
         <!-- Program / Course -->
         <div>
           <label for="program_id" class="block text-sm font-medium text-gray-700">Program / Course</label>
-          <div v-if="props.coachProgram" class="mt-1 block w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-gray-700">
-            {{ props.coachProgram.name }}
+          <div v-if="props.coachPrograms.length === 0" class="mt-1 text-sm text-red-600">No program assigned to your account</div>
+          <div v-else-if="props.coachPrograms.length === 1" class="mt-1 block w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-gray-700">
+            {{ props.coachPrograms[0].name }}
           </div>
-          <div v-else class="mt-1 text-sm text-red-600">No program assigned to your account</div>
+          <select
+            v-else
+            id="program_id"
+            v-model="form.program_id"
+            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
+            required
+          >
+            <option value="" disabled>Select a program</option>
+            <option v-for="program in props.coachPrograms" :key="program.id" :value="program.id.toString()">
+              {{ program.name }}
+            </option>
+          </select>
           <div v-if="form.errors.program_id" class="mt-1 text-sm text-red-600">{{ form.errors.program_id }}</div>
         </div>
 

@@ -41,7 +41,7 @@ class TeamController extends Controller
             'sports' => Sport::all(),
             'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
             'activeSchoolYear' => $activeSchoolYear,
-            'coachProgram' => $coach->program ? $coach->program->load('department') : null,
+            'coachPrograms' => $coach->programs()->with('department')->orderBy('name')->get(),
         ]);
     }
 
@@ -77,7 +77,9 @@ class TeamController extends Controller
             },
         ]);
 
-        $availableAthletes = Athlete::where('program_id', $coach->program_id)
+        $coachProgramIds = $coach->programs()->pluck('programs.id')->toArray();
+
+        $availableAthletes = Athlete::whereIn('program_id', $coachProgramIds)
             ->whereDoesntHave('teams', function ($query) use ($team) {
                 $query->where('teams.id', $team->id);
             })
@@ -147,8 +149,10 @@ class TeamController extends Controller
 
         $athlete = Athlete::findOrFail($request->athlete_id);
 
-        if ($coach->program_id && $athlete->program_id !== $coach->program_id) {
-            return redirect()->back()->with('error', 'You can only add athletes from your assigned program.');
+        $coachProgramIds = $coach->programs()->pluck('programs.id')->toArray();
+
+        if (!empty($coachProgramIds) && !in_array($athlete->program_id, $coachProgramIds)) {
+            return redirect()->back()->with('error', 'You can only add athletes from your assigned programs.');
         }
 
         if ($team->athletes()->where('athlete_id', $athlete->id)->exists()) {
