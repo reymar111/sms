@@ -15,6 +15,12 @@ const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
 
 
+interface ProgramOption {
+  id: number
+  name: string
+  department: { id: number; name: string }
+}
+
 interface User {
   id: number
   name: string
@@ -22,11 +28,13 @@ interface User {
   role: 'admin' | 'coach'
   status: 'active' | 'inactive'
   sports: Array<{ id: number; name: string }>
+  programs: ProgramOption[]
 }
 
 interface Props {
   user: User
   sports: Array<{ id: number; name: string }>
+  programs: ProgramOption[]
 }
 
 const props = defineProps<Props>()
@@ -39,6 +47,7 @@ const form = useForm({
   role: props.user.role,
   status: props.user.status,
   sport_ids: props.user.sports.map((s: any) => s.id) as number[],
+  program_ids: props.user.programs.map((p: any) => p.id) as number[],
 })
 
 const submit = () => {
@@ -156,6 +165,27 @@ const submit = () => {
           </div>
         </div>
         <p v-if="form.errors.sport_ids" class="mt-1 text-sm text-red-600">{{ form.errors.sport_ids }}</p>
+      </div>
+
+      <!-- Programs (for coaches) -->
+      <div v-if="form.role === 'coach'">
+        <label class="block text-sm font-medium text-gray-700 mb-2">Programs</label>
+        <div class="space-y-2 border border-gray-300 rounded-md p-3 bg-gray-50 max-h-48 overflow-y-auto">
+          <div v-for="program in programs" :key="program.id" class="flex items-center">
+            <input
+              :id="`program_${program.id}`"
+              type="checkbox"
+              :value="program.id"
+              v-model.number="form.program_ids"
+              class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            <label :for="`program_${program.id}`" class="ml-2 text-sm text-gray-700">
+              {{ program.name }}
+              <span class="text-gray-400 text-xs">({{ program.department.name }})</span>
+            </label>
+          </div>
+        </div>
+        <p v-if="form.errors.program_ids" class="mt-1 text-sm text-red-600">{{ form.errors.program_ids }}</p>
       </div>
 
       <!-- Status -->

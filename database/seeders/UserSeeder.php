@@ -135,6 +135,10 @@ class UserSeeder extends Seeder
             // Assign all sports to each coach
             $coach->sports()->sync(collect($sports)->pluck('id')->toArray());
 
+            // Assign all programs in the coach's department to the coach
+            $deptPrograms = Program::where('department_id', $departments[$deptKey]->id)->pluck('id')->toArray();
+            $coach->programs()->sync($deptPrograms);
+
             $deptCoaches[$deptKey] = $coach;
         }
 

@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Program;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -57,6 +58,11 @@ class User extends Authenticatable
     public function sports(): BelongsToMany
     {
         return $this->belongsToMany(Sport::class, 'coach_sport', 'coach_id', 'sport_id')->withTimestamps();
+    }
+
+    public function programs(): BelongsToMany
+    {
+        return $this->belongsToMany(Program::class, 'coach_program', 'coach_id', 'program_id')->withTimestamps();
     }
 
     public function coachedTeams(): HasMany

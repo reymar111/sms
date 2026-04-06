@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
+use App\Models\Program;
 use App\Models\Sport;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +29,7 @@ class UserController extends Controller
             ->when($request->status, function ($query, $status) {
                 $query->where('status', $status);
             })
-            ->with('sports')
+            ->with(['sports', 'programs'])
             ->paginate(15);
 
         return Inertia::render('Admin/Settings/Users/Index', [
@@ -45,6 +46,7 @@ class UserController extends Controller
     {
         return Inertia::render('Admin/Settings/Users/Create', [
             'sports' => Sport::orderBy('name')->get(),
+            'programs' => Program::with('department')->orderBy('name')->get(),
         ]);
     }
 
@@ -61,8 +63,9 @@ class UserController extends Controller
             'email_verified_at' => now(),
         ]);
 
-        if ($validated['role'] === 'coach' && !empty($validated['sport_ids'])) {
-            $user->sports()->sync($validated['sport_ids']);
+        if ($validated['role'] === 'coach') {
+            $user->sports()->sync($validated['sport_ids'] ?? []);
+            $user->programs()->sync($validated['program_ids'] ?? []);
         }
 
         return redirect()->route('admin.users.index')->with('success', 'User created successfully.');
@@ -71,8 +74,9 @@ class UserController extends Controller
     public function edit(User $user): Response
     {
         return Inertia::render('Admin/Settings/Users/Edit', [
-            'user' => $user->load('sports'),
+            'user' => $user->load(['sports', 'programs']),
             'sports' => Sport::orderBy('name')->get(),
+            'programs' => Program::with('department')->orderBy('name')->get(),
         ]);
     }
 
@@ -95,8 +99,10 @@ class UserController extends Controller
 
         if ($validated['role'] === 'coach') {
             $user->sports()->sync($validated['sport_ids'] ?? []);
+            $user->programs()->sync($validated['program_ids'] ?? []);
         } else {
             $user->sports()->detach();
+            $user->programs()->detach();
         }
 
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');

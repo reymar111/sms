@@ -19,8 +19,10 @@ class StoreUserRequest extends FormRequest
             'password' => 'required|string|min:8|confirmed',
             'role' => 'required|in:admin,coach',
             'status' => 'required|in:active,inactive',
-            'sport_ids'   => 'nullable|array',
-            'sport_ids.*' => 'exists:sports,id',
+            'sport_ids'     => 'nullable|array',
+            'sport_ids.*'   => 'exists:sports,id',
+            'program_ids'   => 'nullable|array',
+            'program_ids.*' => 'exists:programs,id',
         ];
     }
 }
