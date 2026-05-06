@@ -15,6 +15,9 @@ use App\Http\Controllers\Admin\ProgramController as AdminProgramController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\TeamController as CoachTeamController;
 use App\Http\Controllers\Coach\AthleteController as CoachAthleteController;
+use App\Http\Controllers\Nurse\DashboardController as NurseDashboardController;
+use App\Http\Controllers\Nurse\AthleteController as NurseAthleteController;
+use App\Http\Controllers\Nurse\MedicalRecordController as NurseMedicalRecordController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\LeaderboardController as AdminLeaderboardController;
 use App\Http\Controllers\Admin\SchoolYearController as AdminSchoolYearController;
@@ -29,6 +32,7 @@ Route::group([], function () {
     Route::get('/schedule', [PublicController::class, 'schedule'])->name('public.schedule');
     Route::get('/standings', [PublicController::class, 'standings'])->name('public.standings');
     Route::get('/leaderboard', [PublicController::class, 'leaderboard'])->name('public.leaderboard');
+    Route::get('/tally-board', [PublicController::class, 'tallyBoard'])->name('public.tallyBoard');
     Route::get('/teams', [PublicController::class, 'teams'])->name('public.teams');
     Route::get('/teams/{team}', [PublicController::class, 'teamShow'])->name('public.teams.show');
 });
@@ -132,6 +136,21 @@ Route::middleware(['auth', 'verified', 'role.coach'])->prefix('coach')->name('co
 
     // Standings (read-only, coach's teams)
     Route::get('/standings', [CoachDashboardController::class, 'standings'])->name('standings');
+});
+
+// ===== NURSE ROUTES =====
+Route::middleware(['auth', 'verified', 'role.nurse'])->prefix('nurse')->name('nurse.')->group(function () {
+    Route::get('/dashboard', [NurseDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/athletes', [NurseAthleteController::class, 'index'])->name('athletes.index');
+    Route::get('/athletes/{athlete}', [NurseAthleteController::class, 'show'])->name('athletes.show');
+
+    Route::put('/athletes/{athlete}/medical-record', [NurseMedicalRecordController::class, 'update'])
+        ->name('medical-records.update');
+    Route::post('/athletes/{athlete}/medical-record/documents', [NurseMedicalRecordController::class, 'storeDocument'])
+        ->name('medical-records.documents.store');
+    Route::delete('/medical-record/documents/{document}', [NurseMedicalRecordController::class, 'destroyDocument'])
+        ->name('medical-records.documents.destroy');
 });
 
 require __DIR__.'/auth.php';

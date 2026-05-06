@@ -11,6 +11,7 @@ const navLinks = [
   { label: 'Home', routeName: 'public.home' },
   { label: 'Schedule', routeName: 'public.schedule' },
   { label: 'Leaderboard', routeName: 'public.standings' },
+  { label: 'Tally Board', routeName: 'public.tallyBoard' },
   { label: 'Teams', routeName: 'public.teams' },
 ]
 

@@ -13,16 +13,17 @@ class RoleMiddleware
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string $role, ?string $modifier = null): Response
     {
         if (!$request->user()) {
             return response('Unauthorized', 401);
         }
 
         $userRole = $request->user()->role;
+        $strict = $modifier === 'strict';
 
-        // Admin passes all role checks
-        if ($userRole === 'admin') {
+        // Admin passes all role checks unless strict mode is enabled
+        if ($userRole === 'admin' && !$strict) {
             return $next($request);
         }
 

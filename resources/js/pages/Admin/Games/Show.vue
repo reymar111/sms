@@ -10,6 +10,7 @@ export default {
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import { ref, computed } from 'vue'
 import DoubleEliminationBracket from '@/Components/Games/DoubleEliminationBracket.vue'
+import BracketTree from '@/Components/Games/BracketTree.vue'
 
 const routeFunc = (window as any).route || function() { return '#' }
 const route = (name: string, ...params: any[]) => routeFunc(name, ...params)
@@ -25,6 +26,7 @@ const props = defineProps<{
     sport: {
       id: number
       name: string
+      format?: 'single_elimination' | 'double_elimination'
     }
     winner_team_id: number | null
     winner_declared_at: string | null
@@ -52,6 +54,12 @@ const hasMatches = computed(() =>
   props.matchesByBracket.winners.length > 0 ||
   props.matchesByBracket.losers.length > 0 ||
   props.matchesByBracket.grand_final.length > 0
+)
+
+const isSingleElim = computed(() => props.game.sport.format === 'single_elimination')
+
+const bracketTitle = computed(() =>
+  isSingleElim.value ? 'Single Elimination Bracket' : 'Double Elimination Bracket'
 )
 
 const showWinnerModal = ref(false)
@@ -138,9 +146,9 @@ const submitWinner = () => {
       </dl>
     </div>
 
-    <!-- Double Elimination Bracket -->
+    <!-- Bracket -->
     <div class="bg-white p-6 shadow sm:rounded-lg">
-      <h2 class="mb-4 text-lg font-semibold text-gray-900">Double Elimination Bracket</h2>
+      <h2 class="mb-4 text-lg font-semibold text-gray-900">{{ bracketTitle }}</h2>
 
       <div v-if="!hasMatches" class="space-y-4 py-6 text-center text-gray-600">
         <p>No schedule generated yet.</p>
@@ -149,6 +157,10 @@ const submitWinner = () => {
         </Link>
       </div>
 
+      <BracketTree
+        v-else-if="isSingleElim"
+        :matchesByRound="matchesByRound"
+      />
       <DoubleEliminationBracket
         v-else
         :matchesByBracket="matchesByBracket"

@@ -12,6 +12,7 @@ class Sport extends Model
     protected $fillable = [
         'name',
         'description',
+        'format',
         'max_athletes',
     ];
 

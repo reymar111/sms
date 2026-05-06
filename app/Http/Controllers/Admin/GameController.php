@@ -11,6 +11,7 @@ use App\Models\Game;
 use App\Models\SchoolYear;
 use App\Models\Sport;
 use App\Models\Team;
+use App\Services\BracketService;
 use App\Services\DoubleEliminationService;
 use App\Services\LeaderboardService;
 use App\Services\StandingsService;
@@ -96,7 +97,14 @@ class GameController extends Controller
 
         $teamIds = $teams->pluck('id')->toArray();
 
-        (new DoubleEliminationService())->generate($game, $teamIds);
+        $sport = $game->sport()->first();
+        $isSingleElim = $sport && $sport->format === 'single_elimination';
+
+        if ($isSingleElim) {
+            (new BracketService())->generate($game, $teamIds);
+        } else {
+            (new DoubleEliminationService())->generate($game, $teamIds);
+        }
 
         $coachIds = $teams->pluck('coach_id')->filter()->unique();
         $coaches = \App\Models\User::whereIn('id', $coachIds)->get();
@@ -104,7 +112,9 @@ class GameController extends Controller
             Notification::send($coaches, new GameScheduledNotification($game));
         }
 
-        return redirect()->route('admin.games.show', $game)->with('success', 'Game created and double elimination bracket generated successfully.');
+        $formatLabel = $isSingleElim ? 'single elimination' : 'double elimination';
+
+        return redirect()->route('admin.games.show', $game)->with('success', "Game created and {$formatLabel} bracket generated successfully.");
     }
 
     public function show(Game $game): Response
@@ -259,7 +269,14 @@ class GameController extends Controller
 
         $teamIds = $teams->pluck('id')->toArray();
 
-        (new DoubleEliminationService())->generate($game, $teamIds);
+        $sport = $game->sport()->first();
+        $isSingleElim = $sport && $sport->format === 'single_elimination';
+
+        if ($isSingleElim) {
+            (new BracketService())->generate($game, $teamIds);
+        } else {
+            (new DoubleEliminationService())->generate($game, $teamIds);
+        }
 
         $coachIds = $teams->pluck('coach_id')->filter()->unique();
         $coaches = \App\Models\User::whereIn('id', $coachIds)->get();
@@ -267,7 +284,9 @@ class GameController extends Controller
             Notification::send($coaches, new GameScheduledNotification($game));
         }
 
-        return redirect()->route('admin.games.show', $game)->with('success', 'Double elimination schedule generated successfully.');
+        $formatLabel = $isSingleElim ? 'Single elimination' : 'Double elimination';
+
+        return redirect()->route('admin.games.show', $game)->with('success', "{$formatLabel} schedule generated successfully.");
     }
 
     public function declareWinner(Game $game): Response

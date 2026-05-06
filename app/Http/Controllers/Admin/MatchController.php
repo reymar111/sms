@@ -8,6 +8,7 @@ use App\Models\Game;
 use App\Models\GameMatch;
 use App\Models\MatchResult;
 use App\Models\User;
+use App\Services\BracketService;
 use App\Services\DoubleEliminationService;
 use App\Services\LeaderboardService;
 use App\Services\StandingsService;
@@ -86,15 +87,19 @@ class MatchController extends Controller
         // Recalculate standings
         (new StandingsService())->recalculate($match->game);
 
-        // Advance winner through double elimination bracket
-        (new DoubleEliminationService())->advanceWinner($match);
+        // Determine bracket service to use based on sport format
+        $sport = $match->game->sport()->first();
+        $isSingleElim = $sport && $sport->format === 'single_elimination';
+        $bracketService = $isSingleElim ? new BracketService() : new DoubleEliminationService();
+
+        // Advance winner through the appropriate bracket
+        $bracketService->advanceWinner($match);
 
         // Reload game to check if tournament is complete
         $match->game->refresh();
 
         // Record leaderboard placements if tournament is complete
-        $doubleElim = new DoubleEliminationService();
-        if ($doubleElim->isTournamentComplete($match->game)) {
+        if ($bracketService->isTournamentComplete($match->game)) {
             (new LeaderboardService())->recordPlacements($match->game);
         }
 

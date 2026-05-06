@@ -92,6 +92,25 @@ class PublicController extends Controller
         return $this->standings($request);
     }
 
+    public function tallyBoard(Request $request): Response
+    {
+        $activeSchoolYear = SchoolYear::getActive();
+        $schoolYearId = $request->school_year_id ?? $activeSchoolYear?->id;
+        $eventType = $request->event_type;
+
+        $perSportTally = (new LeaderboardService())
+            ->getPerSportMedalTally($schoolYearId, $eventType ?: null);
+
+        return inertia('Public/TallyBoard', [
+            'perSportTally' => $perSportTally,
+            'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
+            'filters' => [
+                'school_year_id' => $schoolYearId,
+                'event_type' => $eventType,
+            ],
+        ]);
+    }
+
     public function teams(): Response
     {
         $teams = Team::with([

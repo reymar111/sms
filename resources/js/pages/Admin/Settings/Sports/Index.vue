@@ -21,6 +21,7 @@ const props = defineProps<{
     id: number
     name: string
     description: string | null
+    format: 'single_elimination' | 'double_elimination'
     teams_count: number
   }>
 }>()
@@ -28,21 +29,24 @@ const props = defineProps<{
 const addForm = useForm({
   name: '',
   description: '',
+  format: 'double_elimination',
 })
 
 const editingId = ref<number | null>(null)
 const editForm = useForm({
   name: '',
   description: '',
+  format: 'double_elimination',
 })
 
 const deletingId = ref<number | null>(null)
 const confirmModal = ref<any>(null)
 
-const startEdit = (sport: { id: number; name: string; description: string | null }) => {
+const startEdit = (sport: { id: number; name: string; description: string | null; format: string }) => {
   editingId.value = sport.id
   editForm.name = sport.name
   editForm.description = sport.description || ''
+  editForm.format = sport.format
 }
 
 const cancelEdit = () => {
@@ -76,6 +80,10 @@ const confirmDelete = () => {
     })
   }
 }
+
+const formatLabel = (format: string) => {
+  return format === 'single_elimination' ? 'Single Elimination' : 'Double Elimination'
+}
 </script>
 
 <template>
@@ -89,29 +97,43 @@ const confirmDelete = () => {
     <!-- Add Sport Form -->
     <div class="bg-white p-6 shadow sm:rounded-lg">
       <h2 class="mb-4 text-lg font-semibold text-gray-900">Add Sport</h2>
-      <form @submit.prevent="submitAdd" class="flex gap-3">
-        <input
-          v-model="addForm.name"
-          type="text"
-          placeholder="Sport name"
-          class="flex-1 rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
-          required
-        />
-        <input
-          v-model="addForm.description"
-          type="text"
-          placeholder="Description (optional)"
-          class="flex-1 rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
-        />
-        <button
-          type="submit"
-          :disabled="addForm.processing"
-          class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-        >
-          Add
-        </button>
+      <form @submit.prevent="submitAdd" class="space-y-4">
+        <div class="flex gap-3">
+          <input
+            v-model="addForm.name"
+            type="text"
+            placeholder="Sport name"
+            class="flex-1 rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
+            required
+          />
+          <input
+            v-model="addForm.description"
+            type="text"
+            placeholder="Description (optional)"
+            class="flex-1 rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
+          />
+        </div>
+        <div class="flex items-center gap-6">
+          <span class="text-sm font-medium text-gray-700">Tournament Format:</span>
+          <label class="flex items-center gap-2 text-sm text-gray-700">
+            <input type="radio" v-model="addForm.format" value="double_elimination" class="text-blue-600 focus:ring-blue-500" />
+            Double Elimination (default)
+          </label>
+          <label class="flex items-center gap-2 text-sm text-gray-700">
+            <input type="radio" v-model="addForm.format" value="single_elimination" class="text-blue-600 focus:ring-blue-500" />
+            Single Elimination
+          </label>
+          <button
+            type="submit"
+            :disabled="addForm.processing"
+            class="ml-auto rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            Add Sport
+          </button>
+        </div>
       </form>
       <div v-if="addForm.errors.name" class="mt-2 text-sm text-red-600">{{ addForm.errors.name }}</div>
+      <div v-if="addForm.errors.format" class="mt-2 text-sm text-red-600">{{ addForm.errors.format }}</div>
     </div>
 
     <!-- Sports Table -->
@@ -124,6 +146,7 @@ const confirmDelete = () => {
           <tr>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Sport Name</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Description</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Format</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Teams</th>
             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
           </tr>
@@ -150,6 +173,28 @@ const confirmDelete = () => {
                 />
               </template>
               <span v-else class="text-sm text-gray-600">{{ sport.description || '—' }}</span>
+            </td>
+            <td class="px-6 py-4">
+              <template v-if="editingId === sport.id">
+                <select
+                  v-model="editForm.format"
+                  class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
+                >
+                  <option value="double_elimination">Double Elimination</option>
+                  <option value="single_elimination">Single Elimination</option>
+                </select>
+              </template>
+              <span
+                v-else
+                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                :class="
+                  sport.format === 'double_elimination'
+                    ? 'bg-purple-100 text-purple-800'
+                    : 'bg-amber-100 text-amber-800'
+                "
+              >
+                {{ formatLabel(sport.format) }}
+              </span>
             </td>
             <td class="px-6 py-4 text-sm text-gray-600">{{ sport.teams_count }}</td>
             <td class="px-6 py-4">

@@ -24,6 +24,7 @@ class SportController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100|unique:sports,name',
             'description' => 'nullable|string',
+            'format' => 'required|in:single_elimination,double_elimination',
         ]);
 
         Sport::create($validated);
@@ -35,6 +36,7 @@ class SportController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100|unique:sports,name,' . $sport->id,
             'description' => 'nullable|string',
+            'format' => 'required|in:single_elimination,double_elimination',
         ]);
 
         $sport->update($validated);

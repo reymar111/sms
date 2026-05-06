@@ -33,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role.admin' => RoleMiddleware::class.':admin',
             'role.coach' => RoleMiddleware::class.':coach',
+            'role.nurse' => RoleMiddleware::class.':nurse,strict',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -6,6 +6,7 @@ use App\Models\Department;
 use App\Models\DepartmentPlacement;
 use App\Models\Game;
 use App\Models\SchoolYear;
+use App\Models\Sport;
 use App\Models\Team;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -16,29 +17,37 @@ class LeaderboardService
 
     public function recordPlacements(Game $game): void
     {
-        $placements = (new DoubleEliminationService())->determinePlacements($game);
+        $sport = $game->sport;
+        $isSingleElim = $sport && $sport->format === 'single_elimination';
+
+        $placements = $isSingleElim
+            ? (new BracketService())->determinePlacements($game)
+            : (new DoubleEliminationService())->determinePlacements($game);
 
         if (empty($placements)) {
             return;
         }
 
         DB::transaction(function () use ($game, $placements) {
-            foreach ($placements as $place => $teamId) {
-                $team = Team::find($teamId);
-                if (!$team || !$team->department_id) {
-                    continue;
-                }
-
+            foreach ($placements as $place => $teamIdOrIds) {
+                $teamIds = is_array($teamIdOrIds) ? $teamIdOrIds : [$teamIdOrIds];
                 $points = self::PLACEMENT_POINTS[$place] ?? 0;
 
-                DepartmentPlacement::updateOrCreate(
-                    ['game_id' => $game->id, 'department_id' => $team->department_id],
-                    [
-                        'placement' => $place,
-                        'points' => $points,
-                        'school_year_id' => $game->school_year_id,
-                    ]
-                );
+                foreach ($teamIds as $teamId) {
+                    $team = Team::find($teamId);
+                    if (!$team || !$team->department_id) {
+                        continue;
+                    }
+
+                    DepartmentPlacement::updateOrCreate(
+                        ['game_id' => $game->id, 'department_id' => $team->department_id],
+                        [
+                            'placement' => $place,
+                            'points' => $points,
+                            'school_year_id' => $game->school_year_id,
+                        ]
+                    );
+                }
             }
         });
     }
@@ -83,5 +92,62 @@ class LeaderboardService
         });
 
         return $leaderboard->sortByDesc('total_points')->values();
+    }
+
+    /**
+     * Per-sport medal tally — for each sport, return the gold/silver/bronze/4th
+     * placing department (with team name). Sports without recorded placements
+     * appear with null slots.
+     */
+    public function getPerSportMedalTally(?int $schoolYearId = null, ?string $eventType = null): Collection
+    {
+        $sports = Sport::orderBy('name')->get();
+
+        $placementQuery = DepartmentPlacement::query()
+            ->with(['department', 'game.sport', 'game'])
+            ->join('games', 'department_placements.game_id', '=', 'games.id');
+
+        if ($schoolYearId) {
+            $placementQuery->where('department_placements.school_year_id', $schoolYearId);
+        }
+
+        if ($eventType) {
+            $placementQuery->where('games.event_type', $eventType);
+        }
+
+        $allPlacements = $placementQuery->select('department_placements.*')->get();
+
+        // Group placements by sport_id (via game.sport_id)
+        $placementsBySport = $allPlacements->groupBy(fn($p) => $p->game->sport_id);
+
+        return $sports->map(function ($sport) use ($placementsBySport) {
+            $sportPlacements = $placementsBySport->get($sport->id, collect());
+
+            // For each placement (1=gold, 2=silver, 3=bronze, 4=fourth), pick the
+            // most recent placing department (handles multiple games per sport).
+            $byPlace = function (int $place) use ($sportPlacements) {
+                $matches = $sportPlacements
+                    ->where('placement', $place)
+                    ->sortByDesc(fn($p) => $p->game->end_date ?? $p->updated_at)
+                    ->values();
+
+                if ($matches->isEmpty()) return null;
+
+                $first = $matches->first();
+                return [
+                    'department_id' => $first->department_id,
+                    'department_name' => $first->department?->name ?? '—',
+                ];
+            };
+
+            return [
+                'sport_id' => $sport->id,
+                'sport_name' => $sport->name,
+                'gold' => $byPlace(1),
+                'silver' => $byPlace(2),
+                'bronze' => $byPlace(3),
+                'fourth' => $byPlace(4),
+            ];
+        })->values();
     }
 }

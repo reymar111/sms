@@ -146,6 +146,16 @@ const submit = () => {
             />
             <span class="ml-2 text-gray-700">Coach</span>
           </label>
+          <label class="flex items-center">
+            <input
+              v-model="form.role"
+              type="radio"
+              value="nurse"
+              class="rounded"
+            />
+            <span class="ml-2 text-gray-700">Nurse</span>
+            <span class="ml-2 text-xs text-gray-500">— manages athlete medical records</span>
+          </label>
         </div>
       </fieldset>
 

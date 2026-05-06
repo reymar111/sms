@@ -45,6 +45,7 @@ class AuthenticatedSessionController extends Controller
         $redirectRoute = match ($role) {
             'admin' => route('admin.dashboard', absolute: false),
             'coach' => route('coach.dashboard', absolute: false),
+            'nurse' => route('nurse.dashboard', absolute: false),
             'athlete' => route('athlete.dashboard', absolute: false),
             default => route('public.home', absolute: false),
         };

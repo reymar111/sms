@@ -49,7 +49,7 @@ const submit = () => {
     <!-- Header -->
     <div class="mb-8">
       <h1 class="text-3xl font-bold text-gray-900">Create User</h1>
-      <p class="mt-2 text-gray-600">Add a new admin or coach user account</p>
+      <p class="mt-2 text-gray-600">Add a new admin, coach, or nurse user account</p>
     </div>
 
     <!-- Form -->
@@ -126,6 +126,16 @@ const submit = () => {
               class="rounded"
             />
             <span class="ml-2 text-gray-700">Coach</span>
+          </label>
+          <label class="flex items-center">
+            <input
+              v-model="form.role"
+              type="radio"
+              value="nurse"
+              class="rounded"
+            />
+            <span class="ml-2 text-gray-700">Nurse</span>
+            <span class="ml-2 text-xs text-gray-500">— manages athlete medical records</span>
           </label>
         </div>
       </fieldset>

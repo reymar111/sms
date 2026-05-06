@@ -99,6 +99,18 @@ class UserSeeder extends Seeder
             ]
         );
 
+        // Create 1 nurse user
+        User::firstOrCreate(
+            ['email' => 'nurse@slcb.edu.ph'],
+            [
+                'name'              => 'Nurse User',
+                'password'          => Hash::make('password'),
+                'role'              => 'nurse',
+                'status'            => 'active',
+                'email_verified_at' => now(),
+            ]
+        );
+
         // Realistic coach names
         $coachFirstNames = [
             'Ramon', 'Maria', 'Carlos', 'Juan', 'Francisco', 'Rosa', 'Antonio', 'Angelina',

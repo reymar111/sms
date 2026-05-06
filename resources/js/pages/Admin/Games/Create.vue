@@ -41,10 +41,27 @@ const props = defineProps<{
     end_date: string
     venue: string
   }
-  sports: Array<any>
+  sports: Array<{ id: number; name: string; format?: string }>
   teams?: Array<any>
   departments?: Array<any>
 }>()
+
+const selectedSport = computed(() => {
+  if (!props.sports) return null
+  return props.sports.find((s: any) => s.id === Number(form.sport_id)) || null
+})
+
+const selectedFormat = computed(() => selectedSport.value?.format || 'double_elimination')
+
+const formatLabel = computed(() =>
+  selectedFormat.value === 'single_elimination' ? 'Single Elimination' : 'Double Elimination'
+)
+
+const formatDescription = computed(() =>
+  selectedFormat.value === 'single_elimination'
+    ? '4 teams · 3 matches: 2 semifinals + 1 final'
+    : '4 teams · up to 7 matches: winners + losers brackets + grand final'
+)
 
 const isEditing = !!props.game
 
@@ -149,7 +166,16 @@ const submit = () => {
 
         <!-- Teams Selection (4 teams, one per slot, grouped by department) -->
         <div v-if="!isEditing && form.sport_id" class="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
-          <h3 class="text-sm font-semibold text-gray-900">Select 4 Teams (Double Elimination)</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-gray-900">Select 4 Teams ({{ formatLabel }})</h3>
+            <span
+              class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+              :class="selectedFormat === 'single_elimination' ? 'bg-amber-100 text-amber-800' : 'bg-purple-100 text-purple-800'"
+            >
+              {{ formatLabel }}
+            </span>
+          </div>
+          <p class="text-xs text-gray-500">{{ formatDescription }}</p>
           <p class="text-xs text-gray-500">Select one team per slot. Ideally one team per department.</p>
 
           <div v-if="teamsForSport.length === 0" class="text-sm text-red-600">
