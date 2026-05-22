@@ -95,6 +95,72 @@ class LeaderboardService
     }
 
     /**
+     * Score matrix — rows = sports, columns = departments, cells = total points earned.
+     * Returns sports list, departments list (only those with any points), and the matrix.
+     */
+    public function getScoreMatrix(?int $schoolYearId = null, ?string $eventType = null): array
+    {
+        $query = DepartmentPlacement::query()
+            ->with(['department', 'game.sport'])
+            ->join('games', 'department_placements.game_id', '=', 'games.id');
+
+        if ($schoolYearId) {
+            $query->where('department_placements.school_year_id', $schoolYearId);
+        }
+
+        if ($eventType) {
+            $query->where('games.event_type', $eventType);
+        }
+
+        $allPlacements = $query->select('department_placements.*')->get();
+
+        // Collect unique sports and departments that have placements
+        $sportsMap = [];
+        $deptsMap = [];
+        $matrix = []; // [sport_id][department_id] = total points
+        $totals = []; // [department_id] = total points
+
+        foreach ($allPlacements as $p) {
+            $sport = $p->game->sport ?? null;
+            if (!$sport) continue;
+
+            $sportId = $sport->id;
+            $deptId = $p->department_id;
+            $points = $p->points ?? 0;
+
+            if (!isset($sportsMap[$sportId])) {
+                $sportsMap[$sportId] = $sport->name;
+            }
+
+            if ($p->department && !isset($deptsMap[$deptId])) {
+                $deptsMap[$deptId] = $p->department->name;
+            }
+
+            $matrix[$sportId][$deptId] = ($matrix[$sportId][$deptId] ?? 0) + $points;
+            $totals[$deptId] = ($totals[$deptId] ?? 0) + $points;
+        }
+
+        // Sort departments by total points descending
+        arsort($totals);
+
+        $sports = collect($sportsMap)->map(fn($name, $id) => ['id' => $id, 'name' => $name])
+            ->sortBy('name')->values();
+
+        $departments = collect($deptsMap)->map(fn($name, $id) => [
+            'id' => $id,
+            'name' => $name,
+            'total' => $totals[$id] ?? 0,
+        ])->sortByDesc('total')->values();
+
+        return [
+            'sports' => $sports,
+            'departments' => $departments,
+            'matrix' => $matrix,
+            'totals' => $totals,
+        ];
+    }
+
+    /**
      * Per-sport medal tally — for each sport, return the gold/silver/bronze/4th
      * placing department (with team name). Sports without recorded placements
      * appear with null slots.

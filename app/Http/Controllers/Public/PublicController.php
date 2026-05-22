@@ -98,11 +98,14 @@ class PublicController extends Controller
         $schoolYearId = $request->school_year_id ?? $activeSchoolYear?->id;
         $eventType = $request->event_type;
 
-        $perSportTally = (new LeaderboardService())
-            ->getPerSportMedalTally($schoolYearId, $eventType ?: null);
+        $service = new LeaderboardService();
+
+        $perSportTally = $service->getPerSportMedalTally($schoolYearId, $eventType ?: null);
+        $scoreMatrix = $service->getScoreMatrix($schoolYearId, $eventType ?: null);
 
         return inertia('Public/TallyBoard', [
             'perSportTally' => $perSportTally,
+            'scoreMatrix' => $scoreMatrix,
             'schoolYears' => SchoolYear::orderByDesc('start_year')->get(),
             'filters' => [
                 'school_year_id' => $schoolYearId,

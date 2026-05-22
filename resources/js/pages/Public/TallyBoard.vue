@@ -27,14 +27,37 @@ interface SportTally {
   fourth: MedalSlot | null
 }
 
+interface ScoreDept {
+  id: number
+  name: string
+  total: number
+}
+
+interface ScoreSport {
+  id: number
+  name: string
+}
+
+interface ScoreMatrix {
+  sports: ScoreSport[]
+  departments: ScoreDept[]
+  matrix: Record<number, Record<number, number>>
+  totals: Record<number, number>
+}
+
 const props = defineProps<{
   perSportTally: SportTally[]
+  scoreMatrix: ScoreMatrix
   schoolYears: Array<{ id: number; name: string; is_active: boolean }>
   filters: {
     school_year_id: number | null
     event_type: string | null
   }
 }>()
+
+const getScore = (sportId: number, deptId: number): number => {
+  return props.scoreMatrix.matrix?.[sportId]?.[deptId] ?? 0
+}
 
 const selectedSchoolYearId = ref<number | string>(props.filters.school_year_id || '')
 
@@ -76,6 +99,69 @@ const formatMedal = (slot: MedalSlot | null): string => {
             {{ sy.name }} <span v-if="sy.is_active">(Active)</span>
           </option>
         </select>
+      </div>
+    </div>
+
+    <!-- Score Matrix Table -->
+    <div class="overflow-hidden rounded-lg bg-white shadow">
+      <div class="border-b border-gray-200 bg-gray-50 px-6 py-3">
+        <h2 class="text-base font-semibold text-gray-900">Score Summary by Department</h2>
+        <p class="mt-0.5 text-xs text-gray-500">Points earned per game/sport by each department</p>
+      </div>
+
+      <div v-if="scoreMatrix.sports.length === 0" class="px-6 py-12 text-center text-sm text-gray-500">
+        No score data available.
+      </div>
+
+      <div v-else class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="border-b border-gray-200 bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left font-semibold text-gray-900 whitespace-nowrap">Games</th>
+              <th
+                v-for="dept in scoreMatrix.departments"
+                :key="dept.id"
+                class="px-4 py-3 text-center font-semibold text-gray-900 whitespace-nowrap"
+              >
+                {{ dept.name }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <tr
+              v-for="sport in scoreMatrix.sports"
+              :key="sport.id"
+              class="hover:bg-gray-50"
+            >
+              <td class="px-6 py-3 font-medium text-gray-900 whitespace-nowrap">{{ sport.name }}</td>
+              <td
+                v-for="dept in scoreMatrix.departments"
+                :key="dept.id"
+                class="px-4 py-3 text-center"
+              >
+                <span
+                  v-if="getScore(sport.id, dept.id) > 0"
+                  class="inline-flex items-center justify-center rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-900"
+                >
+                  {{ getScore(sport.id, dept.id) }}
+                </span>
+                <span v-else class="text-gray-300">—</span>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="border-t-2 border-gray-300 bg-amber-50">
+            <tr>
+              <td class="px-6 py-3 font-bold text-gray-900">Total</td>
+              <td
+                v-for="dept in scoreMatrix.departments"
+                :key="dept.id"
+                class="px-4 py-3 text-center font-bold text-amber-800"
+              >
+                {{ dept.total }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
     </div>
 
